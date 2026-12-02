@@ -35,6 +35,8 @@ li{margin:0 0 8px}
 .spc+button{margin-bottom:0}
 .lb{list-style:none;padding:0;margin:0;counter-reset:r}.lb li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--bd);counter-increment:r;margin:0}.lb li:last-child{border-bottom:0}.lb li::before{content:counter(r) ".";color:var(--mut);font-weight:600}.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li.me{color:var(--ac);font-weight:800}.lb b{font-size:1.1rem}
 #sub input{margin-top:10px}
+.tm{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:700;font-variant-numeric:tabular-nums}.tmb{flex:1;height:8px;border-radius:99px;background:var(--bd);overflow:hidden}.tmb i{display:block;height:100%;background:var(--ac);transition:width .2s linear}.tm.low{color:var(--no)}.tm.low .tmb i{background:var(--no)}
+@media (prefers-reduced-motion:reduce){.tmb i{transition:none}}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -71,8 +73,8 @@ const S=[
 /*Mix 2000er*/["50 Cent","21 Questions",2003,"Hip-Hop"],["Kelly Clarkson","Because of You",2005,"Pop"],["Scissor Sisters","I Don’t Feel Like Dancin’",2006,"Pop"],["Moby","Porcelain",2000,"Dance"],["Alcazar","Crying at the Discoteque",2000,"Dance"],["ATC","Around the World (La La La La La)",2000,"Dance"],["Lasgo","Something",2001,"Dance"],["DJ Sammy","Heaven",2002,"Dance"],["Kate Ryan","Désenchantée",2002,"Dance"],["Room 5","Make Luv",2003,"Dance"],["Bodyrockers","I Like the Way",2005,"Dance"],["Shakira","La Tortura",2005,"Latin"],["Coldplay","Fix You",2005,"Rock"],["Coldplay","Speed of Sound",2005,"Rock"],["U2","Beautiful Day",2000,"Rock"],["U2","Vertigo",2004,"Rock"],["Muse","Starlight",2006,"Rock"],["The White Stripes","Fell in Love with a Girl",2002,"Rock"],["The Hives","Hate to Say I Told You So",2000,"Rock"],["Jet","Are You Gonna Be My Girl",2003,"Rock"],["Razorlight","America",2006,"Rock"],["The Kooks","Naive",2006,"Rock"],["Arctic Monkeys","Fluorescent Adolescent",2007,"Rock"],["Mark Ronson","Valerie (Version Revisited)",2007,"Pop"],["Lily Allen","The Fear",2008,"Pop"],["Florence + The Machine","Dog Days Are Over",2008,"Rock"],["La Roux","Bulletproof",2009,"Pop"],["Kesha","TiK ToK",2009,"Pop"],["Owl City","Fireflies",2009,"Pop"],["Black Eyed Peas","Meet Me Halfway",2009,"Pop"],["David Guetta","Sexy Bitch",2009,"Dance"],["Kid Cudi","Day ’n’ Nite",2008,"Hip-Hop"],["Lil Wayne","A Milli",2008,"Hip-Hop"],["Kanye West","Touch the Sky",2006,"Hip-Hop"],["Eminem","Like Toy Soldiers",2004,"Hip-Hop"],["Nelly","Ride wit Me",2001,"Hip-Hop"],["Ja Rule","Always on Time",2001,"Hip-Hop"],["Chamillionaire","Ridin’",2006,"Hip-Hop"],["Soulja Boy","Crank That (Soulja Boy)",2007,"Hip-Hop"],["Mims","This Is Why I’m Hot",2007,"Hip-Hop"],["Eve","Let Me Blow Ya Mind",2001,"Hip-Hop"],["Justin Timberlake","My Love",2006,"Pop"],["Justin Timberlake","What Goes Around… Comes Around",2007,"Pop"],["Christina Aguilera","Ain’t No Other Man",2006,"Pop"],["Gwen Stefani","Rich Girl",2004,"Pop"],["Rihanna","Don’t Stop the Music",2007,"Dance"],["Rihanna","Shut Up and Drive",2007,"Pop"],["Kylie Minogue","Slow",2003,"Dance"],["Madonna","4 Minutes",2008,"Pop"],["Nelly Furtado","Say It Right",2006,"Pop"],["The Pussycat Dolls","Buttons",2006,"Pop"],["Sugababes","About You Now",2007,"Pop"],["Girls Aloud","The Promise",2008,"Pop"],["Natasha Bedingfield","These Words",2004,"Pop"],["Kelly Clarkson","My Life Would Suck Without You",2009,"Pop"],["P!nk","Who Knew",2006,"Pop"],["Avril Lavigne","I’m with You",2002,"Rock"],["Linkin Park","Breaking the Habit",2004,"Rock"],["Nickelback","Rockstar",2007,"Rock"],["3 Doors Down","Kryptonite",2000,"Rock"],["Creed","With Arms Wide Open",2000,"Rock"],["Lifehouse","Hanging by a Moment",2001,"Rock"],["Vanessa Carlton","A Thousand Miles",2002,"Pop"],["Michelle Branch","Everywhere",2001,"Pop"],["The Calling","Wherever You Will Go",2001,"Rock"],["Train","Drops of Jupiter (Tell Me)",2001,"Rock"],["Daniel Bedingfield","Gotta Get Thru This",2001,"Dance"],["Craig David","Walking Away",2000,"R&B/Soul"],["Shaggy","Angel",2001,"Hip-Hop"],["Bon Jovi","Have a Nice Day",2005,"Rock"],["Robbie Williams","Tripping",2005,"Pop"],["James Morrison","You Give Me Something",2006,"Pop"],["Paolo Nutini","New Shoes",2006,"Pop"],["The Feeling","Fill My Little World",2006,"Pop"],["Cascada","Everytime We Touch",2005,"Dance"],["Yves Larock","Rise Up",2007,"Dance"],["Mylo","Drop the Pressure",2004,"Dance"],["Armand Van Helden","My My My",2004,"Dance"],["Deadmau5","Ghosts ’n’ Stuff",2008,"Dance"],["Martin Solveig","C’est la vie",2008,"Dance"],["Sash!","Mysterious Times",1998,"Dance"],
 /*Mix 2010er*/["Clean Bandit","Symphony",2017,"Dance"],["Rudimental","Feel the Love",2012,"Dance"],["Alan Walker","Faded",2015,"Dance"],["Kygo","It Ain’t Me",2017,"Dance"],["The Chainsmokers","Something Just Like This",2017,"Pop"],["Marshmello","Alone",2016,"Dance"],["Zara Larsson","Lush Life",2015,"Pop"],["Tove Lo","Habits (Stay High)",2013,"Pop"],["Galantis","Runaway (U & I)",2014,"Dance"],["Lost Frequencies","Reality",2015,"Dance"],["DJ Snake","Taki Taki",2018,"Latin"],["Duke Dumont","Ocean Drive",2015,"Dance"],["Martin Solveig","Intoxicated",2015,"Dance"],["Mike Posner","I Took a Pill in Ibiza",2015,"Pop"],["Tiësto","Red Lights",2013,"Dance"],["Avicii","Waiting for Love",2015,"Dance"],["Avicii","Without You",2017,"Dance"],["Avicii","SOS",2019,"Dance"],["Sam Fender","Seventeen Going Under",2021,"Rock"],["Wet Leg","Chaise Longue",2021,"Rock"],["PinkPantheress","Boy’s a liar Pt. 2",2023,"Pop"],["Coi Leray","Players",2022,"Hip-Hop"],["Jack Harlow","Lovin On Me",2023,"Hip-Hop"],["Ed Sheeran","Castle on the Hill",2017,"Pop"],["Ed Sheeran","Galway Girl",2017,"Pop"],["Sia","The Greatest",2016,"Pop"],["David Guetta","Titanium",2011,"Dance"],["Calvin Harris","How Deep Is Your Love",2015,"Dance"],["Rihanna","Stay",2012,"Pop"],["Katy Perry","Last Friday Night (T.G.I.F.)",2011,"Pop"],["Adele","Rumour Has It",2011,"Pop"],["Jessie J","Price Tag",2011,"Pop"],["Bruno Mars","The Lazy Song",2011,"Pop"],["Maroon 5","Payphone",2012,"Pop"],["Maroon 5","Sugar",2015,"Pop"],["Gym Class Heroes","Stereo Hearts",2011,"Hip-Hop"],["Wiz Khalifa","Black and Yellow",2010,"Hip-Hop"],["B.o.B","Airplanes",2010,"Hip-Hop"],["Kanye West","All of the Lights",2011,"Hip-Hop"],["JAY-Z","Niggas in Paris",2011,"Hip-Hop"],["Kendrick Lamar","Swimming Pools (Drank)",2012,"Hip-Hop"],["Drake","Started from the Bottom",2013,"Hip-Hop"],["Eminem","Rap God",2013,"Hip-Hop"],["Eminem","The Monster",2013,"Hip-Hop"],["Macklemore & Ryan Lewis","Same Love",2012,"Hip-Hop"],["Kendrick Lamar","DNA.",2017,"Hip-Hop"],["Cardi B","Bodak Yellow",2017,"Hip-Hop"],["Lil Uzi Vert","XO Tour Llif3",2017,"Hip-Hop"],["Post Malone","Congratulations",2016,"Hip-Hop"],["XXXTENTACION","SAD!",2018,"Hip-Hop"],["Lil Nas X","Panini",2019,"Hip-Hop"],["Lizzo","Juice",2019,"Pop"],["Billie Eilish","everything i wanted",2019,"Pop"],["Billie Eilish","when the party’s over",2018,"Pop"],["Shawn Mendes","There’s Nothing Holdin’ Me Back",2017,"Pop"],["Camila Cabello","Never Be the Same",2017,"Pop"],["Dua Lipa","Be the One",2015,"Pop"],["Ellie Goulding","Lights",2010,"Pop"],["Florence + The Machine","Shake It Out",2011,"Rock"],["The Lumineers","Ophelia",2016,"Rock"],["Imagine Dragons","On Top of the World",2013,"Rock"],["Kings of Leon","Pyro",2010,"Rock"],["The Killers","Runaways",2012,"Rock"],["Arctic Monkeys","505",2007,"Rock"],["Royal Blood","Figure It Out",2014,"Rock"],["Greta Van Fleet","Highway Tune",2017,"Rock"],["Foo Fighters","The Pretender",2007,"Rock"],["Muse","Madness",2012,"Rock"],["Twenty One Pilots","Ride",2015,"Rock"],["Cage the Elephant","Ain’t No Rest for the Wicked",2009,"Rock"],["Glass Animals","Gooey",2014,"Rock"],["Tame Impala","The Less I Know the Better",2015,"Rock"],["alt-J","Breezeblocks",2012,"Rock"],["MØ","Final Song",2016,"Pop"],["Robin Schulz","Show Me Love",2016,"Dance"],["Felix Jaehn","Book of Love",2016,"Dance"],["Kygo","Stole the Show",2015,"Dance"],["Jonas Blue","Mama",2017,"Dance"],["Sigala","Sweet Lovin’",2015,"Dance"],["Calvin Harris","Slide",2017,"Disco/Funk"],["Martin Garrix","Scared to Be Lonely",2017,"Dance"],["Marshmello","FRIENDS",2018,"Pop"],["Ava Max","Salt",2019,"Pop"],["Ariana Grande","no tears left to cry",2018,"Pop"],["Ariana Grande","Into You",2016,"Pop"],["Halsey","Without Me",2018,"Pop"],["Lauv","I Like Me Better",2017,"Pop"],["Dean Lewis","Be Alright",2018,"Pop"],["Lewis Capaldi","Bruises",2017,"Pop"],["Hozier","Almost (Sweet Music)",2019,"Rock"],["Mumford & Sons","The Cave",2011,"Rock"],["Of Monsters and Men","Dirty Paws",2011,"Rock"],["Passenger","Holes",2013,"Pop"],["Ed Sheeran","Lego House",2011,"Pop"],["Avicii","Addicted to You",2014,"Dance"],
 /*Mix 2020er*/["Glass Animals","I Don’t Wanna Talk (I Just Wanna Dance)",2023,"Rock"],["Olivia Rodrigo","traitor",2021,"Pop"],["Olivia Rodrigo","bad idea right?",2023,"Rock"],["Billie Eilish","Therefore I Am",2020,"Pop"],["Billie Eilish","CHIHIRO",2024,"Pop"],["Taylor Swift","willow",2020,"Pop"],["Taylor Swift","Lavender Haze",2022,"Pop"],["Harry Styles","Adore You",2019,"Pop"],["Dua Lipa","Hallucinate",2020,"Dance"],["The Weeknd","Take My Breath",2021,"Pop"],["The Weeknd","Less Than Zero",2022,"Pop"],["Doja Cat","Need to Know",2021,"Pop"],["Sabrina Carpenter","Feather",2023,"Pop"],["Sabrina Carpenter","Nonsense",2022,"Pop"],["Chappell Roan","Femininomenon",2022,"Pop"],["Chappell Roan","Casual",2022,"Pop"],["Gracie Abrams","I Love You, I’m Sorry",2024,"Pop"],["Billie Eilish","Wildflower",2024,"Pop"],["Charli xcx","Apple",2024,"Dance"],["Charli xcx","Guess",2024,"Dance"],["Kendrick Lamar","tv off",2024,"Hip-Hop"],["Kendrick Lamar","luther",2024,"Hip-Hop"],["Tyler, The Creator","See You Again",2017,"Hip-Hop"],["Drake","Laugh Now Cry Later",2020,"Hip-Hop"],["DaBaby","ROCKSTAR",2020,"Hip-Hop"],["Pop Smoke","Dior",2019,"Hip-Hop"],["Polo G","RAPSTAR",2021,"Hip-Hop"],["Lil Baby","Drip Too Hard",2018,"Hip-Hop"],["Future","WAIT FOR U",2022,"Hip-Hop"],["Travis Scott","goosebumps",2016,"Hip-Hop"],["Central Cee","Doja",2022,"Hip-Hop"],["Bad Bunny","Dakiti",2020,"Latin"],["Bad Bunny","Moscow Mule",2022,"Latin"],["Rauw Alejandro","Punto 40",2022,"Latin"],["Shakira","Te Felicito",2022,"Latin"],["Shakira","Soltera",2024,"Latin"],["KAROL G","Si Antes Te Hubiera Conocido",2024,"Latin"],["Peso Pluma","LADY GAGA",2023,"Latin"],["Grupo Frontera","un x100to",2023,"Latin"],["Becky G","Shower",2014,"Pop"],["Fred again..","Jungle",2022,"Dance"],["Fred again..","adore u",2024,"Dance"],["Swedish House Mafia","Moth to a Flame",2021,"Dance"],["Tiësto","10:35",2022,"Dance"],["Purple Disco Machine","In the Dark",2022,"Disco/Funk"],["Jax Jones","Where Did You Go?",2022,"Dance"],["Cat Burns","go",2022,"Pop"],["Lewis Capaldi","Wish You the Best",2023,"Pop"],["James Arthur","Car’s Outside",2019,"Pop"],["Tom Odell","Black Friday",2024,"Pop"],["Noah Kahan","Dial Drunk",2023,"Rock"],["Hozier","Eat Your Young",2023,"Rock"],["Teddy Swims","Bad Dreams",2024,"Pop"],["Benson Boone","Slow It Down",2024,"Pop"],["sombr","undressed",2025,"Rock"],["Alex Warren","Carry You Home",2024,"Pop"],["Tate McRae","It’s ok I’m ok",2024,"Pop"],["Lady Gaga","Disease",2024,"Pop"],["Lady Gaga","The Dead Dance",2025,"Pop"],["ROSÉ","toxic till the end",2024,"Pop"],["BLACKPINK","How You Like That",2020,"Pop"],["BLACKPINK","Pink Venom",2022,"Pop"],["Stray Kids","S-Class",2023,"Pop"],["SEVENTEEN","Super",2023,"Pop"],["FIFTY FIFTY","Cupid",2023,"Pop"],["Coldplay","feelslikeimfallinginlove",2024,"Rock"],["Linkin Park","Up From the Bottom",2025,"Rock"],["Sleep Token","Emergence",2025,"Metal"],["Bring Me The Horizon","Kool-Aid",2024,"Metal"],["Electric Callboy","Pump It",2022,"Metal"],["Spiritbox","Holy Roller",2020,"Metal"],["Ghost","Mary on a Cross",2019,"Metal"],["Måneskin","THE LONELIEST",2022,"Rock"]];
-const E=[1960,1970,1980,1990,2000,2010,2020],G=["Alle","Pop","Rock","Hip-Hop","Dance","Schlager","R&B/Soul","Disco/Funk","Metal","Latin","Country"],D=["leicht","mittel","schwer"],L=["Alle","Deutsch","International"],N=[10,20,30];
-const cfg={mode:"time",eras:new Set(E),genre:"Alle",diff:"leicht",lang:"Alle",len:10};
+const E=[1960,1970,1980,1990,2000,2010,2020],G=["Alle","Pop","Rock","Hip-Hop","Dance","Schlager","R&B/Soul","Disco/Funk","Metal","Latin","Country"],D=["leicht","mittel","schwer"],L=["Alle","Deutsch","International"],N=[10,20,30],TL=[0,15,30,45];
+const cfg={mode:"time",eras:new Set(E),genre:"Alle",diff:"leicht",lang:"Alle",len:10,timer:0};
 /* Stil-Zuordnung für bestehende Songs: erst Song, dann Künstler */
 const GA={"Roland Kaiser":"Schlager","Nicole":"Schlager","Howard Carpendale":"Schlager","Wolfgang Petry":"Schlager","Matthias Reim":"Schlager","Andrea Berg":"Schlager","Helene Fischer":"Schlager","Beatrice Egli":"Schlager","DJ Ötzi":"Schlager","Guildo Horn":"Schlager","Kerstin Ott":"Schlager",
 "Whitney Houston":"R&B/Soul","Mariah Carey":"R&B/Soul","Boyz II Men":"R&B/Soul","Toni Braxton":"R&B/Soul","TLC":"R&B/Soul","Destiny’s Child":"R&B/Soul","Alicia Keys":"R&B/Soul","Usher":"R&B/Soul","Ne-Yo":"R&B/Soul","Mario":"R&B/Soul","Chris Brown":"R&B/Soul","Beyoncé":"R&B/Soul","Sade":"R&B/Soul","Lionel Richie":"R&B/Soul","Stevie Wonder":"R&B/Soul","Amy Winehouse":"R&B/Soul","Silk Sonic":"R&B/Soul","SZA":"R&B/Soul","Ciara":"R&B/Soul","Leona Lewis":"R&B/Soul","Duffy":"R&B/Soul","Tyla":"R&B/Soul","Lauryn Hill":"R&B/Soul","Ravyn Lenae":"R&B/Soul",
@@ -365,7 +367,8 @@ const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const sp=s=>{const k=s[0]+'|'+s[1];return IDS[k]?'https://open.spotify.com/track/'+IDS[k]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1])};
 const lab=e=>e<2000?(e-1900)+"er":e+"er";
-let q=[],i=0,pts=0,cur=null,tl=[],note="";
+let q=[],i=0,pts=0,cur=null,tl=[],note="",LIV=0,LIVMAX=0;
+const hearts=()=>cfg.mode=='time'?`<span title="Bonus-Leben" aria-label="${LIV} von ${LIVMAX} Bonus-Leben">${'❤️'.repeat(LIV)}${'🤍'.repeat(Math.max(0,LIVMAX-LIV))}</span>`:'';
 
 /* ---------- Spotify ---------- */
 const CID='8b922279fda64a6fb1363dba9ec75d82';
@@ -425,24 +428,51 @@ const pool=art.length?art:it;
 const good=pool.filter(t=>!bad.test(t.name)&&!bad.test(t.album&&t.album.name||''));
 const cand=(good.length?good:pool).slice().sort((a,b)=>((norm(b.name).startsWith(tn)?1:0)-(norm(a.name).startsWith(tn)?1:0))||((b.popularity||0)-(a.popularity||0)));
 const t=cand[0];if(!t)return null;
-CACHE[k]=t.id;ls.s('sp_ids',JSON.stringify(CACHE));return t.id}
+CACHE[k]=t.id;ls.s('sp_ids',JSON.stringify(CACHE));
+if(t.duration_ms){DUR[t.id]=t.duration_ms;ls.s('sp_dur',JSON.stringify(DUR))}
+return t.id}
+let DUR={};try{DUR=JSON.parse(ls.g('sp_dur')||'{}')}catch(e){DUR={}}
+async function dur(id){
+if(DUR[id])return DUR[id];
+try{const j=await api('/tracks/'+id+'?market=from_token');if(j&&j.duration_ms){DUR[id]=j.duration_ms;ls.s('sp_dur',JSON.stringify(DUR));return j.duration_ms}}catch(e){}
+return 210000}
+/* Startpunkt für Zeitlimit: ca. ein Drittel im Song (meist Refrain), mind. 30 s, und genug Zeit bis zum Ende */
+function snipStart(d){const lim=(cfg.timer+5)*1000;let p=Math.max(30000,d*0.33);p=Math.min(p,Math.max(0,d-lim));return Math.round(p)}
 function setMsg(m,e){const el=document.getElementById('pm');if(el){el.textContent=m;el.className=e?'err':'mut'}}
-async function playCur(){
+async function playCur(rv){
 const s=PL;if(!s)return;
-if(!SP.on){window.open(sp(s),'_blank');return}
+if(!SP.on){window.open(sp(s),'_blank');if(!rv)startT();return}
 try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
-setMsg('Song wird geladen …');
+const myQ=QID;setMsg('Song wird geladen …');
 try{
 const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
 let dev=SP.dev;
 if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];
 if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify auf dem Handy oder Lautsprecher und spiele kurz irgendeinen Song an.');dev=a.id}
-await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id]})});
-SP.lastDev=dev;setMsg('♪ Song läuft')}
+const body={uris:['spotify:track:'+id]};
+if(cfg.timer)body.position_ms=snipStart(await dur(id));
+if(myQ!==QID)return;
+await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
+SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
 catch(e){setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
-async function pz(){
-try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}setMsg('Pausiert')}
-catch(e){setMsg(e.message,1)}}
+async function pz(silent){
+try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}if(!silent)setMsg('Pausiert')}
+catch(e){if(!silent)setMsg(e.message,1)}}
+/* ---------- Zeitlimit ---------- */
+let TM=null,TEND=0,TRUN=false,TO=false,QID=0;
+function clearT(){if(TM){clearInterval(TM);TM=null}TRUN=false}
+function newQ(){clearT();TO=false;QID++}
+function endQ(){clearT();QID++}
+function startT(){if(!cfg.timer||TRUN)return;TRUN=true;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tick,200)}
+function tick(){
+const left=Math.max(0,TEND-Date.now()),el=document.getElementById('tm');
+if(el){el.innerHTML=`<div class="tmb"><i style="width:${(left/(cfg.timer*10)).toFixed(1)}%"></i></div><span>${Math.ceil(left/1000)} Sek.</span>`;el.classList.toggle('low',left<5000)}
+if(left<=0){clearT();timeUp()}}
+function timeUp(){
+if(SP.on)pz(true);TO=true;
+if(cfg.mode=='quiz')return qa('\u0000');
+if(cfg.mode=='time'){tl.push(cur);tl.sort((a,b)=>a[2]-b[2])}
+rev(0,'⏱ Zeit abgelaufen')}
 function spStatus(){
 if(!SP.on)return `<div class="card"><div class="spc"><span class="dot"></span><b>Spotify nicht verbunden</b></div><p class="mut" style="margin:0 0 10px">Verbinde Spotify, damit Songs direkt aus dem Spiel starten, ohne dass Titel oder Künstler zu sehen sind.</p>${SP.err?`<p class="err">${esc(SP.err)}</p>`:''}<button class="go" style="margin:0" onclick="login()">Mit Spotify verbinden</button></div>`;
 return `<div class="card"><div class="spc"><span class="dot ok"></span><b>Spotify verbunden</b></div><p class="mut" style="margin:0 0 10px">${SP.dev?'Songs laufen direkt in diesem Browser.':'Songs laufen auf deinem geöffneten Spotify, z. B. Handy oder Lautsprecher.'}</p>${SP.sdkErr?`<p class="mut" style="margin:0 0 10px">${esc(SP.sdkErr)}</p>`:''}<button class="ghost" style="margin:0" onclick="logout()">Spotify trennen</button></div>`}
@@ -495,8 +525,10 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 
-const link=(c,lbl)=>{PL=c;return SP.on?`<div class="row"><button class="btn play" onclick="playCur()">▶ ${lbl||'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`};
-function menu(){
+const link=(c,lbl,rv)=>{PL=c;
+const tm=(!rv&&cfg.timer)?`<div id="tm" class="tm" aria-live="off"><div class="tmb"><i style="width:100%"></i></div><span>${cfg.timer} Sek.</span></div>`:'';
+return (SP.on?`<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">▶ ${lbl||'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener" onclick="${rv?'':'startT()'}">▶ Auf Spotify anhören</a>`)+tm};
+function menu(){newQ();
 const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"]];
 app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p><div id="sps">${spStatus()}</div>
 <h2>Spielmodus</h2>${M.map(m=>`<button class="${cfg.mode==m[0]?"on":""}" onclick="setc('mode','${m[0]}')"><b>${m[1]}</b><br><small>${m[2]}</small></button>`).join("")}
@@ -505,6 +537,8 @@ app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Mu
 <h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
 <h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
 <h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${cfg.len==n?"on":""}" onclick="setc('len',${n})">${n} ${cfg.mode=="quiz"?"Fragen":"Songs"}</button>`).join("")}</div>
+<h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>
+${cfg.timer?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
 <p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs</p>
 <button class="go" style="margin-top:8px" onclick="start()">Spiel starten</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button>`}
 function setc(k,v){cfg[k]=v;menu()}
@@ -514,10 +548,12 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
 <li><b>Jahr raten:</b> Leicht: 4 Jahre zur Auswahl, 1 Punkt. Mittel: Jahr eintippen, exakt 2 Punkte, ±2 Jahre 1 Punkt. Schwer: exakt 3 Punkte, ±1 Jahr 1 Punkt.</li>
 <li><b>Künstler raten:</b> Du siehst den Titel und wählst den Künstler. Leicht: 3 Namen, mittel: 4, schwer: 6.</li>
+<li><b>Bonus in der Zeitleiste:</b> Tippe vor dem Einordnen optional das genaue Jahr ein. Stimmt es, gibt es +1 Bonuspunkt, liegt es daneben, verlierst du ein Leben ❤️. Pro Runde gibt es 3 Leben bei 10 Songs, 6 bei 20 und 9 bei 30. Sind alle weg, endet nur der Bonus, das Einordnen geht weiter.</li>
 <li><b>Zeitleiste und Schwierigkeit:</b> Bei „Leicht“ stehen die Jahre an den Karten, bei „Mittel“ und „Schwer“ nicht.</li>
 <li><b>Quiz:</b> Absurde Fragen und Fakten rund um die Songs. Wähle die richtige Antwort, jeder Treffer gibt 1 Punkt.</li>
 <li><b>Auswahl:</b> Jahrzehnte, Stil und Sprache lassen sich frei kombinieren. Unter den Knöpfen siehst du, wie viele Songs passen.</li>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
+<li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
 <li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
@@ -531,12 +567,12 @@ if(qs.length<5){qs=QZ2;note='Für diese Jahrzehnte gibt es noch wenige Fragen, d
 q=pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],n,'quiz',z=>z[0]+'|'+z[1]);i=0;pts=0;return qask()}
 let g=S.filter(fit);
 if(g.length<n+1){g=S.filter(s=>cfg.eras.has(dec(s)));note="Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt."}
-q=pick(g,s=>s[0]+'|'+s[1],m=="time"?n+1:n,m);i=0;pts=0;tl=[];
+q=pick(g,s=>s[0]+'|'+s[1],m=="time"?n+1:n,m);i=0;pts=0;tl=[];LIV=LIVMAX=Math.round(n*0.3);
 if(m=="time")tl=[q.shift()];
 ask()}
 function ask(){
-cur=q[i];const y=cur[2];
-let h=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note?`<p class="mut">${note}</p>`:""}
+newQ();cur=q[i];const y=cur[2];
+let h=`<div class="top"><span>Runde ${i+1} von ${q.length}</span>${hearts()}<span>${pts} Punkte</span></div>${note?`<p class="mut">${note}</p>`:""}
 <div class="card"><div class="mut">${cfg.mode=="artist"?"Wer singt":"Dieser Song"}</div><h2>${esc(cfg.mode=="artist"?cur[1]:cur[0]+" – "+cur[1])}</h2>${link(cur)}</div>`;
 if(cfg.mode=="year"){
 if(cfg.diff=="leicht"){let o=new Set([y]);while(o.size<4)o.add(y+Math.round((Math.random()*2-1)*6));
@@ -548,31 +584,33 @@ const o=sh([...new Set(S.map(s=>s[0]).filter(a=>a!=cur[0]))]).slice(0,n-1).conca
 h+=sh(o).map(a=>`<button onclick="ga(this.dataset.a)" data-a="${esc(a).replace(/"/g,"&quot;")}">${esc(a)}</button>`).join("")}
 else{
 const r=k=>`<button class="ins" onclick="gt(${k})">＋ hier einordnen</button>`;
-h+=`<p class="mut">Zeitleiste: früh oben, spät unten</p>`+tl.map((c,k)=>r(k)+`<div class="tc"><b>${esc(c[1])}</b><br><small>${esc(c[0])}${cfg.diff=="leicht"?" · "+c[2]:""}</small></div>`).join("")+r(tl.length)}
-app.innerHTML=h}
-function gy(v){const y=cur[2],d=Math.abs(v-y),h=cfg.diff;
+h+=(LIV>0?`<div class="card" style="padding:12px 16px"><b>Bonus:</b> Weißt du das genaue Jahr? Richtig = +1 Punkt, falsch = 1 Leben weg.<input id="by" type="number" inputmode="numeric" placeholder="Jahr (optional)" style="margin:8px 0 0"></div>`:`<p class="mut">Keine Bonus-Leben mehr, Jahr-Tipps sind für diese Runde vorbei.</p>`)+`<p class="mut">Wähle danach die Stelle in der Zeitleiste: früh oben, spät unten</p>`+tl.map((c,k)=>r(k)+`<div class="tc"><b>${esc(c[1])}</b><br><small>${esc(c[0])}${cfg.diff=="leicht"?" · "+c[2]:""}</small></div>`).join("")+r(tl.length)}
+app.innerHTML=h;if(cfg.timer&&SP.on)playCur(0)}
+function gy(v){endQ();const y=cur[2],d=Math.abs(v-y),h=cfg.diff;
 let p=cfg.diff=="leicht"?(d==0?1:0):d==0?(h=="schwer"?3:2):d<=(h=="schwer"?1:2)?1:0;
 rev(p,"Dein Tipp: "+(v||"–"))}
-function ga(a){rev(a==cur[0]?1:0,"Deine Antwort: "+a)}
-function gt(k){const y=cur[2],ok=(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][2]);
-tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev(ok?1:0,"")}
-function rev(p,t){pts+=p;
-app.innerHTML=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>
-<div class="card ${p?"ok":"no"}"><h2>${p?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur,'Nochmal abspielen')}</div>
+function ga(a){endQ();rev(a==cur[0]?1:0,"Deine Antwort: "+a)}
+function gt(k){endQ();const y=cur[2],ok=(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][2]);
+const be=document.getElementById('by'),bv=be?parseInt(be.value,10):NaN;let b=0,t='';
+if(LIV>0&&!isNaN(bv)){if(bv===y){b=1;t='Bonus! Genaues Jahr richtig: +1'}else{LIV--;t='Jahr-Tipp '+bv+' daneben, ein Leben weg. '+(LIV?'Noch '+LIV+(LIV==1?' Leben.':' Leben.'):'Keine Leben mehr.')}}
+tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev((ok?1:0)+b,(ok?'Richtig eingeordnet. ':'Falsch eingeordnet. ')+t,ok)}
+function rev(p,t,okf){pts+=p;const good=okf===undefined?p>0:okf;
+app.innerHTML=`<div class="top"><span>Runde ${i+1} von ${q.length}</span>${hearts()}<span>${pts} Punkte</span></div>
+<div class="card ${good?"ok":"no"}"><h2>${good?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):p?"Knapp! +"+p+" Punkt":"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur,'Nochmal abspielen',1)}</div>
 <button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
 function nxt(){i++;i<q.length?ask():end()}
-function end(){
+function end(){newQ();
 const can=sbOn()&&q.length==cfg.len;LAST={mode:cfg.mode,diff:cfg.diff,len:cfg.len,points:pts,sent:false};
 app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut" style="margin:0">aus ${q.length} ${cfg.mode=='quiz'?'Fragen':'Songs'} · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)}</p></div>
 ${can?`<div class="card" id="sub"><b>In die Bestenliste eintragen</b><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}"><button class="go" style="margin:0" onclick="submitScore()">Eintragen</button><div id="sm" class="mut" aria-live="polite"></div></div>`:''}
 <h2>Bestenliste · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)} · ${cfg.len}</h2><div class="card" id="lb"></div>
 <button class="go" style="margin-top:0" onclick="start()">Noch einmal spielen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;
 lbShow(document.getElementById('lb'),cfg.mode,cfg.diff,cfg.len)}
-function qask(){cur=q[i];const z=cur,f=!!z[4];
+function qask(){newQ();cur=q[i];const z=cur,f=!!z[4];
 const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
-app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('')}
-function qa(a){const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
-app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2><p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s,'Nochmal abspielen')}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('');if(cfg.timer&&SP.on)playCur(0)}
+function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2>${TO?"<p class='mut'>⏱ Zeit abgelaufen</p>":''}<p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s,'Nochmal abspielen',1)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
 function qn(){i++;i<q.length?qask():end()}
 boot();
 </script></body></html>
