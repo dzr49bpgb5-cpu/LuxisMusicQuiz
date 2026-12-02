@@ -33,6 +33,8 @@ li{margin:0 0 8px}
 #pm{min-height:1.4em;margin-top:8px}.err{color:var(--no)}
 .spc{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}.dot.ok{background:var(--ok)}
 .spc+button{margin-bottom:0}
+.lb{list-style:none;padding:0;margin:0;counter-reset:r}.lb li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--bd);counter-increment:r;margin:0}.lb li:last-child{border-bottom:0}.lb li::before{content:counter(r) ".";color:var(--mut);font-weight:600}.lb li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb li.me{color:var(--ac);font-weight:800}.lb b{font-size:1.1rem}
+#sub input{margin-top:10px}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -449,9 +451,49 @@ async function boot(){
 const u=new URLSearchParams(location.search);
 if(u.get('code')){try{await tok({grant_type:'authorization_code',code:u.get('code'),redirect_uri:RURI,code_verifier:ls.g('sp_v')||''})}catch(e){SP.err=e.message}ls.s('sp_v',null);history.replaceState(null,'',location.pathname)}
 else if(u.get('error')){SP.err='Spotify-Anmeldung wurde abgebrochen.';history.replaceState(null,'',location.pathname)}
-if(await getTok()){SP.on=true;loadSDK()}
+if(await getTok()){SP.on=true;loadSDK();api('/me').then(j=>{SP.name=(j&&j.display_name)||''}).catch(()=>{})}
 menu()}
 /* ---------- Ende Spotify ---------- */
+
+/* ---------- Online-Bestenliste (Supabase) ---------- */
+const SB_URL='https://btfxtxdjwnhfwaljaluq.supabase.co';
+const SB_KEY='sb_publishable_ITnXK2aiX1-HaoB8OLhgfA_EgUCEFrJ';
+const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz'};
+const sbOn=()=>!!(SB_URL&&SB_KEY);
+const escA=s=>esc(s).replace(/"/g,'&quot;');
+function sbH(){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(!SB_KEY.startsWith('sb_'))h.Authorization='Bearer '+SB_KEY;return h}
+function devId(){let d=ls.g('hd_dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());ls.s('hd_dev',d)}return d}
+async function lbGet(m,d,n){
+const r=await fetch(SB_URL+'/rest/v1/scores?'+new URLSearchParams({select:'id,name,points,created_at',mode:'eq.'+m,diff:'eq.'+d,len:'eq.'+n,order:'points.desc,created_at.asc',limit:'10'}),{headers:sbH()});
+if(!r.ok)throw new Error('Bestenliste gerade nicht erreichbar (Fehler '+r.status+').');return r.json()}
+const fmtD=t=>{try{return new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})}catch(e){return ''}};
+function lbTable(rows,hl){if(!rows.length)return '<p class="mut" style="margin:0">Noch keine Einträge. Wer wird die Nummer 1?</p>';
+return '<ol class="lb">'+rows.map(r=>`<li class="${r.id===hl?'me':''}"><span>${esc(r.name)}</span><b>${r.points}</b><small>${fmtD(r.created_at)}</small></li>`).join('')+'</ol>'}
+async function lbShow(el,m,d,n,hl){if(!el)return;if(!sbOn()){el.innerHTML='<p class="mut" style="margin:0">Die Online-Bestenliste ist noch nicht eingerichtet.</p>';return}
+el.innerHTML='<p class="mut" style="margin:0">Bestenliste wird geladen …</p>';
+try{el.innerHTML=lbTable(await lbGet(m,d,n),hl)}catch(e){el.innerHTML=`<p class="err" style="margin:0">${esc(e.message)}</p>`}}
+let LAST=null;
+async function submitScore(){
+if(!sbOn()||!LAST||LAST.sent)return;const sm=document.getElementById('sm');
+const n=(document.getElementById('nm').value||'').trim().slice(0,20);
+if(!n){sm.textContent='Bitte gib einen Namen ein.';sm.className='err';return}
+ls.s('hd_name',n);sm.textContent='Wird eingetragen …';sm.className='mut';LAST.sent=true;
+try{const r=await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:Object.assign(sbH(),{Prefer:'return=representation'}),body:JSON.stringify({name:n,mode:LAST.mode,diff:LAST.diff,len:LAST.len,points:LAST.points,device:devId()})});
+if(!r.ok)throw new Error('Eintragen hat nicht geklappt (Fehler '+r.status+'). Versuch es gleich noch einmal.');
+let j=null;try{j=await r.json()}catch(e){}
+document.getElementById('sub').innerHTML='<b>Eingetragen ✓</b>';
+lbShow(document.getElementById('lb'),LAST.mode,LAST.diff,LAST.len,j&&j[0]&&j[0].id)}
+catch(e){LAST.sent=false;sm.textContent=e.message;sm.className='err'}}
+const LB={mode:'quiz',diff:'leicht',len:10};
+function board(){LB.mode=cfg.mode;LB.diff=cfg.diff;LB.len=cfg.len;boardR()}
+function boardR(){
+app.innerHTML=`<h1>Bestenliste</h1>
+<h2>Spielmodus</h2><div class="chips">${Object.keys(MN).map(m=>`<button class="chip ${LB.mode==m?'on':''}" onclick="LB.mode='${m}';boardR()">${MN[m]}</button>`).join('')}</div>
+<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${LB.diff==d?'on':''}" onclick="LB.diff='${d}';boardR()">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div>
+<h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${LB.len==n?'on':''}" onclick="LB.len=${n};boardR()">${n}</button>`).join('')}</div>
+<div class="card" id="lb"></div><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;
+lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
+/* ---------- Ende Bestenliste ---------- */
 
 const link=(c,lbl)=>{PL=c;return SP.on?`<div class="row"><button class="btn play" onclick="playCur()">▶ ${lbl||'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`};
 function menu(){
@@ -464,7 +506,7 @@ app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Mu
 <h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
 <h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${cfg.len==n?"on":""}" onclick="setc('len',${n})">${n} ${cfg.mode=="quiz"?"Fragen":"Songs"}</button>`).join("")}</div>
 <p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs</p>
-<button class="go" style="margin-top:8px" onclick="start()">Spiel starten</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button>`}
+<button class="go" style="margin-top:8px" onclick="start()">Spiel starten</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button>`}
 function setc(k,v){cfg[k]=v;menu()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
 function tut(){app.innerHTML=`<h1>Anleitung</h1>
@@ -476,6 +518,7 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Quiz:</b> Absurde Fragen und Fakten rund um die Songs. Wähle die richtige Antwort, jeder Treffer gibt 1 Punkt.</li>
 <li><b>Auswahl:</b> Jahrzehnte, Stil und Sprache lassen sich frei kombinieren. Unter den Knöpfen siehst du, wie viele Songs passen.</li>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
+<li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
 function start(){
@@ -518,8 +561,13 @@ app.innerHTML=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>$
 <div class="card ${p?"ok":"no"}"><h2>${p?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur,'Nochmal abspielen')}</div>
 <button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
 function nxt(){i++;i<q.length?ask():end()}
-function end(){app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut">aus ${q.length} Songs</p></div>
-<button class="go" style="margin-top:0" onclick="start()">Noch einmal spielen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+function end(){
+const can=sbOn()&&q.length==cfg.len;LAST={mode:cfg.mode,diff:cfg.diff,len:cfg.len,points:pts,sent:false};
+app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut" style="margin:0">aus ${q.length} ${cfg.mode=='quiz'?'Fragen':'Songs'} · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)}</p></div>
+${can?`<div class="card" id="sub"><b>In die Bestenliste eintragen</b><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}"><button class="go" style="margin:0" onclick="submitScore()">Eintragen</button><div id="sm" class="mut" aria-live="polite"></div></div>`:''}
+<h2>Bestenliste · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)} · ${cfg.len}</h2><div class="card" id="lb"></div>
+<button class="go" style="margin-top:0" onclick="start()">Noch einmal spielen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;
+lbShow(document.getElementById('lb'),cfg.mode,cfg.diff,cfg.len)}
 function qask(){cur=q[i];const z=cur,f=!!z[4];
 const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
 app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('')}
