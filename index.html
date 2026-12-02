@@ -29,6 +29,10 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .tc{border-left:6px solid var(--ac);background:var(--card);border-radius:10px;padding:10px 12px;margin:0 0 8px}
 input{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--fg);margin-bottom:8px}
 li{margin:0 0 8px}
+.row{display:flex;gap:8px}.row>*{margin:0}.row .play{flex:2}.row .ghost{flex:1}
+#pm{min-height:1.4em;margin-top:8px}.err{color:var(--no)}
+.spc{display:flex;align-items:center;gap:10px;margin:0 0 8px}.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}.dot.ok{background:var(--ok)}
+.spc+button{margin-bottom:0}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -93,10 +97,99 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const sp=s=>{const k=s[0]+'|'+s[1];return IDS[k]?'https://open.spotify.com/track/'+IDS[k]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1])};
 const lab=e=>e<2000?(e-1900)+"er":e+"er";
 let q=[],i=0,pts=0,cur=null,tl=[],note="";
-const link=c=>`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`;
+
+/* ---------- Spotify ---------- */
+const CID='8b922279fda64a6fb1363dba9ec75d82';
+const RURI='https://dzr49bpgb5-cpu.github.io/LuxisMusicQuiz/';
+const SCOPE='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const SP={on:false,dev:null,lastDev:null,player:null,err:'',sdkErr:''};
+let CACHE={};try{CACHE=JSON.parse(ls.g('sp_ids')||'{}')}catch(e){CACHE={}}
+let PL=null;
+const onPage=()=>location.origin+location.pathname===RURI;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+if(!onPage()){location.href=RURI;return}
+const a=new Uint8Array(64);crypto.getRandomValues(a);const v=b64u(a);ls.s('sp_v',v);
+const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID,response_type:'code',redirect_uri:RURI,code_challenge_method:'S256',code_challenge:c,scope:SCOPE})}
+async function tok(body){
+const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:CID},body))});
+let j={};try{j=await r.json()}catch(e){}
+if(!r.ok)throw new Error(j.error_description||j.error||'Anmeldung fehlgeschlagen');
+ls.s('sp_at',j.access_token);ls.s('sp_exp',String(Date.now()+(j.expires_in-60)*1000));if(j.refresh_token)ls.s('sp_rt',j.refresh_token);
+return j.access_token}
+async function getTok(){
+const at=ls.g('sp_at');if(at&&Date.now()<+(ls.g('sp_exp')||0))return at;
+const rt=ls.g('sp_rt');if(!rt)return null;
+try{return await tok({grant_type:'refresh_token',refresh_token:rt})}catch(e){logout(true);return null}}
+function logout(silent){['sp_at','sp_rt','sp_exp'].forEach(k=>ls.s(k,null));SP.on=false;SP.dev=null;try{SP.player&&SP.player.disconnect()}catch(e){}SP.player=null;if(!silent)menu()}
+async function api(path,opt){
+const t=await getTok();if(!t)throw new Error('Nicht mit Spotify verbunden. Verbinde dich im Menü neu.');
+const r=await fetch('https://api.spotify.com/v1'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'}}));
+if(r.status==204||r.status==202)return null;
+let j=null;try{j=await r.json()}catch(e){}
+if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('Spotify-Fehler '+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
+return j}
+function loadSDK(){
+if(document.getElementById('spsdk'))return;
+window.onSpotifyWebPlaybackSDKReady=()=>{
+const p=new Spotify.Player({name:'Hit-Duell',getOAuthToken:cb=>{getTok().then(t=>{if(t)cb(t)})},volume:.8});
+SP.player=p;
+p.addListener('ready',({device_id})=>{SP.dev=device_id;SP.sdkErr='';upd()});
+p.addListener('not_ready',()=>{SP.dev=null;upd()});
+p.addListener('initialization_error',()=>{SP.sdkErr='Dieser Browser kann Spotify nicht selbst abspielen. Songs laufen auf deinem geöffneten Spotify.';upd()});
+p.addListener('authentication_error',({message})=>{SP.sdkErr='Anmeldung abgelaufen: '+message;upd()});
+p.addListener('account_error',()=>{SP.sdkErr='Für die Wiedergabe im Browser braucht dieses Konto Spotify Premium.';upd()});
+p.connect()};
+const s=document.createElement('script');s.id='spsdk';s.src='https://sdk.scdn.co/spotify-player.js';document.body.appendChild(s)}
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'").replace(/\(.*?\)/g,' ').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+async function tid(s){
+const k=s[0]+'|'+s[1];if(IDS[k])return IDS[k];if(CACHE[k])return CACHE[k];
+const bad=/\blive\b|remix|karaoke|instrumental|acoustic|cover|sped up|slowed|8d audio|re-?recorded/i;
+const an=norm(s[0]).split(' ')[0],tn=norm(s[1]);
+const find=async qq=>{const j=await api('/search?'+new URLSearchParams({q:qq,type:'track',limit:'10',market:'from_token'}));return (j&&j.tracks&&j.tracks.items)||[]};
+let it=await find('track:'+norm(s[1])+' artist:'+norm(s[0]));
+if(!it.length)it=await find(s[0]+' '+s[1]);
+const art=it.filter(t=>t.artists.some(a=>norm(a.name).includes(an)));
+const pool=art.length?art:it;
+const good=pool.filter(t=>!bad.test(t.name)&&!bad.test(t.album&&t.album.name||''));
+const cand=(good.length?good:pool).slice().sort((a,b)=>((norm(b.name).startsWith(tn)?1:0)-(norm(a.name).startsWith(tn)?1:0))||((b.popularity||0)-(a.popularity||0)));
+const t=cand[0];if(!t)return null;
+CACHE[k]=t.id;ls.s('sp_ids',JSON.stringify(CACHE));return t.id}
+function setMsg(m,e){const el=document.getElementById('pm');if(el){el.textContent=m;el.className=e?'err':'mut'}}
+async function playCur(){
+const s=PL;if(!s)return;
+if(!SP.on){window.open(sp(s),'_blank');return}
+try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
+setMsg('Song wird geladen …');
+try{
+const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');
+let dev=SP.dev;
+if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];
+if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify auf dem Handy oder Lautsprecher und spiele kurz irgendeinen Song an.');dev=a.id}
+await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id]})});
+SP.lastDev=dev;setMsg('♪ Song läuft')}
+catch(e){setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
+async function pz(){
+try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}setMsg('Pausiert')}
+catch(e){setMsg(e.message,1)}}
+function spStatus(){
+if(!SP.on)return `<div class="card"><div class="spc"><span class="dot"></span><b>Spotify nicht verbunden</b></div><p class="mut" style="margin:0 0 10px">Verbinde Spotify, damit Songs direkt aus dem Spiel starten, ohne dass Titel oder Künstler zu sehen sind.</p>${SP.err?`<p class="err">${esc(SP.err)}</p>`:''}<button class="go" style="margin:0" onclick="login()">Mit Spotify verbinden</button></div>`;
+return `<div class="card"><div class="spc"><span class="dot ok"></span><b>Spotify verbunden</b></div><p class="mut" style="margin:0 0 10px">${SP.dev?'Songs laufen direkt in diesem Browser.':'Songs laufen auf deinem geöffneten Spotify, z. B. Handy oder Lautsprecher.'}</p>${SP.sdkErr?`<p class="mut" style="margin:0 0 10px">${esc(SP.sdkErr)}</p>`:''}<button class="ghost" style="margin:0" onclick="logout()">Spotify trennen</button></div>`}
+function upd(){const el=document.getElementById('sps');if(el)el.innerHTML=spStatus()}
+async function boot(){
+const u=new URLSearchParams(location.search);
+if(u.get('code')){try{await tok({grant_type:'authorization_code',code:u.get('code'),redirect_uri:RURI,code_verifier:ls.g('sp_v')||''})}catch(e){SP.err=e.message}ls.s('sp_v',null);history.replaceState(null,'',location.pathname)}
+else if(u.get('error')){SP.err='Spotify-Anmeldung wurde abgebrochen.';history.replaceState(null,'',location.pathname)}
+if(await getTok()){SP.on=true;loadSDK()}
+menu()}
+/* ---------- Ende Spotify ---------- */
+
+const link=(c,lbl)=>{PL=c;return SP.on?`<div class="row"><button class="btn play" onclick="playCur()">▶ ${lbl||'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`};
 function menu(){
 const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"]];
-app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p>
+app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p><div id="sps">${spStatus()}</div>
 <h2>Spielmodus</h2>${M.map(m=>`<button class="${cfg.mode==m[0]?"on":""}" onclick="setc('mode','${m[0]}')"><b>${m[1]}</b><br><small>${m[2]}</small></button>`).join("")}
 <h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
 <h2>Stil</h2><div class="chips">${G.map(g=>`<button class="chip ${cfg.genre==g?"on":""}" onclick="setc('genre','${g}')">${g}</button>`).join("")}</div>
@@ -105,7 +198,7 @@ app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Mu
 function setc(k,v){cfg[k]=v;menu()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
 function tut(){app.innerHTML=`<h1>Anleitung</h1>
-<ol><li><b>Song starten:</b> Tippe auf „Auf Spotify anhören“. Spotify öffnet die Suche, tippe dort auf den Song und spiele ihn ab.</li>
+<ol><li><b>Spotify verbinden:</b> Tippe im Menü einmal auf „Mit Spotify verbinden“ und melde dich an. Danach startet „Song abspielen“ den Song direkt. Am Laptop oder Tablet läuft er im Browser, am Handy auf deinem geöffneten Spotify. Ohne Verbindung öffnet der Button den Song in der Spotify-App.</li>
 <li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
 <li><b>Jahr raten:</b> Leicht: 4 Jahre zur Auswahl, 1 Punkt. Mittel: Jahr eintippen, exakt 2 Punkte, ±2 Jahre 1 Punkt. Schwer: exakt 3 Punkte, ±1 Jahr 1 Punkt.</li>
 <li><b>Künstler raten:</b> Du siehst den Titel und wählst den Künstler. Leicht: 3 Namen, mittel: 4, schwer: 6.</li>
@@ -144,7 +237,7 @@ function gt(k){const y=cur[2],ok=(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][
 tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev(ok?1:0,"")}
 function rev(p,t){pts+=p;
 app.innerHTML=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>
-<div class="card ${p?"ok":"no"}"><h2>${p?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur)}</div>
+<div class="card ${p?"ok":"no"}"><h2>${p?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur,'Nochmal abspielen')}</div>
 <button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
 function nxt(){i++;i<q.length?ask():end()}
 function end(){app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut">aus ${q.length} Songs</p></div>
@@ -152,9 +245,9 @@ function end(){app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="m
 function qstart(){let p=QZ2.filter(z=>{const s=S.find(x=>x[0]==z[0]&&x[1]==z[1]);return !s||cfg.eras.has(Math.floor(s[2]/10)*10)});if(p.length<3)p=QZ2;q=sh(p).slice(0,10);i=0;pts=0;note='';qask()}
 function qask(){cur=q[i];const z=cur,f=!!z[4];
 const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
-app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2><a class='btn play' href='${sp(z)}' target='_blank' rel='noopener'>▶ Song abspielen</a></div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('')}
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('')}
 function qa(a){const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
-app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2><p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2><p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s,'Nochmal abspielen')}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
 function qn(){i++;i<q.length?qask():end()}
-menu();
+boot();
 </script></body></html>
