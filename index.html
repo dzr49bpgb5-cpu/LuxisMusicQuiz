@@ -470,8 +470,8 @@ async function pz(silent){
 try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}if(!silent)setMsg('Pausiert')}
 catch(e){if(!silent)setMsg(e.message,1)}}
 /* ---------- Zeitlimit ---------- */
-let TM=null,TEND=0,TRUN=false,TO=false,QID=0;
-function clearT(){if(TM){clearInterval(TM);TM=null}TRUN=false}
+let TM=null,TEND=0,TRUN=false,TO=false,QID=0,TPAUSE=false;
+function clearT(){if(TM){clearInterval(TM);TM=null}TRUN=false;TPAUSE=false}
 function newQ(){clearT();TO=false;QID++}
 function endQ(){clearT();QID++}
 function startT(){if(!cfg.timer||TRUN)return;TRUN=true;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tick,200)}
@@ -536,8 +536,9 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
+const APPV='3.12.-a';
 let SBC=null;
-const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,mode:'quiz',cd:null,to:null,savedTimer:null};
+const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
 function loadSBJS(){return new Promise((res,rej)=>{if(window.supabase&&window.supabase.createClient)return res();
 const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=()=>res();
@@ -561,14 +562,42 @@ ch.on('broadcast',{event:'a'},({payload:p})=>{if(MP.host)mpRecv(p.pid,p.k,p.qi,p
 ch.on('broadcast',{event:'q'},({payload:p})=>{if(MP.host)return;MP.qi=p.qi;MP.myAns=null;MP.view='q';mpQView(p,false)});
 ch.on('broadcast',{event:'r'},({payload:p})=>{if(MP.host)return;MP.view='r';clearInterval(MP.cd);mpRView(p,false)});
 ch.on('broadcast',{event:'end'},({payload:p})=>{if(!MP.host)mpEnd(p.st,false)});
+ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host)mpState(p.pid)});
+ch.on('broadcast',{event:'state'},({payload:p})=>{if(!MP.host&&p.to===MP.pid)mpOnState(p)});
+ch.on('broadcast',{event:'go'},({payload:p})=>{if(!MP.host&&MP.view=='q'&&p.qi===MP.qi)mpResume(p.dur)});
 ch.on('broadcast',{event:'lobby'},()=>{if(!MP.host){MP.view='lobby';mpLobby()}});
 ch.on('broadcast',{event:'close'},async()=>{if(MP.host)return;await mpCleanup();menu();const n=document.createElement('p');n.className='mut';n.textContent='Der Gastgeber hat den Raum geschlossen.';app.prepend(n)});
 await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('Keine Verbindung zum Raum. Versuch es nochmal.')),10000);
-ch.subscribe(async st=>{if(st==='SUBSCRIBED'){clearTimeout(t);try{await ch.track({name,host})}catch(e){}res()}
+ch.subscribe(async st=>{if(st==='SUBSCRIBED'){clearTimeout(t);try{await ch.track({name,host,v:APPV})}catch(e){}res()}
 else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej(new Error('Verbindung zum Raum fehlgeschlagen.'))}})})}
+function mpState(to){let s;
+if(MP.view=='q'&&MP.open&&MP.lastQ){const rem=Math.max(3,Math.round(MP.dur-(Date.now()-MP.qStart)/1000));s={to,view:'q',q:Object.assign({},MP.lastQ,{dur:rem}),answered:MP.ans[to]!==undefined}}
+else if(MP.view=='r'&&MP.lastR)s={to,view:'r',r:MP.lastR};
+else if(MP.view=='end'&&MP.lastEnd)s={to,view:'end',st:MP.lastEnd};
+else s={to,view:'lobby'};
+mpSend('state',s)}
+function mpOnState(s){
+if(s.view=='q'){if(MP.view=='q'&&MP.qi===s.q.qi){if(MP.myAns===null)mpResume(s.q.dur);return}
+MP.qi=s.q.qi;MP.myAns=null;MP.view='q';mpQView(s.q,false);
+if(s.answered){MP.myAns=-1;document.querySelectorAll('#ops button,#mpby').forEach(b=>b.disabled=true);mpAC()}}
+else if(s.view=='r'){if(MP.view=='r'&&MP.lastR&&MP.lastR.qi===s.r.qi)return;MP.lastR=s.r;MP.view='r';clearInterval(MP.cd);mpRView(s.r,false)}
+else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false)}
+else if(MP.view!='lobby'){MP.view='lobby';mpLobby()}}
+function mpResume(d){mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#mpby').forEach(b=>b.disabled=false)}
+/* iOS pausiert Apps im Hintergrund: Gastgeber hält die Uhr an, Spieler holen den Stand nach */
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){
+ if(MP.on&&MP.host&&MP.open){clearTimeout(MP.to);clearInterval(MP.cd);MP.paused=true}
+ if(TRUN&&!SP.on){clearInterval(TM);TM=null;TPAUSE=true}
+ return}
+if(MP.on&&MP.host&&MP.open&&MP.paused){MP.paused=false;MP.qStart=Date.now();clearTimeout(MP.to);
+ MP.to=setTimeout(mpReveal,MP.dur*1000+800);mpSend('go',{qi:MP.qi,dur:MP.dur});mpResume(MP.dur)}
+if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid});
+if(TPAUSE){TPAUSE=false;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tick,200)}});
+window.addEventListener('pageshow',()=>{if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid})});
 function mpPresence(){if(!MP.ch)return;const st=MP.ch.presenceState(),pl={};let hh=false;
 for(const k in st){const m=st[k]&&st[k][0];if(!m)continue;pl[k]=m.name;MP.names[k]=m.name;if(m.host)hh=true}
-MP.players=pl;MP.hostHere=hh;if(MP.view=='lobby')mpLobby();mpAC()}
+MP.players=pl;MP.hostHere=hh;MP.vers={};for(const k in st){const m=st[k]&&st[k][0];if(m)MP.vers[k]=m.v||'alt'}if(MP.view=='lobby')mpLobby();mpAC()}
 async function mpCleanup(){clearInterval(MP.cd);clearTimeout(MP.to);
 if(MP.ch){const c=MP.ch;MP.ch=null;try{await c.untrack()}catch(e){}try{await SBC.removeChannel(c)}catch(e){}}
 if(MP.savedTimer!==null){cfg.timer=MP.savedTimer;MP.savedTimer=null}
@@ -586,10 +615,11 @@ mpErr('Verbinde …',1);
 try{await mpConnect(code,false,name);
 for(let k=0;k<20&&!MP.hostHere;k++)await new Promise(r=>setTimeout(r,200));
 if(!MP.hostHere){await mpCleanup();return mpErr('Raum '+code+' nicht gefunden. Stimmt der Code?')}
-MP.view='lobby';mpLobby()}catch(e){await mpCleanup();mpErr(e.message)}}
+MP.view='lobby';mpLobby();mpSend('hello',{pid:MP.pid})}catch(e){await mpCleanup();mpErr(e.message)}}
 function mpLobby(){const ps=Object.entries(MP.players);
 app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
-<h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span></div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
+<h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
+${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
 ${MP.host?`<p class="mut">${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
 function mpBuild(){const n=cfg.len,m=MP.mode;
@@ -613,7 +643,7 @@ const Q=MP.QQ[MP.qi];Object.assign(MP,{Q,ans:{},gain:{},bonus:{},open:true,qStar
 newQ();PL=Q.song;
 const p={qi:MP.qi,n:MP.QQ.length,head:Q.head,prompt:Q.prompt,opts:Q.opts,dur:MP.dur};
 if(Q.kind=='time')Object.assign(p,{kind:'time',tl:MP.TL.map(s=>[s[0],s[1],cfg.diff=='leicht'?s[2]:0]),lm:MP.LM,lives:MP.lives});
-mpSend('q',p);MP.view='q';mpQView(p,true);
+MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
 if(SP.on)playCur(1);
 MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
 function mpQView(p,isHost){
@@ -658,14 +688,14 @@ else ok=Q.opts[a.k]===Q.correct;
 const g=(ok?Math.round(500+500*Math.max(0,1-a.t/D)):0)+b;MP.gain[pid]=g;MP.bonus[pid]=b;MP.scores[pid]=(MP.scores[pid]||0)+g}
 if(Q.kind=='time'){MP.TL.push(Q.song);MP.TL.sort((a,b)=>a[2]-b[2])}
 const r={qi:MP.qi,n:MP.QQ.length,correct:Q.correct,song:[Q.song[0],Q.song[1],Q.song[2]],st:mpStand(),kind:Q.kind||'',lives:MP.lives,lm:MP.LM};
-mpSend('r',r);MP.view='r';mpRView(r,true)}
+MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true)}
 function mpTable(st,showG){return '<ol class="lb">'+st.map(p=>`<li class="${p.pid==MP.pid?'me':''}"><span>${esc(p.name)}</span><b>${p.pts}</b><small>${showG&&p.g?'+'+p.g:''}</small></li>`).join('')+'</ol>'}
 function mpRView(r,isHost){const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
 app.innerHTML=`<div class="top"><span>Frage ${r.qi+1} von ${r.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card ${me?(ok?'ok':'no'):''}">${me?`<h2>${ok?'Richtig! +'+me.g+' Punkte':'Leider nicht'}</h2>`:''}${me&&r.kind=='time'?`<p class="mut" style="margin-top:0">${me.b?'Inklusive Jahr-Bonus +250 🎯 ':''}Bonus-Leben: ${(r.lives&&r.lives[MP.pid]!==undefined)?r.lives[MP.pid]:r.lm} von ${r.lm}</p>`:''}<p style="margin-top:0">Lösung: <b>${esc(r.correct)}</b></p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${isHost?mpPlayBtn(1):''}</div>
 <h2>Zwischenstand</h2><div class="card">${mpTable(r.st,1)}</div>
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:'<p class="mut">Warte auf die nächste Frage …</p>'}`}
-function mpFinish(){const st=mpStand().map(x=>Object.assign(x,{g:0}));mpSend('end',{st});mpEnd(st,true)}
+function mpFinish(){const st=mpStand().map(x=>Object.assign(x,{g:0}));MP.lastEnd=st;mpSend('end',{st});mpEnd(st,true)}
 function mpEnd(st,isHost){MP.view='end';clearInterval(MP.cd);const md=['🥇','🥈','🥉'];
 app.innerHTML=`<h1>Siegerehrung</h1><div class="card" style="text-align:center">${st.slice(0,3).map((p,k)=>`<div style="font-size:${k?1.25:2}rem;font-weight:800;margin:6px 0">${md[k]} ${esc(p.name)} <span class="mut" style="font-weight:600">${p.pts}</span></div>`).join('')||'<p class="mut">Keine Spieler.</p>'}</div>
 ${st.length>3?`<div class="card">${mpTable(st)}</div>`:''}
@@ -690,7 +720,7 @@ app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Mu
 <h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>
 ${cfg.timer?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
 <p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs</p>
-<button class="go" style="margin-top:8px" onclick="start()">Spiel starten</button><button class="ghost" onclick="mpHome()">👥 Multiplayer</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button>`}
+<button class="go" style="margin-top:8px" onclick="start()">Spiel starten</button><button class="ghost" onclick="mpHome()">👥 Multiplayer</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p>`}
 function setc(k,v){cfg[k]=v;menu()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
 function tut(){app.innerHTML=`<h1>Anleitung</h1>
