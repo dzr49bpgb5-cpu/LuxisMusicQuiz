@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hit-Duell</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--ac:#c91f63;--on:#fff;--ok:#15803d;--no:#b42318;--bd:#d9d5ea;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:520px;margin:0 auto;padding:18px 16px 32px}
+h1{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:12px}
+h2{font-size:1.05rem;font-weight:600;margin:22px 0 8px}
+.card h2{font-size:1.5rem;font-weight:800;margin:4px 0 12px;line-height:1.2}
+.disc{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--ac) 0 18%,var(--fg) 19% 24%,#3b3866 25% 100%);box-shadow:inset 0 0 0 3px var(--fg)}
+.mut{color:var(--mut)}small{color:var(--mut)}
+button,.btn{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--fg);padding:12px 14px;text-align:left;text-decoration:none;display:block;width:100%;box-sizing:border-box;margin:0 0 8px}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.on{border-color:var(--ac);background:var(--ac);color:var(--on)}.on small{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{width:auto;margin:0;padding:8px 14px;border-radius:99px}
+.go{background:var(--ac);border-color:var(--ac);color:var(--on);text-align:center;font-weight:800;font-size:1.1rem;margin-top:22px}
+.ghost{text-align:center}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+.card.ok{border-color:var(--ok)}.card.no{border-color:var(--no)}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-weight:600}
+.play{background:var(--fg);color:var(--bg);border-color:var(--fg);text-align:center;font-weight:600}
+.ins{border-style:dashed;text-align:center;color:var(--mut);padding:8px}
+.tc{border-left:6px solid var(--ac);background:var(--card);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+input{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--fg);margin-bottom:8px}
+li{margin:0 0 8px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const S=[
+["Michael Jackson","Billie Jean",1983,"Pop"],["a-ha","Take On Me",1985,"Pop"],["Queen","I Want to Break Free",1984,"Rock"],["Nena","99 Luftballons",1983,"Pop"],["Whitney Houston","I Wanna Dance with Somebody",1987,"Pop"],["Guns N’ Roses","Sweet Child o’ Mine",1987,"Rock"],["Falco","Rock Me Amadeus",1985,"Pop"],["Madonna","Like a Prayer",1989,"Pop"],["Run-DMC","Walk This Way",1986,"Hip-Hop"],["Depeche Mode","Just Can’t Get Enough",1981,"Pop"],
+["Nirvana","Smells Like Teen Spirit",1991,"Rock"],["Backstreet Boys","I Want It That Way",1999,"Pop"],["Spice Girls","Wannabe",1996,"Pop"],["2Pac","California Love",1995,"Hip-Hop"],["Oasis","Wonderwall",1995,"Rock"],["Eiffel 65","Blue (Da Ba Dee)",1998,"Dance"],["Britney Spears","…Baby One More Time",1998,"Pop"],["Haddaway","What Is Love",1993,"Dance"],["Alanis Morissette","You Oughta Know",1995,"Rock"],["Coolio","Gangsta’s Paradise",1995,"Hip-Hop"],
+["OutKast","Hey Ya!",2003,"Hip-Hop"],["Coldplay","Yellow",2000,"Rock"],["Beyoncé","Crazy in Love",2003,"Pop"],["Eminem","Lose Yourself",2002,"Hip-Hop"],["Green Day","American Idiot",2004,"Rock"],["Rihanna","Umbrella",2007,"Pop"],["Amy Winehouse","Rehab",2006,"Pop"],["Linkin Park","In the End",2001,"Rock"],["Shakira","Hips Don’t Lie",2006,"Pop"],["Daft Punk","One More Time",2000,"Dance"],
+["Adele","Rolling in the Deep",2010,"Pop"],["Pharrell Williams","Happy",2013,"Pop"],["Mark Ronson","Uptown Funk",2014,"Pop"],["Ed Sheeran","Shape of You",2017,"Pop"],["Gotye","Somebody That I Used to Know",2011,"Pop"],["Imagine Dragons","Radioactive",2012,"Rock"],["Kendrick Lamar","HUMBLE.",2017,"Hip-Hop"],["Avicii","Wake Me Up",2013,"Dance"],["Drake","Hotline Bling",2015,"Hip-Hop"],["Lorde","Royals",2013,"Pop"],
+["Dua Lipa","Levitating",2020,"Pop"],["Harry Styles","As It Was",2022,"Pop"],["Olivia Rodrigo","drivers license",2021,"Pop"],["Lil Nas X","Montero",2021,"Hip-Hop"],["Miley Cyrus","Flowers",2023,"Pop"],["Glass Animals","Heat Waves",2020,"Rock"],["Måneskin","Zitti e buoni",2021,"Rock"],["Taylor Swift","Anti-Hero",2022,"Pop"],["David Guetta","I’m Good (Blue)",2022,"Dance"],["Sabrina Carpenter","Espresso",2024,"Pop"],
+["Prince","Purple Rain",1984,"Rock"],["Bon Jovi","Livin’ on a Prayer",1986,"Rock"],["Europe","The Final Countdown",1986,"Rock"],["Cyndi Lauper","Girls Just Want to Have Fun",1983,"Pop"],["Eurythmics","Sweet Dreams (Are Made of This)",1983,"Pop"],["Duran Duran","Rio",1982,"Pop"],["Modern Talking","You’re My Heart, You’re My Soul",1985,"Dance"],["Herbert Grönemeyer","Männer",1984,"Pop"],["Dire Straits","Money for Nothing",1985,"Rock"],["Wham!","Last Christmas",1984,"Pop"],["Tina Turner","What’s Love Got to Do with It",1984,"Pop"],["Phil Collins","In the Air Tonight",1981,"Rock"],["Survivor","Eye of the Tiger",1982,"Rock"],["The Police","Every Breath You Take",1983,"Rock"],["Beastie Boys","Fight for Your Right",1986,"Hip-Hop"],
+["Whitney Houston","I Will Always Love You",1992,"Pop"],["Céline Dion","My Heart Will Go On",1997,"Pop"],["Red Hot Chili Peppers","Under the Bridge",1992,"Rock"],["Green Day","Basket Case",1994,"Rock"],["Blur","Song 2",1997,"Rock"],["The Verve","Bitter Sweet Symphony",1997,"Rock"],["Aqua","Barbie Girl",1997,"Dance"],["Snap!","Rhythm Is a Dancer",1992,"Dance"],["Fugees","Killing Me Softly",1996,"Hip-Hop"],["The Notorious B.I.G.","Juicy",1994,"Hip-Hop"],["Die Fantastischen Vier","Die da!?!",1992,"Hip-Hop"],["TLC","No Scrubs",1999,"Pop"],["Ace of Base","The Sign",1993,"Pop"],["The Offspring","Pretty Fly (for a White Guy)",1998,"Rock"],["Robbie Williams","Angels",1997,"Pop"],
+["Lady Gaga","Poker Face",2008,"Pop"],["Black Eyed Peas","I Gotta Feeling",2009,"Pop"],["The White Stripes","Seven Nation Army",2003,"Rock"],["Kings of Leon","Sex on Fire",2008,"Rock"],["Gnarls Barkley","Crazy",2006,"Pop"],["Kelly Clarkson","Since U Been Gone",2004,"Pop"],["Usher","Yeah!",2004,"Hip-Hop"],["50 Cent","In da Club",2003,"Hip-Hop"],["Kanye West","Gold Digger",2005,"Hip-Hop"],["Justin Timberlake","Cry Me a River",2002,"Pop"],["Avril Lavigne","Complicated",2002,"Rock"],["Evanescence","Bring Me to Life",2003,"Rock"],["Tokio Hotel","Durch den Monsun",2005,"Rock"],["Alicia Keys","No One",2007,"Pop"],["David Guetta","When Love Takes Over",2009,"Dance"],
+["Katy Perry","Roar",2013,"Pop"],["Taylor Swift","Shake It Off",2014,"Pop"],["Bruno Mars","Just the Way You Are",2010,"Pop"],["Carly Rae Jepsen","Call Me Maybe",2011,"Pop"],["PSY","Gangnam Style",2012,"Dance"],["Daft Punk","Get Lucky",2013,"Dance"],["Calvin Harris","Summer",2014,"Dance"],["Billie Eilish","bad guy",2019,"Pop"],["Post Malone","Circles",2019,"Hip-Hop"],["Lil Nas X","Old Town Road",2019,"Hip-Hop"],["The Weeknd","Blinding Lights",2019,"Pop"],["Mumford & Sons","I Will Wait",2012,"Rock"],["Arctic Monkeys","Do I Wanna Know?",2013,"Rock"],["Sam Smith","Stay with Me",2014,"Pop"],["Helene Fischer","Atemlos durch die Nacht",2013,"Pop"],
+["Billie Eilish","What Was I Made For?",2023,"Pop"],["Adele","Easy On Me",2021,"Pop"],["Ed Sheeran","Bad Habits",2021,"Pop"],["Doja Cat","Kiss Me More",2021,"Pop"],["Bad Bunny","Tití Me Preguntó",2022,"Hip-Hop"],["Imagine Dragons","Bones",2022,"Rock"],["Lizzo","About Damn Time",2022,"Pop"],["Elton John","Cold Heart",2021,"Pop"],["Chappell Roan","Good Luck, Babe!",2024,"Pop"],["Billie Eilish","Birds of a Feather",2024,"Pop"],["Lady Gaga","Die with a Smile",2024,"Pop"],["Teddy Swims","Lose Control",2023,"Pop"],["Kendrick Lamar","Not Like Us",2024,"Hip-Hop"],["Rema","Calm Down",2022,"Hip-Hop"],["The Kid LAROI","Stay",2021,"Pop"]];
+const E=[1980,1990,2000,2010,2020],G=["Alle","Pop","Rock","Hip-Hop","Dance"],D=["leicht","mittel","schwer"];
+const cfg={mode:"time",eras:new Set(E),genre:"Alle",diff:"leicht"};
+const IDS={'Michael Jackson|Billie Jean':'7J1uxwnxfQLu4APicE5Rnj','a-ha|Take On Me':'2WfaOiMkCvy7F5fcp2zZ8L','Queen|I Want to Break Free':'5lmMeytpSOBTzFYRS32fwA','Nena|99 Luftballons':'6jdhEJvstaoKKpxCHgIbUo','Whitney Houston|I Wanna Dance with Somebody':'2tUBqZG2AbRi7Q0BIrVrEj','Survivor|Eye of the Tiger':'2HHtWyy5CgaQbC7XSoOb0e','Falco|Rock Me Amadeus':'0DfG1ltJnZyq4Tx3ZLL7ZU'};
+const QZ2=[
+['Survivor','Eye of the Tiger','Welches Raubtier steckt im Titel dieses Songs?','Tiger',['Löwe','Panther','Wolf']],
+['Survivor','Eye of the Tiger','In welchem Film lief dieser Song zuerst?','Rocky III',['Rambo II','Top Gun','Karate Kid']],
+['Nena','99 Luftballons','Wie viele Luftballons stehen im Titel dieses Songs?','99',['33','66','100']],
+['Nena','99 Luftballons','In welcher Sprache sang die Sängerin den Song noch, um in den USA erfolgreich zu sein?','Englisch',['Französisch','Spanisch','Italienisch']],
+['Falco','Rock Me Amadeus','Welchen Komponisten feiert dieser Song?','Mozart',['Beethoven','Bach','Haydn']],
+['Falco','Rock Me Amadeus','Aus welchem Land stammt der Sänger?','Österreich',['Schweiz','Deutschland','Ungarn']],
+['Queen','I Want to Break Free','Welches Haushaltsgerät benutzt der Sänger im Video zu diesem Song?','Staubsauger',['Bügeleisen','Mixer','Wäscheständer']],
+['Michael Jackson','Billie Jean','Auf welchem Album erschien dieser Song?','Thriller',['Bad','Off the Wall','Dangerous']],
+['Michael Jackson','Billie Jean','Wie heißt der berühmte Tanzschritt, den der Sänger bei diesem Song 1983 erstmals live zeigte?','Moonwalk',['Robot','Floss','Twist']],
+['a-ha','Take On Me','Was machte das Video zu diesem Song berühmt?','Ein Mix aus Realfilm und Comic-Zeichnung',['Ein Dreh komplett unter Wasser','Ein Stop-Motion-Puppenfilm','Ein Live-Konzert in Oslo']],
+['a-ha','Take On Me','Aus welchem Land kommt die Band?','Norwegen',['Schweden','Dänemark','Finnland']]];
+const QZ=[
+['Survivor','Eye of the Tiger','Welcher Boxer-Hit von 1982 besingt das Auge eines Raubtiers?'],
+['Survivor','Eye of the Tiger','In welchem Film lief der Song zuerst?','Rocky III',['Rambo II','Top Gun','Karate Kid']],
+['Nena','99 Luftballons','Welcher deutsche Hit von 1983 zählt eine Menge Luftballons auf?'],
+['Nena','99 Luftballons','In welcher Sprache sang Nena den Song noch, um in den USA erfolgreich zu sein?','Englisch',['Französisch','Spanisch','Italienisch']],
+['Falco','Rock Me Amadeus','Welcher österreichische Hit von 1985 macht einen Komponisten zum Rockstar?'],
+['Falco','Rock Me Amadeus','Welchen Komponisten feiert Falco?','Mozart',['Beethoven','Bach','Haydn']],
+['Eiffel 65','Blue (Da Ba Dee)','Welcher Dance-Hit von 1998 besingt, dass im Leben des Sängers alles dieselbe Farbe hat?'],
+['Wham!','Last Christmas','Welcher Song von 1984 verdirbt dir jedes Jahr die Weihnachtszeit mit Liebeskummer?'],
+['Wham!','Last Christmas','Wer schrieb Last Christmas?','George Michael',['Andrew Ridgeley','Elton John','Freddie Mercury']],
+['Rihanna','Umbrella','🌂🌧️ – welcher Hit von 2007 ist gemeint?'],
+['Pharrell Williams','Happy','Welcher Hit von 2013 behauptet, ein Raum ohne Dach sei der perfekte Ort für gute Laune?'],
+['Pharrell Williams','Happy','Aus welchem Film stammt der Song?','Ich – Einfach unverbesserlich 2',['Der Grinch','Findet Nemo','Madagascar 3']],
+['Queen','I Want to Break Free','Welcher Queen-Hit von 1984 hat ein Video mit Staubsauger und Perücke?'],
+['Queen','I Want to Break Free','Welches Haushaltsgerät benutzt Freddie Mercury im Video?','Staubsauger',['Bügeleisen','Mixer','Wäscheständer']],
+['Michael Jackson','Billie Jean','Welcher Hit von 1983 handelt von einem Mädchen, das behauptet, ein Kind sei von ihm?'],
+['Michael Jackson','Billie Jean','Auf welchem Album erschien Billie Jean?','Thriller',['Bad','Off the Wall','Dangerous']],
+['a-ha','Take On Me','Was machte das Video zu Take On Me berühmt?','Ein Mix aus Realfilm und Comic-Zeichnung',['Ein Dreh komplett unter Wasser','Ein Stop-Motion-Puppenfilm','Ein Live-Konzert in Oslo']],
+['Spice Girls','Wannabe','Wie viele Mitglieder hatten die Spice Girls?','5',['3','4','6']],
+['Eminem','Lose Yourself','Aus welchem Film stammt Lose Yourself?','8 Mile',['Southpaw','Rocky Balboa','Straight Outta Compton']],
+['Coolio','Gangsta’s Paradise','Welcher Film von 1995 machte den Song noch bekannter?','Dangerous Minds',['Pulp Fiction','Boyz n the Hood','Menace II Society']],
+['OutKast','Hey Ya!','Womit vergleicht der Song das Schütteln?','Mit einem Polaroid-Foto',['Mit einem Cocktail-Shaker','Mit einer Schneekugel','Mit Maracas']],
+['Dire Straits','Money for Nothing','Welcher Musiker singt im Hintergrund I want my MTV?','Sting',['Phil Collins','Bono','Elton John']],
+['Europe','The Final Countdown','Aus welchem Land kommt die Band Europe?','Schweden',['Norwegen','Finnland','Dänemark']],
+['Haddaway','What Is Love','Welche Komödie machte den Song durch einen Kopfwipp-Tanz berühmt?','A Night at the Roxbury',['Wayne’s World','Austin Powers','Ace Ventura']],
+['Gotye','Somebody That I Used to Know','Aus welchem Land stammt Gotye?','Australien',['Neuseeland','Kanada','Irland']],
+['PSY','Gangnam Style','Aus welchem Land kommt PSY?','Südkorea',['Japan','China','Thailand']],
+['Lorde','Royals','Aus welchem Land stammt Lorde?','Neuseeland',['Australien','Kanada','Irland']],
+['Run-DMC','Walk This Way','Mit welcher Rockband nahmen Run-DMC den Song auf?','Aerosmith',['Kiss','Van Halen','AC/DC']],
+['Daft Punk','One More Time','Was tragen Daft Punk bei Auftritten?','Roboterhelme',['Clownsmasken','Astronautenanzüge','Tiermasken']]];
+const app=document.getElementById("app");
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const sp=s=>{const k=s[0]+'|'+s[1];return IDS[k]?'https://open.spotify.com/track/'+IDS[k]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1])};
+const lab=e=>e<2000?(e-1900)+"er":e+"er";
+let q=[],i=0,pts=0,cur=null,tl=[],note="";
+const link=c=>`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`;
+function menu(){
+const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"]];
+app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p>
+<h2>Spielmodus</h2>${M.map(m=>`<button class="${cfg.mode==m[0]?"on":""}" onclick="setc('mode','${m[0]}')"><b>${m[1]}</b><br><small>${m[2]}</small></button>`).join("")}
+<h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
+<h2>Stil</h2><div class="chips">${G.map(g=>`<button class="chip ${cfg.genre==g?"on":""}" onclick="setc('genre','${g}')">${g}</button>`).join("")}</div>
+<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
+<button class="go" onclick="start()">Spiel starten</button><button class="ghost" onclick="tut()">Anleitung</button>`}
+function setc(k,v){cfg[k]=v;menu()}
+function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
+function tut(){app.innerHTML=`<h1>Anleitung</h1>
+<ol><li><b>Song starten:</b> Tippe auf „Auf Spotify anhören“. Spotify öffnet die Suche, tippe dort auf den Song und spiele ihn ab.</li>
+<li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
+<li><b>Jahr raten:</b> Leicht: 4 Jahre zur Auswahl, 1 Punkt. Mittel: Jahr eintippen, exakt 2 Punkte, ±2 Jahre 1 Punkt. Schwer: exakt 3 Punkte, ±1 Jahr 1 Punkt.</li>
+<li><b>Künstler raten:</b> Du siehst den Titel und wählst den Künstler. Leicht: 3 Namen, mittel: 4, schwer: 6.</li>
+<li><b>Zeitleiste und Schwierigkeit:</b> Bei „Leicht“ stehen die Jahre an den Karten, bei „Mittel“ und „Schwer“ nicht.</li>
+<li><b>Quiz:</b> Absurde Fragen und Fakten rund um die Songs. Wähle die richtige Antwort, jeder Treffer gibt 1 Punkt.</li>
+<li>Eine Runde hat bis zu 10 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
+<button class="go" onclick="menu()">Zurück zum Menü</button>`}
+function start(){
+if(cfg.mode=="quiz")return qstart();
+let p=S.filter(s=>cfg.eras.has(Math.floor(s[2]/10)*10)),g=p.filter(s=>cfg.genre=="Alle"||s[3]==cfg.genre);note="";
+if(g.length<4){g=p;note="Für diesen Stil gibt es zu wenige Songs, deshalb sind alle Stile gemischt."}
+q=sh(g).slice(0,10);i=0;pts=0;tl=[];
+if(cfg.mode=="time")tl=[q.shift()];
+ask()}
+function ask(){
+cur=q[i];const y=cur[2];
+let h=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note?`<p class="mut">${note}</p>`:""}
+<div class="card"><div class="mut">${cfg.mode=="artist"?"Wer singt":"Dieser Song"}</div><h2>${esc(cfg.mode=="artist"?cur[1]:cur[0]+" – "+cur[1])}</h2>${link(cur)}</div>`;
+if(cfg.mode=="year"){
+if(cfg.diff=="leicht"){let o=new Set([y]);while(o.size<4)o.add(y+Math.round((Math.random()*2-1)*6));
+h+=[...o].sort(()=>Math.random()-.5).map(v=>`<button onclick="gy(${v})">${v}</button>`).join("")}
+else h+=`<input id="yr" type="number" inputmode="numeric" placeholder="Jahr, z. B. 1994"><button class="go" style="margin-top:0" onclick="gy(+document.getElementById('yr').value)">Antworten</button>`}
+else if(cfg.mode=="artist"){
+const n={leicht:3,mittel:4,schwer:6}[cfg.diff];
+const o=sh([...new Set(S.map(s=>s[0]).filter(a=>a!=cur[0]))]).slice(0,n-1).concat(cur[0]);
+h+=sh(o).map(a=>`<button onclick="ga(this.dataset.a)" data-a="${esc(a).replace(/"/g,"&quot;")}">${esc(a)}</button>`).join("")}
+else{
+const r=k=>`<button class="ins" onclick="gt(${k})">＋ hier einordnen</button>`;
+h+=`<p class="mut">Zeitleiste: früh oben, spät unten</p>`+tl.map((c,k)=>r(k)+`<div class="tc"><b>${esc(c[1])}</b><br><small>${esc(c[0])}${cfg.diff=="leicht"?" · "+c[2]:""}</small></div>`).join("")+r(tl.length)}
+app.innerHTML=h}
+function gy(v){const y=cur[2],d=Math.abs(v-y),h=cfg.diff;
+let p=cfg.diff=="leicht"?(d==0?1:0):d==0?(h=="schwer"?3:2):d<=(h=="schwer"?1:2)?1:0;
+rev(p,"Dein Tipp: "+(v||"–"))}
+function ga(a){rev(a==cur[0]?1:0,"Deine Antwort: "+a)}
+function gt(k){const y=cur[2],ok=(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][2]);
+tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev(ok?1:0,"")}
+function rev(p,t){pts+=p;
+app.innerHTML=`<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>
+<div class="card ${p?"ok":"no"}"><h2>${p?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur)}</div>
+<button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
+function nxt(){i++;i<q.length?ask():end()}
+function end(){app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut">aus ${q.length} Songs</p></div>
+<button class="go" style="margin-top:0" onclick="start()">Noch einmal spielen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+function qstart(){let p=QZ2.filter(z=>{const s=S.find(x=>x[0]==z[0]&&x[1]==z[1]);return !s||cfg.eras.has(Math.floor(s[2]/10)*10)});if(p.length<3)p=QZ2;q=sh(p).slice(0,10);i=0;pts=0;note='';qask()}
+function qask(){cur=q[i];const z=cur,f=!!z[4];
+const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2><a class='btn play' href='${sp(z)}' target='_blank' rel='noopener'>▶ Song abspielen</a></div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('')}
+function qa(a){const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
+app.innerHTML=`<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2><p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
+function qn(){i++;i<q.length?qask():end()}
+menu();
+</script></body></html>
