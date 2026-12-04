@@ -417,7 +417,7 @@ const lab=e=>e<2000?(e-1900)+"er":e+"er";
 let q=[],i=0,pts=0,cur=null,tl=[],note="",LIV=0,LIVMAX=0;
 const bk=(fn,l,nc)=>{l=l||'← Zurück zum Menü';return `<button class="bk" data-fn="${fn||'menu'}" data-l="${escA(l)}"${nc?' data-nc="1"':''} onclick="quit(this)">${esc(l)}</button>`};
 function quit(b){if(!b.dataset.nc&&!b.dataset.c){b.dataset.c=1;b.classList.add('c');b.textContent='Wirklich beenden? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.classList.remove('c');b.textContent=b.dataset.l}},3000);return}
-endQ();clearInterval(BG.cd);clearTimeout(BG.pto);if(SP.on&&(cfg.timer||cfg.mode=='bingo'))pz(true);const go=window[b.dataset.fn]||menu;if(MP.on)return mpLeave(go);go()}
+endQ();clearInterval(BG.cd);clearTimeout(BG.pto);pz(true);const go=window[b.dataset.fn]||menu;if(MP.on)return mpLeave(go);go()}
 const hearts=()=>cfg.mode=='time'?`<span title="Bonus-Leben" aria-label="${LIV} von ${LIVMAX} Bonus-Leben">${'❤️'.repeat(LIV)}${'🤍'.repeat(Math.max(0,LIVMAX-LIV))}</span>`:'';
 
 /* ---------- Spotify ---------- */
@@ -491,7 +491,7 @@ function snipStart(d){const lim=((cfg.timer||25)+5)*1000;let p=Math.max(30000,d*
 function setMsg(m,e){const el=document.getElementById('pm');if(el){el.textContent=m;el.className=e?'err':'mut'}}
 async function playCur(rv){
 const s=PL;if(!s)return;
-if(!SP.on){window.open(sp(s),'_blank');if(!rv)startT();return}
+if(!SP.on){pvPlay(s,rv);return}
 try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
 const myQ=QID;setMsg('Song wird geladen …');
 try{
@@ -505,9 +505,31 @@ if(myQ!==QID)return;
 await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
 SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
 catch(e){setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
-async function pz(silent){
+async function pz(silent){PVQ++;try{PV.pause()}catch(e){}if(!SP.on){if(!silent)setMsg('Pausiert');return}
 try{if(SP.player&&SP.dev&&SP.lastDev==SP.dev){await SP.player.pause()}else{await api('/me/player/pause'+(SP.lastDev?'?device_id='+encodeURIComponent(SP.lastDev):''),{method:'PUT'})}if(!silent)setMsg('Pausiert')}
 catch(e){if(!silent)setMsg(e.message,1)}}
+
+/* ---------- Hörprobe ohne Spotify (Deezer, 30 Sek.) ---------- */
+const PV=new Audio();PV.preload='auto';let PVQ=0,JPN=0;
+let DZ={};try{DZ=JSON.parse(ls.g('dz_ids')||'{}')}catch(e){DZ={}}
+function dzJ(url){return new Promise((res,rej)=>{const cb='__dz'+(++JPN),s=document.createElement('script'),t=setTimeout(()=>{c();rej(new Error('Zeitüberschreitung'))},8000);
+function c(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{c();res(d)};s.onerror=()=>{c();rej(new Error('Hörprobe nicht erreichbar'))};s.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb;document.head.appendChild(s)})}
+async function dzFind(s){const k=s[0]+'|'+s[1];
+if(DZ[k]){try{const t=await dzJ('https://api.deezer.com/track/'+DZ[k]);if(t&&t.preview)return t.preview}catch(e){}}
+const an=norm(s[0]),tn=norm(s[1]),a1=an.split(' ')[0],bad=/\blive\b|remix|karaoke|instrumental|acoustic|cover|tribute|sped up|slowed|re-?recorded|made famous|in the style of/i;
+const d=await dzJ('https://api.deezer.com/search?'+new URLSearchParams({q:s[0]+' '+s[1],limit:'15'}));
+const it=((d&&d.data)||[]).filter(x=>x.preview);
+const sc=x=>{const A=norm(x.artist&&x.artist.name||''),T=norm(x.title||'');let p=0;if(A.includes(a1)||an.includes(A))p+=3;if(T===tn)p+=4;else if(T.startsWith(tn)||tn.startsWith(T))p+=2;if(bad.test(x.title||'')||bad.test(x.album&&x.album.title||''))p-=3;return p};
+const b=it.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!b||b[0]<5)return null;
+DZ[k]=b[1].id;ls.s('dz_ids',JSON.stringify(DZ));return b[1].preview}
+async function pvPlay(s,rv){const my=++PVQ;setMsg('Hörprobe wird geladen …');
+try{const u=await dzFind(s);if(my!==PVQ)return;
+if(!u){const el=document.getElementById('pm');if(el){el.className='mut';el.innerHTML=`Keine Hörprobe gefunden. <a href="${sp(s)}" target="_blank" rel="noopener">In Spotify öffnen</a>`}if(!rv)startT();return}
+PV.src=u;await PV.play();setMsg('♪ Hörprobe läuft (30 Sek.)');if(!rv)startT()}
+catch(e){if(my!==PVQ)return;setMsg(e.name=='NotAllowedError'?'Tippe auf „Abspielen“, um die Hörprobe zu starten.':e.message,1);if(!rv)startT()}}
+/* iOS erlaubt Ton erst nach einem Tipp: beim ersten Tipp freischalten */
+const PVU=()=>{if(PV.dataset.u)return;PV.dataset.u=1;PV.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';PV.play().then(()=>PV.pause()).catch(()=>{})};
+addEventListener('touchend',PVU,{once:false,passive:true});addEventListener('click',PVU);
 /* ---------- Zeitlimit ---------- */
 let TM=null,TEND=0,TRUN=false,TO=false,QID=0,TPAUSE=false;
 function clearT(){if(TM){clearInterval(TM);TM=null}TRUN=false;TPAUSE=false}
@@ -519,12 +541,12 @@ const left=Math.max(0,TEND-Date.now()),el=document.getElementById('tm');
 if(el){el.innerHTML=`<div class="tmb"><i style="width:${(left/(cfg.timer*10)).toFixed(1)}%"></i></div><span>${Math.ceil(left/1000)} Sek.</span>`;el.classList.toggle('low',left<5000)}
 if(left<=0){clearT();timeUp()}}
 function timeUp(){
-if(SP.on)pz(true);TO=true;
+pz(true);TO=true;
 if(cfg.mode=='quiz')return qa('\u0000');
 if(cfg.mode=='time'){tl.push(cur);tl.sort((a,b)=>a[2]-b[2])}
 rev(0,'⏱ Zeit abgelaufen')}
 function spStatus(){
-if(!SP.on)return `<div class="card"><div class="spc"><span class="dot"></span><b>Spotify nicht verbunden</b></div><p class="mut" style="margin:0 0 10px">Verbinde Spotify, damit Songs direkt aus dem Spiel starten, ohne dass Titel oder Künstler zu sehen sind.</p>${SP.err?`<p class="err">${esc(SP.err)}</p>`:''}<button class="go" style="margin:0" onclick="login()">Mit Spotify verbinden</button></div>`;
+if(!SP.on)return `<div class="card"><div class="spc"><span class="dot"></span><b>Spotify nicht verbunden</b></div><p class="mut" style="margin:0 0 10px">Ohne Verbindung spielt die App 30-Sekunden-Hörproben. Mit Spotify Premium hörst du die ganzen Songs.</p>${SP.err?`<p class="err">${esc(SP.err)}</p>`:''}<button class="go" style="margin:0" onclick="login()">Mit Spotify verbinden</button></div>`;
 return `<div class="card"><div class="spc"><span class="dot ok"></span><b>Spotify verbunden</b></div><p class="mut" style="margin:0 0 10px">${SP.dev?'Songs laufen direkt in diesem Browser.':'Songs laufen auf deinem geöffneten Spotify, z. B. Handy oder Lautsprecher.'}</p>${SP.sdkErr?`<p class="mut" style="margin:0 0 10px">${esc(SP.sdkErr)}</p>`:''}<button class="ghost" style="margin:0" onclick="logout()">Spotify trennen</button></div>`}
 function upd(){const el=document.getElementById('sps');if(el)el.innerHTML=spStatus()}
 async function boot(){
@@ -579,7 +601,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-l';
+const APPV='4.12.-m';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -594,7 +616,7 @@ if(!sbOn()){app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Dafür muss die On
 const m=cfg.mode;
 app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Am besten verbindet jeder im Menü sein Spotify.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>
+<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button></div>
 <p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
@@ -680,7 +702,7 @@ const n=document.getElementById('mpn');if(n&&!n.value)n.focus();if(n)n.addEventL
 function mpLobby(){const ps=Object.entries(MP.players);
 app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
-<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden. Dann startest du jeden Song mit einem Tipp, Spotify zeigt dabei aber den Titel. Besser: Raum verlassen, im Menü Spotify verbinden und über den Link wieder beitreten.</span>'}`:'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
+<div class="card" style="padding:12px 16px">${MP.music=='all'?`<b>🌍 Online:</b> Jeder hört die Musik auf seinem eigenen Gerät.${SP.on?' Dein Spotify ist verbunden, die Songs starten automatisch.':' <span class="mut">Du bist nicht mit Spotify verbunden, deshalb hörst du 30-Sekunden-Hörproben direkt in der App.</span>'}`:'<b>📢 Musik beim Gastgeber:</b> Hört gemeinsam über seine Box oder den Fernseher.'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
 ${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
 <button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
@@ -699,7 +721,7 @@ const o=sh([...new Set(S.map(x=>x[0]).filter(a=>a!=s[0]))]).slice(0,3).concat(s[
 return{song:s,head:'Wer singt diesen Song?',prompt:s[1],opts:sh(o),correct:s[0]}})}
 
 function mpStart(){if(MP.mode=='bingo')return bmStart();MP.QQ=mpBuild();if(!MP.QQ.length)return;MP.scores={};MP.gain={};MP.bonus={};MP.lives={};MP.LM=Math.round(cfg.len*0.3);MP.qi=-1;mpNext()}
-function mpPlayBtn(rv){return SP.on?`<div class="row"><button class="btn play" onclick="playCur(1)">▶ ${rv?'Nochmal abspielen':'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(PL)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`}
+function mpPlayBtn(rv){return `<div class="row"><button class="btn play" onclick="playCur(1)">▶ ${rv?'Nochmal abspielen':(SP.on?'Song abspielen':'Hörprobe abspielen')}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`}
 function mpNext(){clearTimeout(MP.to);MP.qi++;
 if(MP.qi>=MP.QQ.length)return mpFinish();
 const Q=MP.QQ[MP.qi];Object.assign(MP,{Q,ans:{},gain:{},bonus:{},open:true,qStart:Date.now(),myAns:null});
@@ -707,7 +729,7 @@ newQ();PL=Q.song;
 const p={qi:MP.qi,n:MP.QQ.length,head:Q.head,prompt:Q.prompt,opts:Q.opts,dur:MP.dur,mus:MP.music,song:MP.music=='all'?[Q.song[0],Q.song[1],Q.song[2]]:null};
 if(Q.kind=='time')Object.assign(p,{kind:'time',tl:MP.TL.map(s=>[s[0],s[1],cfg.diff=='leicht'?s[2]:0]),lm:MP.LM,lives:MP.lives});
 MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
-if(SP.on)playCur(1);
+playCur(1);
 MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
 const mpOwn=(p,isHost)=>!isHost&&p.mus=='all'&&p.song;
 function mpQView(p,isHost){if(mpOwn(p,isHost))PL=p.song;if(p.kind=='bingo')return bmQView(p,isHost);
@@ -715,7 +737,7 @@ app.innerHTML=`${bk()}<div class="top"><span>Frage ${p.qi+1} von ${p.n}</span><s
 <div class="card"><div class="mut">${esc(p.head)}</div><h2>${esc(p.prompt)}</h2>${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}<div id="tm" class="tm"></div></div>
 <div id="ops">${p.kind=='time'?mpTLView(p):p.opts.map((o,k)=>`<button onclick="mpAnswer(${k})">${esc(o)}</button>`).join('')}</div>
 <p class="mut" id="ac"></p>${isHost?`<button class="ghost" onclick="mpReveal()">Jetzt auflösen</button>`:''}`;
-mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost)&&SP.on)playCur(1)}
+mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost))playCur(1)}
 function mpTLView(p){
 const l=MP.myLives=(p.lives&&p.lives[MP.pid]!==undefined)?p.lives[MP.pid]:p.lm;
 const r=k=>`<button class="ins" onclick="mpAnswerT(${k})">＋ hier einordnen</button>`;
@@ -788,7 +810,7 @@ function bmOpen(i){const song=MP.Q.song,k=BC[MP.blvl][i][0],t=bmType(k);let opts
 if(t=='opt'){const f=k=='Künstler'?0:1;correct=song[f];opts=sh([...new Set(S.map(x=>x[f]).filter(v=>v!=correct))]).slice(0,3).concat(correct);opts=sh(opts)}
 MP.Q={song,cat:i,opts,correct,type:t,catName:k};Object.assign(MP,{ans:{},gain:{},open:true,qStart:Date.now(),myAns:null,qi:MP.bround});
 const p={kind:'bingo',qi:MP.bround,cat:i,lvl:MP.blvl,anim:MP.banim,dur:MP.dur,opts,mus:MP.music,song:MP.music=='all'?[song[0],song[1],song[2]]:null};MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
-if(SP.on)playCur(1);MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
+playCur(1);MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
 function bmQView(p,isHost){bmLvl(p);const c=BC[p.lvl][p.cat],k=c[0],t=bmType(k);
 const B=(v,l)=>`<button data-v="${escA(String(v))}" onclick="bmAns(this.dataset.v,this)">${l}</button>`;
 let ops='';
@@ -801,7 +823,7 @@ app.innerHTML=bmTop(p.qi)+`<div class="card" style="text-align:center"><div clas
 <div style="margin-top:12px">${isHost||mpOwn(p,isHost)?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}</div><div id="tm" class="tm"></div></div>
 <div id="ops">${ops}</div><p class="mut" id="ac"></p>${isHost?`<button class="ghost" onclick="mpReveal()">Jetzt auflösen</button>`:''}`;
 const y=document.getElementById('bmy');if(y)y.addEventListener('keydown',e=>{if(e.key=='Enter')bmYear()});
-mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost)&&SP.on)playCur(1)}
+mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost))playCur(1)}
 function bmYear(){const el=document.getElementById('bmy'),v=parseInt(el&&el.value,10);if(isNaN(v)||v<1900||v>2100){if(el)el.focus();return}bmAns(String(v),null)}
 function bmAns(v,btn){if(MP.myAns!==null)return;MP.myAns=v;document.querySelectorAll('#ops button,#ops input').forEach(b=>b.disabled=true);if(btn)btn.classList.add('sel');
 if(MP.host)mpRecv(MP.pid,v,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k:v});mpAC()}
@@ -848,7 +870,7 @@ ${cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10
 ${pick?(isHost?`<button class="ghost" onclick="bmFinal()">Restliche Kreuze automatisch setzen</button>`:''):(isHost?`<button class="go" onclick="bmSpinScreen()">Nächste Runde</button>`:'<p class="mut" style="text-align:center">Warte auf die nächste Runde …</p>')}`;
 if(pick){if(MP.bpQ!==r.qi){MP.bpQ=r.qi;MP.bpAt=Date.now()+r.rem*1000}clearInterval(MP.cd);const f=()=>{const el=document.getElementById('tm');if(!el){clearInterval(MP.cd);return}const l=Math.max(0,MP.bpAt-Date.now());
 el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`;el.classList.toggle('low',l<5000);if(l<=0)clearInterval(MP.cd)};f();MP.cd=setInterval(f,200)}}
-function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);if(isHost&&SP.on)pz(true);if(b.lvl)cfg.blvl=b.lvl;
+function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);pz(true);if(b.lvl)cfg.blvl=b.lvl;
 const names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid);
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${iWon?'Du hast gewonnen! 🎉':names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉'}</p>
 <div class="bgcards">${b.win.map(w=>bgCardH(b.names[w[0]]||'?',b.cards[w[0]],undefined,w[1])).join('')}</div>
@@ -921,11 +943,11 @@ function bgCat(i){BG.cat=i;const k=BC[cfg.blvl][i];newQ();cur=BG.song;const a=do
 a.innerHTML=`<div class="bgcat" style="background:${k[2]}">${esc(k[0])}<small>${esc(k[1])}</small></div>
 <div class="tm" id="bgtm" style="margin:14px 0"></div>${link(cur,'Song abspielen',1)}
 <p class="mut">Jeder notiert seine Antwort, bevor die Zeit abläuft.</p><button class="go" style="margin-top:4px" onclick="bgReveal()">Auflösen</button>`;
-if(SP.on)playCur(1);bgCount(25)}
+playCur(1);bgCount(25)}
 function bgCount(d){clearInterval(BG.cd);const end=Date.now()+d*1000;
 const f=()=>{const el=document.getElementById('bgtm');if(!el){clearInterval(BG.cd);return}const l=Math.max(0,end-Date.now());
 el.innerHTML=l>0?`<div class="tmb"><i style="width:${(l/(d*10)).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`:'<span>⏱ Zeit! Stifte weg.</span>';
-el.classList.toggle('low',l<5000);if(l<=0){clearInterval(BG.cd);if(SP.on)pz(true)}};f();BG.cd=setInterval(f,200)}
+el.classList.toggle('low',l<5000);if(l<=0){clearInterval(BG.cd);pz(true)}};f();BG.cd=setInterval(f,200)}
 function bgAns(){return bgAnsT(BG.song,BC[cfg.blvl][BG.cat][0])}
 function bgAnsT(s,k){const y=s[2],t=k.match(/± (\d)/);
 if(t){const n=+t[1];return `<b>${y}</b><br><small class="mut">Richtig ist alles von ${y-n} bis ${y+n}</small>`}
@@ -958,7 +980,7 @@ if(win.length)return bgWin(win);
 app.innerHTML=bgTop()+`<h2>Bingo-Karten</h2>${BG.right.size?'':'<p class="mut">Diesmal lag niemand richtig.</p>'}${(BG.msg||[]).map(m=>`<p class="mut">${esc(m)}</p>`).join('')}${bgLegend()}
 <div class="bgcards" style="margin-top:10px">${BG.players.map((p,j)=>bgCardHTML(j)).join('')}</div><button class="go" onclick="bgNext()">Nächste Runde</button>`}
 function bgBest(cd,fr){let best=-1,bx=[];fr.forEach(x=>{const sc=Math.max(...BLINES.filter(l=>l.includes(x)).map(l=>l.filter(y=>cd[y].x).length));if(sc>best){best=sc;bx=[x]}else if(sc===best)bx.push(x)});return bx[Math.floor(Math.random()*bx.length)]}
-function bgWin(win){clearInterval(BG.cd);if(SP.on)pz(true);const names=win.map(w=>BG.players[w[0]]);
+function bgWin(win){clearInterval(BG.cd);pz(true);const names=win.map(w=>BG.players[w[0]]);
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${names.length?names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉':'Glückwunsch! 🎉'}</p>
 ${win.length?`<div class="bgcards">${win.map(w=>bgCardHTML(w[0],w[1])).join('')}</div>`:''}
 <button class="go" onclick="bgInit(BG.paper)">Neues Bingo</button><button class="ghost" onclick="bgStart()">Zurück zum Bingo-Menü</button>`;bgConf()}
@@ -985,7 +1007,7 @@ addEventListener('touchend',()=>{if(y0===null)return;if(d>110)hardReload();else 
 
 const link=(c,lbl,rv)=>{PL=c;
 const tm=(!rv&&cfg.timer)?`<div id="tm" class="tm" aria-live="off"><div class="tmb"><i style="width:100%"></i></div><span>${cfg.timer} Sek.</span></div>`:'';
-return (SP.on?`<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">▶ ${lbl||'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(c)}" target="_blank" rel="noopener" onclick="${rv?'':'startT()'}">▶ Auf Spotify anhören</a>`)+tm};
+return `<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">▶ ${lbl||(SP.on?'Song abspielen':'Hörprobe abspielen')}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`+tm};
 function menu(){newQ();
 const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"],["bingo","Bingo","Rad drehen, Kategorie raten, Reihe vollmachen"]];
 app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p><div id="sps">${spStatus()}</div>
@@ -1004,7 +1026,7 @@ function setc(k,v){cfg[k]=v;menu()}
 function togG(j){if(!j)cfg.genres.clear();else{const g=G[j];cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g)}menu()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
 function tut(){app.innerHTML=`<h1>Anleitung</h1>
-<ol><li><b>Spotify verbinden:</b> Tippe im Menü einmal auf „Mit Spotify verbinden“ und melde dich an. Danach startet „Song abspielen“ den Song direkt. Am Laptop oder Tablet läuft er im Browser, am Handy auf deinem geöffneten Spotify. Ohne Verbindung öffnet der Button den Song in der Spotify-App.</li>
+<ol><li><b>Spotify verbinden:</b> Tippe im Menü einmal auf „Mit Spotify verbinden“ und melde dich an. Danach startet „Song abspielen“ den Song direkt. Am Laptop oder Tablet läuft er im Browser, am Handy auf deinem geöffneten Spotify. Ohne Verbindung spielt die App eine 30-Sekunden-Hörprobe direkt im Spiel, ganz ohne Anmeldung.</li>
 <li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
 <li><b>Jahr raten:</b> Leicht: 4 Jahre zur Auswahl, 1 Punkt. Mittel: Jahr eintippen, exakt 2 Punkte, ±2 Jahre 1 Punkt. Schwer: exakt 3 Punkte, ±1 Jahr 1 Punkt.</li>
 <li><b>Künstler raten:</b> Du siehst den Titel und wählst den Künstler. Leicht: 3 Namen, mittel: 4, schwer: 6.</li>
@@ -1016,7 +1038,7 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
 <li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, tippt innerhalb von 30 Sekunden selbst ein freies Feld in der Farbe der Kategorie an, sonst setzt die App das Kreuz. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
 <li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler.</li>
-<li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Online verbindet am besten jeder sein Spotify.</li>
+<li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Wer nicht mit Spotify verbunden ist, hört automatisch eine 30-Sekunden-Hörprobe.</li>
 <li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird. Pro Name zählt dort nur dein Rekord.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
@@ -1049,7 +1071,7 @@ h+=sh(o).map(a=>`<button onclick="ga(this.dataset.a)" data-a="${esc(a).replace(/
 else{
 const r=k=>`<button class="ins" onclick="gt(${k})">＋ hier einordnen</button>`;
 h+=(LIV>0?`<div class="card" style="padding:12px 16px"><b>Bonus:</b> Weißt du das genaue Jahr? Richtig = +1 Punkt, falsch = 1 Leben weg.<input id="by" type="number" inputmode="numeric" placeholder="Jahr (optional)" style="margin:8px 0 0"></div>`:`<p class="mut">Keine Bonus-Leben mehr, Jahr-Tipps sind für diese Runde vorbei.</p>`)+`<p class="mut">Wähle danach die Stelle in der Zeitleiste: früh oben, spät unten</p>`+tl.map((c,k)=>r(k)+`<div class="tc"><b>${esc(c[1])}</b><br><small>${esc(c[0])}${cfg.diff=="leicht"?" · "+c[2]:""}</small></div>`).join("")+r(tl.length)}
-app.innerHTML=h;if(cfg.timer&&SP.on)playCur(0)}
+app.innerHTML=h;if(cfg.timer)playCur(0)}
 function gy(v){endQ();const y=cur[2],d=Math.abs(v-y),h=cfg.diff;
 let p=cfg.diff=="leicht"?(d==0?1:0):d==0?(h=="schwer"?3:2):d<=(h=="schwer"?1:2)?1:0;
 rev(p,"Dein Tipp: "+(v||"–"))}
@@ -1072,7 +1094,7 @@ ${can?`<div class="card" id="sub"><b>In die Bestenliste eintragen</b><input id="
 lbShow(document.getElementById('lb'),cfg.mode,cfg.diff,cfg.len)}
 function qask(){newQ();cur=q[i];const z=cur,f=!!z[4];
 const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
-app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('');if(cfg.timer&&SP.on)playCur(0)}
+app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('');if(cfg.timer)playCur(0)}
 function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
 app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2>${TO?"<p class='mut'>⏱ Zeit abgelaufen</p>":''}<p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s,'Nochmal abspielen',1)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
 function qn(){i++;i<q.length?qask():end()}
