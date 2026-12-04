@@ -53,6 +53,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .bgg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .bgf{aspect-ratio:1;border-radius:8px;border:3px solid var(--c);background:transparent;background:color-mix(in srgb,var(--c) 20%,transparent);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:1.3rem}
 .bgf.pick{cursor:pointer;box-shadow:0 0 0 3px var(--c);animation:bgpulse 1s ease-in-out infinite}.bgf.dim{opacity:.35}@keyframes bgpulse{50%{transform:scale(.88)}}
+.bgf.ch{background:var(--c);animation:none;outline:3px dashed var(--fg);outline-offset:2px}.bgf.ch::after{content:"✕"}
 .bgf.x{background:var(--c)}.bgf.x::after{content:"✕"}.bgf.new{animation:bgpop .5s cubic-bezier(.2,1.6,.4,1) both}.bgf.line{box-shadow:0 0 0 3px var(--fg)}
 .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:20;border-radius:2px;animation:bgcf linear forwards;pointer-events:none}@keyframes bgcf{to{transform:translateY(110vh) rotate(720deg)}}
 .bingo{font-size:3.6rem;font-weight:800;color:var(--ac);text-align:center;margin:10px 0 4px;animation:bgpop .6s cubic-bezier(.2,1.6,.4,1) both}
@@ -576,7 +577,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-i';
+const APPV='4.12.-j';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -600,10 +601,10 @@ const ch=SBC.channel('hitduell-'+code,{config:{broadcast:{self:false},presence:{
 ch.on('presence',{event:'sync'},mpPresence);
 ch.on('broadcast',{event:'a'},({payload:p})=>{if(MP.host)mpRecv(p.pid,p.k,p.qi,p.by)});
 ch.on('broadcast',{event:'q'},({payload:p})=>{if(MP.host)return;MP.qi=p.qi;MP.myAns=null;if(p.kind=='bingo'&&BG.busy){MP.pendQ=p;return}MP.view='q';mpQView(p,false)});
-ch.on('broadcast',{event:'r'},({payload:p})=>{if(MP.host)return;if(p.kind=='bingo'&&MP.bmine===p.qi&&p.phase=='pick'&&p.cards[MP.pid]&&MP.lastR&&MP.lastR.qi===p.qi){p.nw=Object.assign({},p.nw,MP.lastR.nw);const x=MP.lastR.nw[MP.pid];if(x!==undefined)p.cards[MP.pid][x].x=true;p.pick=p.pick.filter(q=>q!==MP.pid)}MP.view='r';clearInterval(MP.cd);mpRView(p,false)});
+ch.on('broadcast',{event:'r'},({payload:p})=>{if(MP.host)return;MP.view='r';clearInterval(MP.cd);mpRView(p,false)});
 ch.on('broadcast',{event:'end'},({payload:p})=>{if(!MP.host)mpEnd(p.st,false,p.bingo)});
 ch.on('broadcast',{event:'bs'},({payload:p})=>{if(MP.host)return;MP.lastS=p;MP.view='bwait';MP.pendQ=null;bmWaitView(p,false)});
-ch.on('broadcast',{event:'bx'},({payload:p})=>{if(MP.host)bmPickRecv(p.pid,p.x,p.round)});
+ch.on('broadcast',{event:'bx'},({payload:p})=>{if(MP.host)bmPickRecv(p.pid,p.x,p.round,p.done)});
 ch.on('broadcast',{event:'bspin'},({payload:p})=>{if(MP.host)return;bmClientSpin(p)});
 ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host)mpState(p.pid)});
 ch.on('broadcast',{event:'state'},({payload:p})=>{if(!MP.host&&p.to===MP.pid)mpOnState(p)});
@@ -800,31 +801,36 @@ if(g){const cd=MP.bcards[pid]||(MP.bcards[pid]=bgCard());if(cd.some(f=>!f.x&&f.c
 const sol=Q.type=='band'?`<b>${MP.band=='band'?'Band, Gruppe oder Duett':'Solo-Künstler'}</b><br><small class="mut">${esc(Q.song[0])}</small>`:bgAnsT(Q.song,k);
 MP.bres={kind:'bingo',qi:MP.bround,cat:Q.cat,lvl:MP.blvl,anim:MP.banim,song:[Q.song[0],Q.song[1],Q.song[2]],sol,res,names:Object.assign({},MP.names)};
 if(!Object.keys(MP.bpick).length)return bmFinal();
-MP.bpend=Date.now()+30000;bmSendR('pick');clearTimeout(MP.bpto);MP.bpto=setTimeout(bmFinal,30800)}
+MP.bsel={};MP.bdone={};MP.bpend=Date.now()+30000;bmSendR('pick');clearTimeout(MP.bpto);MP.bpto=setTimeout(bmFinal,30800)}
 function bmSendR(phase){const r=Object.assign({},MP.bres,{phase,cards:MP.bcards,nw:MP.bnw,pick:Object.keys(MP.bpick),rem:Math.max(0,Math.round((MP.bpend-Date.now())/1000))});
 MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true);return r}
-function bmPickRecv(pid,x,round){if(!MP.host||round!==MP.bround||!MP.bpick[pid])return;const cd=MP.bcards[pid];if(!cd||!cd[x]||cd[x].x||cd[x].c!==MP.bres.cat)return;
-cd[x].x=true;MP.bnw[pid]=x;delete MP.bpick[pid];if(!Object.keys(MP.bpick).length)bmFinal();else bmSendR('pick')}
+function bmPickRecv(pid,x,round,done){if(!MP.host||round!==MP.bround||!MP.bpick[pid])return;const cd=MP.bcards[pid];
+if(x!=null&&(!cd||!cd[x]||cd[x].x||cd[x].c!==MP.bres.cat))return;MP.bsel[pid]=x;if(done&&x!=null)MP.bdone[pid]=1;else delete MP.bdone[pid];
+if(Object.keys(MP.bpick).every(k=>MP.bdone[k]))bmFinal()}
 function bmFinal(){clearTimeout(MP.bpto);if(!MP.bres)return;const cat=MP.bres.cat,win=[];
-for(const pid in MP.bpick){const cd=MP.bcards[pid],fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;MP.bnw[pid]=x;MP.bres.res[pid].auto=true}}MP.bpick={};
+for(const pid in MP.bpick){const cd=MP.bcards[pid],s=MP.bsel&&MP.bsel[pid];if(s!=null&&cd[s]&&!cd[s].x&&cd[s].c===cat){cd[s].x=true;MP.bnw[pid]=s;continue}
+const fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;MP.bnw[pid]=x;MP.bres.res[pid].auto=true}}MP.bpick={};MP.bsel={};MP.bdone={};
 for(const pid in MP.bnw){const ln=BLINES.find(l=>l.every(z=>MP.bcards[pid][z].x));if(ln)win.push([pid,ln])}
 const r=bmSendR('done');
 if(win.length){const b={win,names:Object.assign({},MP.names),cards:MP.bcards,lvl:MP.blvl};setTimeout(()=>{if(MP.on&&MP.view=='r'&&MP.lastR===r){MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
-function bmPick(x){const r=MP.lastR;if(!r||r.phase!='pick'||!r.pick.includes(MP.pid)||MP.bmine===r.qi)return;const cd=r.cards[MP.pid];if(!cd||cd[x].x||cd[x].c!==r.cat)return;
-MP.bmine=r.qi;cd[x].x=true;r.nw=Object.assign({},r.nw,{[MP.pid]:x});r.pick=r.pick.filter(p=>p!==MP.pid);
-if(MP.host)return bmPickRecv(MP.pid,x,r.qi);mpSend('bx',{pid:MP.pid,x,round:r.qi});mpRView(r,false)}
+function bmMySel(r){return MP.mySel&&MP.mySel.qi===r.qi?MP.mySel:{qi:r.qi,x:null,done:false}}
+function bmPick(x){const r=MP.lastR;if(!r||r.phase!='pick'||!r.pick.includes(MP.pid))return;const s=bmMySel(r);if(s.done)return;const cd=r.cards[MP.pid];if(!cd||cd[x].x||cd[x].c!==r.cat)return;
+s.x=s.x===x?null:x;MP.mySel=s;if(MP.host)bmPickRecv(MP.pid,s.x,r.qi,false);else mpSend('bx',{pid:MP.pid,x:s.x,round:r.qi,done:false});mpRView(r,MP.host)}
+function bmConfirm(){const r=MP.lastR;if(!r||r.phase!='pick')return;const s=bmMySel(r);if(s.x==null||s.done)return;s.done=true;MP.mySel=s;mpRView(r,MP.host);
+if(MP.host)bmPickRecv(MP.pid,s.x,r.qi,true);else mpSend('bx',{pid:MP.pid,x:s.x,round:r.qi,done:true})}
 function bmRView(r,isHost){bmLvl(r);const c=BC[r.lvl][r.cat],me=r.res[MP.pid];PL=r.song;MP.lastR=r;clearInterval(MP.cd);
-const pick=r.phase=='pick',myPick=pick&&r.pick.includes(MP.pid)&&MP.bmine!==r.qi;
+const pick=r.phase=='pick',myPick=pick&&r.pick.includes(MP.pid),ms=bmMySel(r),chosen=myPick?ms.x:null,cdone=myPick&&ms.done;
 const list=Object.keys(r.res).map(pid=>`<div class="pl"><span>${r.res[pid].ok?'✅':'❌'} ${esc(r.names[pid]||'?')}${pid==MP.pid?' (du)':''}</span><span class="mut">${esc(r.res[pid].a)}${pick&&r.pick.includes(pid)?' · setzt Kreuz …':''}</span></div>`).join('')||'<p class="mut" style="margin:0">Niemand hat geantwortet.</p>';
-const head=me?(me.ok?(me.full?'Richtig, aber kein freies Feld mehr in dieser Farbe':myPick?'Richtig! Setz dein Kreuz':(pick?'Richtig! Kreuz gesetzt ✕':(me.auto?'Richtig! Kreuz wurde für dich gesetzt ✕':'Richtig! Kreuz gesetzt ✕'))):'Leider nicht'):'';
+const head=me?(me.ok?(me.full?'Richtig, aber kein freies Feld mehr in dieser Farbe':myPick?(cdone?'Kreuz bestätigt ✓':(chosen!=null?'Feld gewählt':'Richtig! Setz dein Kreuz')):(pick?'Richtig! Kreuz gesetzt ✕':(me.auto?'Richtig! Kreuz wurde für dich gesetzt ✕':'Richtig! Kreuz gesetzt ✕'))):'Leider nicht'):'';
 const cd=r.cards&&r.cards[MP.pid];
 app.innerHTML=bmTop(r.qi)+`<div class="card ${me?(me.ok?'ok':'no'):''}">${head?`<h2>${head}</h2>`:''}
 <span class="bgcat" style="background:${c[2]};font-size:1rem;padding:6px 12px;animation:none">${esc(c[0])}</span><p style="font-size:1.25rem;margin:12px 0 6px">${r.sol}</p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${isHost?mpPlayBtn(1):''}</div>
-${pick?`<p class="${myPick?'':'mut'}" style="margin:0 0 6px;${myPick?'font-weight:700':''}">${myPick?`Tippe ein freies <span style="color:${c[2]}">${esc(c[0])}</span>-Feld auf deiner Karte an. Sonst setzt die App es nach Ablauf der Zeit für dich.`:'Die anderen setzen gerade ihre Kreuze …'}</p><div class="tm" id="tm" style="margin:0 0 10px"></div>`:''}
-${cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10px">${bgCardH(MP.name,cd,r.nw[MP.pid],null,myPick?r.cat:null,'bmPick')}</div>`:''}
+${pick?`<p class="${myPick?'':'mut'}" style="margin:0 0 6px;${myPick?'font-weight:700':''}">${myPick&&!cdone?`Tippe ein freies <span style="color:${c[2]}">${esc(c[0])}</span>-Feld an. Nochmal tippen hebt die Auswahl auf. Nach Ablauf der Zeit zählt deine Auswahl, ohne Auswahl setzt die App das Kreuz.`:(cdone?'Warte, bis die anderen ihr Kreuz gesetzt haben …':'Die anderen setzen gerade ihre Kreuze …')}</p><div class="tm" id="tm" style="margin:0 0 10px"></div>`:''}
+${cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10px">${bgCardH(MP.name,cd,r.nw[MP.pid],null,myPick&&!cdone?r.cat:null,'bmPick',chosen)}</div>${myPick&&!cdone?`<button class="go" onclick="bmConfirm()" ${chosen==null?'disabled':''}>✓ Kreuz bestätigen</button>`:''}`:''}
 <div class="card">${list}</div>
 ${pick?(isHost?`<button class="ghost" onclick="bmFinal()">Restliche Kreuze automatisch setzen</button>`:''):(isHost?`<button class="go" onclick="bmSpinScreen()">Nächste Runde</button>`:'<p class="mut" style="text-align:center">Warte auf die nächste Runde …</p>')}`;
-if(pick&&r.rem>0)mpCountdown(r.rem)}
+if(pick){if(MP.bpQ!==r.qi){MP.bpQ=r.qi;MP.bpAt=Date.now()+r.rem*1000}clearInterval(MP.cd);const f=()=>{const el=document.getElementById('tm');if(!el){clearInterval(MP.cd);return}const l=Math.max(0,MP.bpAt-Date.now());
+el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`;el.classList.toggle('low',l<5000);if(l<=0)clearInterval(MP.cd)};f();MP.cd=setInterval(f,200)}}
 function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);if(isHost&&SP.on)pz(true);if(b.lvl)cfg.blvl=b.lvl;
 const names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid);
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${iWon?'Du hast gewonnen! 🎉':names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉'}</p>
@@ -878,8 +884,8 @@ return `<div class="bgstage"><div class="bgslot" id="bgsl"><div class="bgbulbs">
 return `<div class="bgstage bgwheel"><div class="bgptr" id="bgptr"></div><svg id="bgwh" viewBox="-100 -100 200 200" aria-hidden="true" style="transform:rotate(${BG.rot}deg)">${bgSvg(c)}</svg><div class="bghub">Hit-<br>Duell</div></div>`}
 function bgPlace(p){const w=document.querySelector('.bgwin'),r=document.getElementById('bgreel');if(!w||!r)return false;r.style.transform=`translateY(${w.clientHeight/2-(p*70+35)}px)`;return true}
 function bgCardHTML(j,ln){return bgCardH(BG.players[j],BG.cards[j],BG.newF[j],ln)}
-function bgCardH(name,cd,nw,ln,sel,fn){const c=BC[cfg.blvl];
-return `<div class="bgc"><h3>${esc(name)}</h3><div class="bgg">${cd.map((f,x)=>{const pk=sel!=null&&!f.x&&f.c===sel;return `<div class="bgf${f.x?' x':''}${nw===x?' new':''}${ln&&ln.includes(x)?' line':''}${pk?' pick':(sel!=null?' dim':'')}" style="--c:${c[f.c][2]}" title="${escA(c[f.c][0])}"${pk?` role="button" tabindex="0" aria-label="Feld ${x+1} ankreuzen" onclick="${fn}(${x})" onkeydown="if(event.key=='Enter')${fn}(${x})"`:''}></div>`}).join('')}</div></div>`}
+function bgCardH(name,cd,nw,ln,sel,fn,ch){const c=BC[cfg.blvl];
+return `<div class="bgc"><h3>${esc(name)}</h3><div class="bgg">${cd.map((f,x)=>{const pk=sel!=null&&!f.x&&f.c===sel;return `<div class="bgf${f.x?' x':''}${nw===x?' new':''}${ln&&ln.includes(x)?' line':''}${pk?' pick':(sel!=null?' dim':'')}${ch===x?' ch':''}" style="--c:${c[f.c][2]}" title="${escA(c[f.c][0])}"${pk?` role="button" tabindex="0" aria-label="Feld ${x+1} ${ch===x?'abwählen':'ankreuzen'}" aria-pressed="${ch===x}" onclick="${fn}(${x})" onkeydown="if(event.key=='Enter')${fn}(${x})"`:''}></div>`}).join('')}</div></div>`}
 function bgSpinScreen(){newQ();clearInterval(BG.cd);BG.busy=false;BG.round++;BG.song=BG.songs[(BG.round-1)%BG.songs.length];cur=BG.song;BG.newF={};
 app.innerHTML=bgTop()+bgStage()+`<div id="bga" style="text-align:center"><button class="go" id="bgsp" onclick="bgSpin()">${cfg.banim=='slot'?'🎰 Walze starten':'🎡 Rad drehen'}</button></div>`
 +(BG.paper?'':`<details style="margin-top:16px"><summary class="mut">Bingo-Karten ansehen</summary>${bgLegend()}<div class="bgcards" style="margin-top:10px">${BG.players.map((p,j)=>bgCardHTML(j)).join('')}</div></details>`);
@@ -916,21 +922,20 @@ app.innerHTML=bgTop()+`<div class="card" style="border-color:${k[2]}"><span clas
 :`<h2>Wer lag richtig?</h2><div class="chips">${BG.players.map((p,j)=>`<button class="chip" onclick="bgTog(${j},this)">${esc(p)}</button>`).join('')}</div><button class="go" onclick="bgApply()">Kreuze setzen</button>`)}
 function bgTog(j,b){BG.right.has(j)?BG.right.delete(j):BG.right.add(j);b.classList.toggle('on',BG.right.has(j))}
 function bgNext(){BG.turn++;bgSpinScreen()}
-function bgApply(){BG.newF={};BG.pick={};BG.msg=[];
+function bgApply(){BG.newF={};BG.pick={};BG.sel={};BG.msg=[];
 BG.right.forEach(j=>{const cd=BG.cards[j];if(cd.some(f=>!f.x&&f.c===BG.cat))BG.pick[j]=1;else BG.msg.push(BG.players[j]+' hat kein freies Feld in dieser Farbe mehr.')});
 if(!Object.keys(BG.pick).length)return bgDone();
 BG.pend=Date.now()+30000;bgPickView();clearInterval(BG.cd);
 BG.ptick=()=>{const el=document.getElementById('bgtm');if(!el){clearInterval(BG.cd);return}const l=Math.max(0,BG.pend-Date.now());
 el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`;el.classList.toggle('low',l<5000);if(l<=0){clearInterval(BG.cd);bgDone()}};BG.ptick();BG.cd=setInterval(BG.ptick,200)}
 function bgPickView(){const k=BC[cfg.blvl][BG.cat];
-app.innerHTML=bgTop()+`<h2>Kreuze setzen</h2><p class="mut" style="margin-top:0">Jeder, der richtig lag, tippt ein freies <b style="color:${k[2]}">${esc(k[0])}</b>-Feld auf seiner Karte an. Nach 30 Sekunden setzt die App die restlichen Kreuze selbst.</p>
+app.innerHTML=bgTop()+`<h2>Kreuze setzen</h2><p class="mut" style="margin-top:0">Wer richtig lag, tippt ein freies <b style="color:${k[2]}">${esc(k[0])}</b>-Feld auf seiner Karte an. Nochmal tippen hebt die Auswahl auf. Wer nach 30 Sekunden nichts gewählt hat, bekommt sein Kreuz automatisch.</p>
 <div class="tm" id="bgtm" style="margin:0 0 14px"></div>${BG.msg.map(m=>`<p class="mut">${esc(m)}</p>`).join('')}
-<div class="bgcards">${BG.players.map((p,j)=>BG.pick[j]?bgCardH(p,BG.cards[j],undefined,null,BG.cat,'bgPk'+j+'_'):(BG.newF[j]!==undefined?bgCardH(p+' ✓',BG.cards[j],BG.newF[j]):'')).join('').replace(/bgPk(\d+)_\((\d+)\)/g,'bgPk($1,$2)')}</div>
-<button class="ghost" onclick="bgDone()">Restliche Kreuze automatisch setzen</button>`}
-function bgPk(j,x){const cd=BG.cards[j];if(!BG.pick[j]||cd[x].x||cd[x].c!==BG.cat)return;cd[x].x=true;BG.newF[j]=x;delete BG.pick[j];
-if(!Object.keys(BG.pick).length){clearInterval(BG.cd);return bgDone()}bgPickView();if(BG.ptick)BG.ptick()}
+<div class="bgcards">${BG.players.map((p,j)=>BG.pick[j]?bgCardH(p+(BG.sel[j]!=null?' ✓':''),BG.cards[j],undefined,null,BG.cat,'bgPk'+j+'_',BG.sel[j]):'').join('').replace(/bgPk(\d+)_\((\d+)\)/g,'bgPk($1,$2)')}</div>
+<button class="go" onclick="bgDone()">✓ Kreuze bestätigen</button>`}
+function bgPk(j,x){const cd=BG.cards[j];if(!BG.pick[j]||cd[x].x||cd[x].c!==BG.cat)return;BG.sel[j]=BG.sel[j]===x?null:x;bgPickView();if(BG.ptick)BG.ptick()}
 function bgDone(){clearInterval(BG.cd);const win=[];
-for(const j in BG.pick){const cd=BG.cards[j],fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===BG.cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;BG.newF[j]=x}}BG.pick={};
+for(const j in BG.pick){const cd=BG.cards[j],s=BG.sel[j];if(s!=null&&!cd[s].x&&cd[s].c===BG.cat){cd[s].x=true;BG.newF[j]=s;continue}const fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===BG.cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;BG.newF[j]=x}}BG.pick={};BG.sel={};
 BG.players.forEach((p,j)=>{const ln=BLINES.find(l=>l.every(y=>BG.cards[j][y].x));if(ln&&BG.newF[j]!==undefined)win.push([j,ln])});
 if(win.length)return bgWin(win);
 app.innerHTML=bgTop()+`<h2>Bingo-Karten</h2>${BG.right.size?'':'<p class="mut">Diesmal lag niemand richtig.</p>'}${(BG.msg||[]).map(m=>`<p class="mut">${esc(m)}</p>`).join('')}${bgLegend()}
