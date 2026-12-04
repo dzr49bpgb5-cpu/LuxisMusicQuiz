@@ -616,7 +616,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-q';
+const APPV='4.12.-r';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -665,7 +665,7 @@ mpSend('state',s)}
 function mpOnState(s){
 if(s.view=='q'){if(MP.view=='q'&&MP.qi===s.q.qi){if(MP.myAns===null)mpResume(s.q.dur);return}
 MP.qi=s.q.qi;MP.myAns=null;MP.view='q';mpQView(s.q,false);
-if(s.answered){MP.myAns=-1;document.querySelectorAll('#ops button,#mpby').forEach(b=>b.disabled=true);mpAC()}}
+if(s.answered){MP.myAns=-1;mpAC()}}
 else if(s.view=='r'){if(MP.view=='r'&&MP.lastR&&MP.lastR.qi===s.r.qi&&MP.lastR.phase===s.r.phase)return;MP.lastR=s.r;MP.view='r';clearInterval(MP.cd);mpRView(s.r,false)}
 else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false,s.bingo)}
 else if(s.view=='bwait'){if(!(MP.view=='bwait'&&MP.lastS&&MP.lastS.round===s.bs.round)){MP.lastS=s.bs;MP.view='bwait';bmWaitView(s.bs,false)}}
@@ -759,25 +759,24 @@ const r=k=>`<button class="ins" onclick="mpAnswerT(${k})">＋ hier einordnen</bu
 return (l>0?`<div class="card" style="padding:12px 16px"><b>Bonus</b> <span aria-label="${l} von ${p.lm} Bonus-Leben">${'❤️'.repeat(l)}${'🤍'.repeat(Math.max(0,p.lm-l))}</span><br><span class="mut">Genaues Jahr? Richtig = +250 Punkte, falsch = 1 Leben weg.</span><input id="mpby" type="number" inputmode="numeric" placeholder="Jahr (optional)" style="margin:8px 0 0"></div>`:'<p class="mut">Keine Bonus-Leben mehr.</p>')
 +'<p class="mut">Wähle danach die Stelle: früh oben, spät unten</p>'
 +p.tl.map((c,k)=>r(k)+`<div class="tc"><b>${esc(c[1])}</b><br><small>${esc(c[0])}${c[2]?' · '+c[2]:''}</small></div>`).join('')+r(p.tl.length)}
-function mpAnswerT(k){if(MP.myAns!==null)return;
-const be=document.getElementById('mpby'),bv=be?parseInt(be.value,10):NaN,by=isNaN(bv)?null:bv;
-MP.myAns=k;document.querySelectorAll('#ops button').forEach((b,j)=>{b.disabled=true;if(j===k)b.classList.add('sel')});if(be)be.disabled=true;
+function mpAnswerT(k){const be=document.getElementById('mpby'),bv=be?parseInt(be.value,10):NaN,by=isNaN(bv)?null:bv;
+MP.myAns=k;mpMark(document.querySelectorAll('#ops button.ins')[k]);
 if(MP.host)mpRecv(MP.pid,k,MP.qi,by);else mpSend('a',{qi:MP.qi,pid:MP.pid,k,by});mpAC()}
 function mpAC(){const el=document.getElementById('ac');if(!el)return;
-if(MP.host&&MP.view=='q')el.textContent=Object.keys(MP.ans).length+' von '+Object.keys(MP.players).length+' haben geantwortet';
-else if(MP.myAns!==null)el.textContent='Antwort abgegeben, warte auf die Auflösung …'}
+if(MP.host&&MP.view=='q'){const a=Object.keys(MP.ans).length,n=Object.keys(MP.players).length;el.textContent=a>=n&&n?'Alle haben geantwortet. Tippe auf „Jetzt auflösen“ oder warte, bis die Zeit um ist.'+(MP.myAns!==null?' Deine Antwort kannst du noch ändern.':''):a+' von '+n+' haben geantwortet'+(MP.myAns!==null?'. Deine Antwort kannst du bis zur Auflösung noch ändern.':'')}
+else if(MP.myAns!==null)el.textContent='Antwort abgegeben. Du kannst sie noch ändern, bis die Zeit um ist oder der Gastgeber auflöst.'}
 function mpCountdown(d){clearInterval(MP.cd);const end=Date.now()+d*1000;
 const f=()=>{const left=Math.max(0,end-Date.now()),el=document.getElementById('tm');
 if(el){el.innerHTML=`<div class="tmb"><i style="width:${(left/(d*10)).toFixed(1)}%"></i></div><span>${Math.ceil(left/1000)} Sek.</span>`;el.classList.toggle('low',left<5000)}
 if(left<=0){clearInterval(MP.cd);document.querySelectorAll('#ops button,#ops input').forEach(b=>b.disabled=true)}};
 f();MP.cd=setInterval(f,200)}
-function mpAnswer(k){if(MP.myAns!==null)return;MP.myAns=k;
-document.querySelectorAll('#ops button').forEach((b,j)=>{b.disabled=true;if(j===k)b.classList.add('sel')});
+function mpMark(el){document.querySelectorAll('#ops button').forEach(b=>{b.classList.remove('sel','on')});if(el){el.classList.add('sel');if(el.classList.contains('chip'))el.classList.add('on')}}
+function mpAnswer(k){if(MP.myAns===k)return;MP.myAns=k;
+mpMark(document.querySelectorAll('#ops button')[k]);
 if(MP.host)mpRecv(MP.pid,k,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k});
 mpAC()}
-function mpRecv(pid,k,qi,by){if(!MP.open||qi!==MP.qi||MP.ans[pid]!==undefined)return;
-MP.ans[pid]={k,t:Date.now()-MP.qStart,by:(typeof by==='number'&&isFinite(by))?by:null};mpAC();
-const n=Object.keys(MP.players).length;if(n&&Object.keys(MP.ans).length>=n)setTimeout(mpReveal,400)}
+function mpRecv(pid,k,qi,by){if(!MP.open||qi!==MP.qi)return;
+MP.ans[pid]={k,t:Date.now()-MP.qStart,by:(typeof by==='number'&&isFinite(by))?by:null};mpAC()}
 function mpStand(){const ids=new Set([...Object.keys(MP.players),...Object.keys(MP.scores)]);
 return [...ids].map(pid=>({pid,name:MP.names[pid]||'?',pts:MP.scores[pid]||0,g:MP.gain[pid]||0,b:MP.bonus[pid]||0})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name))}
 function mpReveal(){if(!MP.open)return;MP.open=false;clearTimeout(MP.to);clearInterval(MP.cd);
@@ -840,7 +839,7 @@ app.innerHTML=bmTop(p.qi)+`<div class="card" style="text-align:center"><div clas
 const y=document.getElementById('bmy');if(y)y.addEventListener('keydown',e=>{if(e.key=='Enter')bmYear()});
 mpAC();mpCountdown(p.dur);if(mpOwn(p,isHost))playCur(1)}
 function bmYear(){const el=document.getElementById('bmy'),v=parseInt(el&&el.value,10);if(isNaN(v)||v<1900||v>2100){if(el)el.focus();return}bmAns(String(v),null)}
-function bmAns(v,btn){if(MP.myAns!==null)return;MP.myAns=v;document.querySelectorAll('#ops button,#ops input').forEach(b=>b.disabled=true);if(btn)btn.classList.add('sel');
+function bmAns(v,btn){if(MP.myAns===v)return;MP.myAns=v;mpMark(btn);
 if(MP.host)mpRecv(MP.pid,v,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k:v});mpAC()}
 function bmFmt(t,v){if(v==null)return '–';return t=='band'?(v=='band'?'Band':'Solo'):t=='yn'?(v=='ja'?'vor 2000':'ab 2000'):t=='dec'?lab(+v):String(v)}
 function bmReveal(){const Q=MP.Q;if(Q.type=='band'&&MP.band==null){MP.view='bjudge';PL=Q.song;
@@ -1061,7 +1060,7 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
 <li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, tippt innerhalb von 30 Sekunden selbst ein freies Feld in der Farbe der Kategorie an, sonst setzt die App das Kreuz. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
-<li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler.</li>
+<li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler. Bis die Zeit um ist oder der Gastgeber auf „Jetzt auflösen“ tippt, kann jeder seine Antwort noch ändern. Gewertet wird die letzte Antwort, die Geschwindigkeit zählt ab der letzten Änderung.</li>
 <li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Wer nicht mit Spotify verbunden ist, hört automatisch eine 30-Sekunden-Hörprobe.</li>
 <li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird. Pro Name zählt dort nur dein Rekord.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
