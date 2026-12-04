@@ -33,7 +33,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .card.ok{border-color:var(--ok)}.card.no{border-color:var(--no)}
 .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:64px;height:64px;margin:0;padding:0;border-radius:50%;border:0;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(201,31,99,.35);z-index:8}
 .fab svg{width:28px;height:28px;margin-left:4px}.fab:active{transform:scale(.94)}
-.fab2{width:48px;height:48px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);background:var(--card);color:var(--fg);border:2px solid var(--bd);box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:1.4rem}
+.fab2{width:48px;height:48px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);background:var(--card);color:var(--fg);border:3px solid var(--ac);box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:1.4rem}
 @media (min-width:600px){.fab{right:calc(50% - 260px - 80px)}.fab2{right:calc(50% - 260px - 72px)}}
 .bgstage{position:relative;width:min(86vw,340px);margin:14px auto 10px}.bgwheel{aspect-ratio:1}.bgwheel svg{width:100%;height:100%;display:block}.bgstage svg,.bghub,.bgptr,.bgslot{pointer-events:none}.bgstage{overflow:visible;contain:layout}
 .bgptr{position:absolute;left:50%;top:-12px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:26px solid var(--fg);z-index:3}
@@ -616,7 +616,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-o';
+const APPV='4.12.-p';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -809,7 +809,7 @@ function bmLvl(o){if(o&&o.lvl){cfg.blvl=o.lvl;cfg.banim=o.anim}}
 function bmTop(r){return `${bk('bgStart','← Zurück zum Bingo-Menü')}<div class="top"><span>Bingo · Runde ${r}</span><span>Raum ${esc(MP.code)}</span></div>`}
 function bmMine(cards,nw){const cd=cards&&cards[MP.pid];return cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10px">${bgCardH(MP.name,cd,nw)}</div>`:''}
 function bmStart(){let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<30)g=S;
-MP.bsongs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'mp_bingo');MP.bround=0;MP.bcards={};for(const k in MP.players)MP.bcards[k]=bgCard();MP.lastEndB=null;bmSpinScreen()}
+MP.bsongs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'mp_bingo');MP.bround=0;MP.bcards={};MP.bwon=[];for(const k in MP.players)MP.bcards[k]=bgCard();MP.lastEndB=null;bmSpinScreen()}
 function bmSpinScreen(){clearTimeout(MP.to);newQ();MP.bround++;const song=MP.bsongs[(MP.bround-1)%MP.bsongs.length];MP.Q={song,cat:-1};PL=song;cur=song;MP.band=null;
 for(const k in MP.players)if(!MP.bcards[k])MP.bcards[k]=bgCard();
 const s={round:MP.bround,lvl:MP.blvl,anim:MP.banim,cards:MP.bcards,spin:null};MP.lastS=s;mpSend('bs',s);MP.view='bwait';bmWaitView(s,true)}
@@ -864,9 +864,9 @@ if(Object.keys(MP.bpick).every(k=>MP.bdone[k]))bmFinal()}
 function bmFinal(){clearTimeout(MP.bpto);if(!MP.bres)return;const cat=MP.bres.cat,win=[];
 for(const pid in MP.bpick){const cd=MP.bcards[pid],s=MP.bsel&&MP.bsel[pid];if(s!=null&&cd[s]&&!cd[s].x&&cd[s].c===cat){cd[s].x=true;MP.bnw[pid]=s;continue}
 const fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;MP.bnw[pid]=x;MP.bres.res[pid].auto=true}}MP.bpick={};MP.bsel={};MP.bdone={};
-for(const pid in MP.bnw){const ln=BLINES.find(l=>l.every(z=>MP.bcards[pid][z].x));if(ln)win.push([pid,ln])}
+for(const pid in MP.bnw){if((MP.bwon||[]).includes(pid))continue;const ln=BLINES.find(l=>l.every(z=>MP.bcards[pid][z].x));if(ln)win.push([pid,ln])}
 const r=bmSendR('done');
-if(win.length){const b={win,names:Object.assign({},MP.names),cards:MP.bcards,lvl:MP.blvl};setTimeout(()=>{if(MP.on&&MP.view=='r'&&MP.lastR===r){MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
+if(win.length){MP.bwon=(MP.bwon||[]).concat(win.map(w=>w[0]));const b={win,won:MP.bwon.slice(),names:Object.assign({},MP.names),cards:MP.bcards,lvl:MP.blvl};setTimeout(()=>{if(MP.on&&MP.view=='r'&&MP.lastR===r){MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
 function bmMySel(r){return MP.mySel&&MP.mySel.qi===r.qi?MP.mySel:{qi:r.qi,x:null,done:false}}
 function bmPick(x){const r=MP.lastR;if(!r||r.phase!='pick'||!r.pick.includes(MP.pid))return;const s=bmMySel(r);if(s.done)return;const cd=r.cards[MP.pid];if(!cd||cd[x].x||cd[x].c!==r.cat)return;
 s.x=s.x===x?null:x;MP.mySel=s;if(MP.host)bmPickRecv(MP.pid,s.x,r.qi,false);else mpSend('bx',{pid:MP.pid,x:s.x,round:r.qi,done:false});mpRView(r,MP.host)}
@@ -886,11 +886,13 @@ ${pick?(isHost?`<button class="ghost" onclick="bmFinal()">Restliche Kreuze autom
 if(pick){if(MP.bpQ!==r.qi){MP.bpQ=r.qi;MP.bpAt=Date.now()+r.rem*1000}clearInterval(MP.cd);const f=()=>{const el=document.getElementById('tm');if(!el){clearInterval(MP.cd);return}const l=Math.max(0,MP.bpAt-Date.now());
 el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`;el.classList.toggle('low',l<5000);if(l<=0)clearInterval(MP.cd)};f();MP.cd=setInterval(f,200)}}
 function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);pz(true);if(b.lvl)cfg.blvl=b.lvl;
-const names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid);
-app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${iWon?'Du hast gewonnen! 🎉':names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉'}</p>
+const won=b.won||b.win.map(w=>w[0]),names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid),place=won.length-b.win.length+1;
+const left=Object.keys(MP.players).filter(k=>!won.includes(k)).length;
+app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 6px">${['','🥇','🥈','🥉'][place]||place+'.'} ${iWon?(names.length>1?'Du und '+b.win.filter(w=>w[0]!==MP.pid).map(w=>esc(b.names[w[0]]||'?')).join(' & ')+' habt Bingo! 🎉':'Du hast Bingo! 🎉'):names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' Bingo! 🎉'}</p>
+${won.length>b.win.length?`<p class="mut" style="text-align:center;margin:0 0 10px">Bisher: ${won.map(k=>esc(b.names[k]||'?')).join(', ')}</p>`:''}
 <div class="bgcards">${b.win.map(w=>bgCardH(b.names[w[0]]||'?',b.cards[w[0]],undefined,w[1])).join('')}</div>
-${isHost?`<button class="go" onclick="bmStart()">Neues Bingo im selben Raum</button>`:'<p class="mut" style="text-align:center">Der Gastgeber kann ein neues Bingo starten.</p>'}
-<button class="ghost" onclick="mpLeave()">${isHost?'Raum schließen':'Raum verlassen'}</button>`;bgConf()}
+${isHost?`<h2>Wie geht es weiter?</h2>${left>0?`<button class="go" style="margin-top:0" onclick="bmSpinScreen()">▶ Weiterspielen (um den nächsten Platz)</button>`:''}<button ${left>0?'':'class="go"'} onclick="bmStart()">🔄 Neues Bingo im selben Raum</button><button class="ghost" onclick="mpLeave(menu)">Raum schließen und zurück zum Menü</button>`
+:`<p class="mut" style="text-align:center">Der Gastgeber entscheidet, ob ihr weiterspielt oder ein neues Bingo startet.</p><button class="ghost" onclick="mpLeave(menu)">Raum verlassen und zurück zum Menü</button>`}`;bgConf()}
 
 /* ---------- Ende Multiplayer ---------- */
 /* ---------- Bingo ---------- */
@@ -925,7 +927,7 @@ function bgDel(j){BG.players.splice(j,1);bgPR()}
 function bgGo(){ls.s('hd_bgp',JSON.stringify(BG.players));bgInit(false)}
 function bgCard(){return sh([0,1,2,3,4,0,1,2,3,4,0,1,2,3,4,Math.floor(Math.random()*5)]).map(c=>({c,x:false}))}
 function bgInit(paper){BG.paper=paper;let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<30)g=S;
-BG.songs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'bingo');BG.round=0;BG.turn=0;BG.cards=paper?[]:BG.players.map(bgCard);bgSpinScreen()}
+BG.won=[];BG.songs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'bingo');BG.round=0;BG.turn=0;BG.cards=paper?[]:BG.players.map(bgCard);bgSpinScreen()}
 function bgSvg(c){const P=(a,r)=>{a=(a-90)*Math.PI/180;return[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]},st=360/c.length;let s='<circle r="99" fill="#1d1b3a"/>';
 c.forEach((k,i)=>{const a0=i*st,[x0,y0]=P(a0,95),[x1,y1]=P(a0+st,95),m=a0+st/2,[tx,ty]=P(m,64);
 s+=`<path d="M0 0 L${x0} ${y0} A95 95 0 0 1 ${x1} ${y1}Z" fill="${k[2]}"/><text x="${tx}" y="${ty}" transform="rotate(${m} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-weight="800" font-size="10.5" font-family="Bricolage Grotesque,system-ui">${esc(k[0])}</text>`});
@@ -990,15 +992,20 @@ app.innerHTML=bgTop()+`<h2>Kreuze setzen</h2><p class="mut" style="margin-top:0"
 function bgPk(j,x){const cd=BG.cards[j];if(!BG.pick[j]||cd[x].x||cd[x].c!==BG.cat)return;BG.sel[j]=BG.sel[j]===x?null:x;bgPickView();if(BG.ptick)BG.ptick()}
 function bgDone(){clearInterval(BG.cd);const win=[];
 for(const j in BG.pick){const cd=BG.cards[j],s=BG.sel[j];if(s!=null&&!cd[s].x&&cd[s].c===BG.cat){cd[s].x=true;BG.newF[j]=s;continue}const fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===BG.cat);if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;BG.newF[j]=x}}BG.pick={};BG.sel={};
-BG.players.forEach((p,j)=>{const ln=BLINES.find(l=>l.every(y=>BG.cards[j][y].x));if(ln&&BG.newF[j]!==undefined)win.push([j,ln])});
+BG.players.forEach((p,j)=>{const ln=BLINES.find(l=>l.every(y=>BG.cards[j][y].x));if(ln&&BG.newF[j]!==undefined&&!BG.won.includes(j))win.push([j,ln])});
 if(win.length)return bgWin(win);
 app.innerHTML=bgTop()+`<h2>Bingo-Karten</h2>${BG.right.size?'':'<p class="mut">Diesmal lag niemand richtig.</p>'}${(BG.msg||[]).map(m=>`<p class="mut">${esc(m)}</p>`).join('')}${bgLegend()}
 <div class="bgcards" style="margin-top:10px">${BG.players.map((p,j)=>bgCardHTML(j)).join('')}</div><button class="go" onclick="bgNext()">Nächste Runde</button>`}
 function bgBest(cd,fr){let best=-1,bx=[];fr.forEach(x=>{const sc=Math.max(...BLINES.filter(l=>l.includes(x)).map(l=>l.filter(y=>cd[y].x).length));if(sc>best){best=sc;bx=[x]}else if(sc===best)bx.push(x)});return bx[Math.floor(Math.random()*bx.length)]}
-function bgWin(win){clearInterval(BG.cd);pz(true);const names=win.map(w=>BG.players[w[0]]);
-app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${names.length?names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉':'Glückwunsch! 🎉'}</p>
+const bgPl=n=>['','🥇','🥈','🥉'][n]||n+'.';
+function bgWin(win){clearInterval(BG.cd);pz(true);BG.won=BG.won||[];win.forEach(w=>BG.won.push(w[0]));const names=win.map(w=>BG.players[w[0]]),place=BG.won.length-win.length+1;
+const left=BG.paper?1:BG.players.length-BG.won.length;
+app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 6px">${names.length?bgPl(place)+' '+names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' Bingo! 🎉':'Glückwunsch! 🎉'}</p>
+${BG.won.length>win.length?`<p class="mut" style="text-align:center;margin:0 0 10px">Bisher: ${BG.won.map(j=>esc(BG.players[j])).join(', ')}</p>`:''}
 ${win.length?`<div class="bgcards">${win.map(w=>bgCardHTML(w[0],w[1])).join('')}</div>`:''}
-<button class="go" onclick="bgInit(BG.paper)">Neues Bingo</button><button class="ghost" onclick="bgStart()">Zurück zum Bingo-Menü</button>`;bgConf()}
+<h2>Wie geht es weiter?</h2>
+${left>0?`<button class="go" style="margin-top:0" onclick="bgNext()">▶ Weiterspielen${BG.paper?'':' (um den nächsten Platz)'}</button>`:''}
+<button ${left>0?'':'class="go"'} onclick="bgInit(BG.paper)">🔄 Neues Bingo</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;bgConf()}
 function bgConf(){if(bgRed())return;const cs=['#e5484d','#f5a524','#2fbf71','#3e8ef7','#9b5de5','#c91f63'];
 for(let k=0;k<60;k++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[k%6];d.style.animationDuration=(2+Math.random()*2.5)+'s';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),5500)}}
 function bgPrint(){newQ();const cards=Array.from({length:6},bgCard);
