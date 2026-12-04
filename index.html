@@ -389,7 +389,7 @@ const hearts=()=>cfg.mode=='time'?`<span title="Bonus-Leben" aria-label="${LIV} 
 
 /* ---------- Spotify ---------- */
 const CID='8b922279fda64a6fb1363dba9ec75d82';
-const RURI='https://dzr49bpgb5-cpu.github.io/LuxisMusicQuiz/';
+const RURI='https://lukasdrsl.github.io/LuxisMusicQuiz/';
 const SCOPE='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const SP={on:false,dev:null,lastDev:null,player:null,err:'',sdkErr:''};
@@ -542,7 +542,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-b';
+const APPV='4.12.-c';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
