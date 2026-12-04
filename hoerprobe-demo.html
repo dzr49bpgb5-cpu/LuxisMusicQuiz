@@ -31,6 +31,8 @@ button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 <div class="card"><h2 style="margin-top:0">2. Trefferquote prüfen</h2>
 <p class="mut" style="margin-top:0">Sucht 40 zufällige Songs aus der App-Liste im iTunes-Katalog und zählt, wie viele eine passende Hörprobe haben.</p>
 <button onclick="batch()" id="bt">40 Songs prüfen</button><div id="bs"></div></div>
+<div class="card"><h2 style="margin-top:0">3. Diagnose</h2><p class="mut" style="margin-top:0">Prüft Schritt für Schritt, ob iTunes erreichbar ist. Mach davon bitte einen Screenshot.</p>
+<button onclick="diag()">🔍 Diagnose starten</button><div id="dg" style="font-size:.9rem;word-break:break-word"></div></div>
 <p class="mut" style="font-size:.85rem">Verbindung: <span id="mode">noch nicht getestet</span></p>
 </div>
 <script>
@@ -49,7 +51,17 @@ async function find(s){const an=norm(s[0]),tn=norm(s[1]),a1=an.split(' ')[0];
 const d=await api(s[0]+' '+s[1]);const it=(d&&d.results||[]).filter(x=>x.previewUrl);
 const sc=x=>{const A=norm(x.artistName),T=norm(x.trackName);let p=0;if(A.includes(a1)||an.includes(A))p+=3;if(T===tn)p+=4;else if(T.startsWith(tn)||tn.startsWith(T))p+=2;if(bad.test(x.trackName)||bad.test(x.collectionName||''))p-=3;
 const y=+(x.releaseDate||'').slice(0,4);if(y&&Math.abs(y-s[2])<=1)p+=1;return p};
-const best=it.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];return best&&best[0]>=5?{x:best[1],score:best[0]}:null}
+const best=it.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];LASTWHY=!d||!d.results?'keine Antwort':!d.results.length?'0 Ergebnisse':!it.length?'Ergebnisse ohne Hörprobe':best[0]<5?'bester Treffer passt nicht: '+best[1].artistName+' – '+best[1].trackName:'';return best&&best[0]>=5?{x:best[1],score:best[0]}:null}
+let LASTWHY='';
+async function diag(){const o=document.getElementById('dg'),L=[],w=t=>{L.push(t);o.innerHTML=L.map(x=>`<div class="row"><span>${x}</span></div>`).join('')};
+const u='https://itunes.apple.com/search?term=nena+99+luftballons&entity=song&limit=5&country=DE&media=music';
+w('Gerät: '+esc(navigator.userAgent.slice(0,90)));
+try{const r=await fetch(u);w('Direkt (fetch): Status '+r.status);try{const d=await r.json();w('Direkt: '+(d.resultCount??'?')+' Ergebnisse, erste Hörprobe: '+(d.results&&d.results[0]&&d.results[0].previewUrl?'ja':'nein'))}catch(e){w('<span class="no">Direkt: Antwort nicht lesbar: '+esc(e.message)+'</span>')}}
+catch(e){w('<span class="no">Direkt (fetch) blockiert: '+esc(e.name+': '+e.message)+'</span>')}
+try{const d=await jsonp(u);w('JSONP: '+(d.resultCount??'?')+' Ergebnisse'+(d.results&&d.results[0]?', z. B. '+esc(d.results[0].artistName+' – '+d.results[0].trackName):''))}
+catch(e){w('<span class="no">JSONP fehlgeschlagen: '+esc(e.message)+'</span>')}
+try{const a=new Audio('https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/00/00/00/00000000-0000-0000-0000-000000000000/mzaf_0.plus.aac.p.m4a');await new Promise((res)=>{a.onerror=()=>res();a.oncanplay=()=>res();setTimeout(res,4000)});w('Audio-Server erreichbar: '+(a.error?'Antwort erhalten':'ok'))}catch(e){w('Audio-Test: '+esc(e.message))}
+w('Fertig.')}
 function prog(){const p=document.getElementById('pb');p.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'}
 au.addEventListener('timeupdate',prog);au.addEventListener('ended',()=>{document.getElementById('st').textContent='Hörprobe zu Ende.';document.getElementById('pp').textContent='▶ Nochmal'});
 async function rnd(){au.pause();cur=S[Math.floor(Math.random()*S.length)];hit=null;document.getElementById('sol').innerHTML='';document.getElementById('rv').disabled=true;document.getElementById('pp').disabled=true;
@@ -61,6 +73,6 @@ function tog(){if(au.paused){au.play();document.getElementById('pp').textContent
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function reveal(){if(!cur)return;document.getElementById('sol').innerHTML=`<p style="margin:10px 0 0"><b>${esc(cur[0])} – ${esc(cur[1])}</b> · ${cur[2]}</p>`+(hit?`<p class="mut" style="margin:4px 0 0">iTunes-Treffer: ${esc(hit.x.artistName)} – ${esc(hit.x.trackName)} (${(hit.x.releaseDate||'').slice(0,4)})</p>`:'')}
 async function batch(){const b=document.getElementById('bt');b.disabled=true;const out=document.getElementById('bs');const pick=S.slice().sort(()=>Math.random()-.5).slice(0,40);let ok=0,n=0;const miss=[];
-for(const s of pick){n++;out.innerHTML=`<p class="mut">Prüfe ${n} von ${pick.length} …</p>`;try{const h=await find(s);if(h)ok++;else miss.push(s)}catch(e){miss.push(s.concat(['Fehler']))}}
-out.innerHTML=`<p class="big ${ok/pick.length>.85?'ok':'no'}" style="font-size:2.2rem">${ok} von ${pick.length}</p><p class="mut" style="text-align:center;margin-top:0">Songs mit passender Hörprobe (${Math.round(ok/pick.length*100)} %)</p>`+(miss.length?`<b>Nicht gefunden:</b>${miss.map(s=>`<div class="row"><span>${esc(s[0])} – ${esc(s[1])}</span><span class="mut">${s[2]}</span></div>`).join('')}`:'');b.disabled=false;b.textContent='Nochmal 40 Songs prüfen'}
+for(const s of pick){n++;out.innerHTML=`<p class="mut">Prüfe ${n} von ${pick.length} …</p>`;try{const h=await find(s);if(h)ok++;else miss.push([s[0],s[1],s[2],LASTWHY])}catch(e){miss.push([s[0],s[1],s[2],'Fehler: '+e.message])}}
+out.innerHTML=`<p class="big ${ok/pick.length>.85?'ok':'no'}" style="font-size:2.2rem">${ok} von ${pick.length}</p><p class="mut" style="text-align:center;margin-top:0">Songs mit passender Hörprobe (${Math.round(ok/pick.length*100)} %)</p>`+(miss.length?`<b>Nicht gefunden:</b>${miss.map(s=>`<div class="row"><span>${esc(s[0])} – ${esc(s[1])}</span><span class="mut">${esc(s[3]||s[2])}</span></div>`).join('')}`:'');b.disabled=false;b.textContent='Nochmal 40 Songs prüfen'}
 </script></body></html>
