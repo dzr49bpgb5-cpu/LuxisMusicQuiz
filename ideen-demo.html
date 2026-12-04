@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hit-Duell · Ideen-Demo</title>
+<style>
+:root{--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--ac:#c91f63;--ok:#15803d;--no:#b42318;--bd:#d9d5ea;--blue:#2747c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 120px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px}
+.idea{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin:0 0 12px;overflow:hidden}
+.head{display:flex;gap:12px;align-items:center;padding:14px;cursor:pointer;user-select:none}
+.ico{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:#f6e8ef;border-radius:12px;flex:none}
+.head b{display:block;font-size:17px}
+.head small{color:var(--mut)}
+.chev{margin-left:auto;transition:transform .2s;color:var(--mut)}
+.idea.open .chev{transform:rotate(90deg)}
+.body{display:none;padding:0 14px 14px}
+.idea.open .body{display:block}
+.demo{background:#faf9fd;border:1px dashed var(--bd);border-radius:14px;padding:14px;margin:6px 0 12px;position:relative;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:var(--ac);color:#fff;font-weight:600}
+button.gh{background:#fff;color:var(--fg);border:1px solid var(--bd)}
+button:disabled{opacity:.4;cursor:default}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ops button{background:#fff;color:var(--fg);border:1px solid var(--bd);font-weight:500;min-height:52px}
+.ops button.r{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ops button.w{background:var(--no);color:#fff;border-color:var(--no)}
+.ops button.x{visibility:hidden}
+.mut{color:var(--mut);font-size:14px}
+.vote{display:flex;gap:8px}
+.vote button{flex:1;background:#fff;color:var(--fg);border:1px solid var(--bd)}
+.vote button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.vote button.on.no{background:#6c6a86;border-color:#6c6a86}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wave{display:flex;gap:3px;align-items:end;height:40px;margin:8px 0}
+.wave i{flex:1;background:var(--ac);border-radius:3px;height:15%;transition:height .12s}
+.stages{display:flex;gap:6px;margin:6px 0}
+.stages span{flex:1;text-align:center;font-size:13px;padding:6px 0;border-radius:9px;background:#eee;color:var(--mut)}
+.stages span.on{background:var(--ac);color:#fff}
+.jk{display:flex;gap:8px;margin-bottom:6px}
+.jk button{flex:1;padding:9px 4px;background:#1d1b3a;font-size:14px}
+.tmb{height:8px;background:#e7e4f2;border-radius:6px;overflow:hidden;margin:8px 0}
+.tmb i{display:block;height:100%;background:var(--ac);width:100%}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;margin:4px 0;background:#fff;color:var(--fg)}
+.grid5{display:flex;gap:6px;font-size:26px;justify-content:center;margin:8px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cal span{aspect-ratio:1;border-radius:7px;background:#eee;display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.cal span.d{background:#ffd8a8;color:#7a3e00}
+.cal span.t{outline:2px solid var(--ac)}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.bar em{font-style:normal;width:52px;color:var(--mut)}
+.bar div{flex:1;background:#eee;border-radius:6px;height:18px;overflow:hidden}
+.bar div i{display:block;height:100%;width:0;background:var(--ac);transition:width 1s}
+.kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi div{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:20px}
+.kpi small{color:var(--mut);font-size:12px}
+.buzz{display:grid;grid-template-rows:1fr auto 1fr;height:300px;border-radius:14px;overflow:hidden}
+.buzz button{border-radius:0;font-size:22px}
+.buzz .a{background:var(--no);transform:rotate(180deg)}
+.buzz .b{background:var(--blue)}
+.buzz .mid{background:#1d1b3a;color:#fff;text-align:center;padding:10px;font-weight:600}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bdg div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;filter:grayscale(1);opacity:.55;transition:all .3s;cursor:pointer}
+.bdg div b{display:block;font-size:30px}
+.bdg div.on{filter:none;opacity:1;border-color:var(--ac);animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.snow{position:absolute;inset:0;background:linear-gradient(#0d1b3d,#2a1747);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2}
+.snow.on{display:flex}
+.snow p{max-width:300px}
+.flake{position:absolute;top:-10px;color:#fff;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(340px) rotate(360deg)}}
+.gift{font-size:64px;cursor:pointer;animation:wig 1.2s infinite}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.dock span{font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d1b3a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.big{font-size:22px;font-weight:700;margin:4px 0}
+.tag{display:inline-block;font-size:12px;background:#eef;padding:2px 8px;border-radius:20px;color:var(--blue);margin-bottom:6px}
+.sel2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sel2 button{background:#fff;color:var(--fg);border:1px solid var(--bd);padding:7px 10px;font-weight:500;font-size:14px}
+.sel2 button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>💡 Ideen-Werkstatt</h1>
+<p class="sub">Neue Ideen für Hit-Duell zum Ausprobieren. Hier läuft nur Demo-Musik (Piep-Töne), keine echten Songs. Bewerte jede Idee mit 👍 oder 👎 und schick mir unten deine Auswahl.</p>
+<div id="list"></div>
+</div>
+<div class="dock"><span id="cnt">0 Ideen ausgewählt</span><button onclick="share()">Auswahl senden</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+// --- Demo-Ton (eine erfundene Melodie, kein echter Song) ---
+let AC;const MEL=[523,659,784,659,698,880,784,659,587,523,587,659,523,392,440,523];
+function beep(sec,wave){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){return}
+ const t0=AC.currentTime,n=Math.max(1,Math.round(sec*4));
+ for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=MEL[i%MEL.length];
+  g.gain.setValueAtTime(0,t0+i*.25);g.gain.linearRampToValueAtTime(.15,t0+i*.25+.02);g.gain.linearRampToValueAtTime(0,t0+i*.25+.23);
+  o.connect(g).connect(AC.destination);o.start(t0+i*.25);o.stop(t0+i*.25+.25)}
+ if(wave)animWave(wave,sec)}
+function animWave(id,sec){const w=$(id);if(!w)return;if(!w.children.length)w.innerHTML='<i></i>'.repeat(28);
+ const end=Date.now()+sec*1000;clearInterval(w._i);w._i=setInterval(()=>{const on=Date.now()<end;
+ [...w.children].forEach(b=>b.style.height=on?(15+Math.random()*85)+'%':'15%');if(!on)clearInterval(w._i)},120)}
+
+const IDEAS=[
+{id:'xmas',ico:'🎄',t:'Weihnachts-Überraschung',s:'Persönliche Begrüßung beim ersten Öffnen',
+ txt:'Beim allerersten Öffnen erscheint ein Geschenk. Mama tippt drauf, es schneit und deine persönliche Nachricht erscheint. Danach startet direkt eine kleine Runde mit euren Familienliedern.',
+ demo:()=>`<div class="demo" id="xd" style="height:320px;display:flex;align-items:center;justify-content:center;flex-direction:column">
+ <div class="gift" onclick="openGift()">🎁</div><p class="mut">Tipp aufs Geschenk</p>
+ <div class="snow" id="snow"><div class="big">Frohe Weihnachten, Mama! 🎅</div><p>Das hier ist dein eigenes Musikspiel, nur für dich gebaut. Viel Spaß beim Raten, ich hab dich lieb! – Lukas</p><button onclick="closeGift()">Los geht's</button></div></div>`},
+{id:'intro',ico:'⏱️',t:'Intro-Stufen',s:'Erkennst du den Song nach 1 Sekunde?',
+ txt:'Der Song startet nur 1 Sekunde lang. Wer ihn erkennt, bekommt 1000 Punkte. Sonst gibt es mehr zu hören: 2, 4, dann 8 Sekunden, und es wird jedes Mal weniger Punkte. Läuft auch im Multiplayer.',
+ demo:()=>`<div class="demo"><div class="stages" id="st"><span class="on">1 s · 1000</span><span>2 s · 750</span><span>4 s · 500</span><span>8 s · 250</span></div>
+ <div class="wave" id="w1"></div><div class="row"><button onclick="introPlay()">▶ Abspielen</button><button class="gh" id="more" onclick="introMore()">Mehr hören</button></div>
+ <div class="ops" id="io"></div><p class="mut" id="ir"></p></div>`},
+{id:'joker',ico:'🃏',t:'Joker',s:'50:50, mehr Zeit und doppelte Punkte',
+ txt:'Jeder Spieler hat pro Spiel drei Joker, die er je einmal einsetzen kann: 50:50 streicht zwei falsche Antworten, ⏸ gibt 10 Sekunden extra, ×2 verdoppelt die Punkte (aber nur, wenn die Antwort stimmt).',
+ demo:()=>`<div class="demo"><div class="jk"><button id="j1" onclick="jk50()">50:50</button><button id="j2" onclick="jkTime()">⏸ +10 Sek.</button><button id="j3" onclick="jkX2()">×2</button></div>
+ <div class="tmb"><i id="jt"></i></div><b>Aus welchem Jahr ist „Wind of Change“ von Scorpions?</b>
+ <div class="ops" id="jo"></div><p class="mut" id="jr"></p><button class="gh" onclick="jkReset()">Nochmal</button></div>`},
+{id:'family',ico:'👨‍👩‍👧',t:'Familienrunde',s:'Eigene Fragen zu euren Liedern',
+ txt:'Du legst eigene Fragen an, z. B. „Welches Lied lief bei Mama und Papas Hochzeit?“ oder „Was haben wir im Urlaub 2015 rauf und runter gehört?“. Die Fragen werden in der Bestenliste-Datenbank gespeichert und kommen als eigene Kategorie ins Spiel.',
+ demo:()=>`<div class="demo"><div id="fform"><input id="fq" value="Welches Lied lief bei Mama und Papas Hochzeit?">
+ <input id="f0" value="Ti amo – Umberto Tozzi" placeholder="Richtige Antwort"><input id="f1" value="Atemlos – Helene Fischer"><input id="f2" value="Wonderwall – Oasis"><input id="f3" value="Africa – Toto">
+ <button onclick="famMake()">Frage erstellen</button></div><div id="fplay"></div></div>`},
+{id:'daily',ico:'🔥',t:'Tagesrätsel',s:'Jeden Tag 5 Songs, für alle gleich',
+ txt:'Jeden Tag gibt es 5 neue Songs, für alle dieselben. Wer jeden Tag spielt, baut eine Serie (🔥) auf. Das Ergebnis kann man als Emoji-Reihe in die Familiengruppe schicken, ohne die Lösung zu verraten.',
+ demo:()=>`<div class="demo"><div class="row" style="justify-content:space-between"><b>Tagesrätsel #12</b><span>🔥 <b id="streak">6</b> Tage</span></div>
+ <div class="cal" id="cal"></div><div class="grid5" id="g5">⬜⬜⬜⬜⬜</div>
+ <div class="row"><button id="dbtn" onclick="dailyStep()">Song 1 raten</button><button class="gh" id="dsh" onclick="dailyShare()" disabled>Ergebnis teilen</button></div><p class="mut" id="dtxt"></p></div>`},
+{id:'stats',ico:'📊',t:'Mamas Statistik',s:'Lieblingsjahrzehnt, Trefferquote, Rekorde',
+ txt:'Eine eigene Seite, die mitzählt: in welchem Jahrzehnt Mama am besten ist, welches Genre ihr liegt, die längste Serie richtiger Antworten und wie viele Songs sie schon gehört hat. Bleibt auf dem Handy gespeichert.',
+ demo:()=>`<div class="demo"><div class="kpi"><div><b>412</b><small>Songs gehört</small></div><div><b>71 %</b><small>richtig</small></div><div><b>14</b><small>beste Serie</small></div></div>
+ <div id="bars"></div><p class="mut">Lieblingsjahrzehnt: <b>80er</b> 🎉 · Schwächstes Genre: Hip-Hop</p></div>`},
+{id:'buzz',ico:'🔔',t:'Team-Buzzer',s:'Zwei Teams an einem Handy',
+ txt:'Das Handy liegt in der Mitte auf dem Tisch. Rot sitzt oben, Blau unten. Die Musik läuft und wer zuerst drückt, darf antworten. Wer zu früh drückt, bevor die Musik läuft, verliert einen Punkt.',
+ demo:()=>`<div class="demo" style="padding:0"><div class="buzz"><button class="a" onclick="bz('Rot')">🔴 Team Rot</button>
+ <div class="mid" id="bzm"><span>Rot 0 : 0 Blau</span><br><button class="gh" style="margin-top:6px;padding:6px 12px" onclick="bzStart()">Runde starten</button></div>
+ <button class="b" onclick="bz('Blau')">🔵 Team Blau</button></div></div>`},
+{id:'badges',ico:'🏅',t:'Abzeichen',s:'Kleine Erfolge zum Freischalten',
+ txt:'Für besondere Leistungen gibt es Abzeichen mit Animation, z. B. 10 Mal hintereinander richtig, ein Bingo gewonnen oder 1000 Songs gehört. Tippe in der Demo auf ein Abzeichen, um es freizuschalten.',
+ demo:()=>`<div class="demo"><div class="bdg">${[['🎸','80er-Kennerin'],['⚡','Blitzmerkerin<br>< 2 Sek.'],['🎯','Jahr exakt<br>getroffen'],['👑','Bingo-<br>Königin'],['🔥','7 Tage<br>Serie'],['💯','1000 Songs']].map(b=>`<div onclick="badge(this)"><b>${b[0]}</b>${b[1]}</div>`).join('')}</div></div>`},
+{id:'party',ico:'🎤',t:'Summ-Runde',s:'Ohne Musik: einer summt, alle raten',
+ txt:'Party-Modus für zwischendurch: Das Handy zeigt nur einem Spieler einen Songtitel. Er summt, pfeift oder macht Pantomime, die anderen raten. 30 Sekunden Zeit, dann wird das Handy weitergegeben.',
+ demo:()=>`<div class="demo" style="text-align:center"><p class="mut" id="pm">Nur der Summende darf schauen 🙈</p><div class="big" id="pt" style="filter:blur(8px);transition:filter .3s">Atemlos durch die Nacht</div><div class="mut" id="pa">Helene Fischer</div>
+ <div class="tmb"><i id="ptm"></i></div><div class="row" style="justify-content:center"><button onclick="partyShow()">👀 Aufdecken & los</button><button class="gh" onclick="partyNext()">Nächster Song</button></div></div>`}
+];
+const V=JSON.parse(localStorageGet('ideaVotes')||'{}');
+function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function save(){try{localStorage.setItem('ideaVotes',JSON.stringify(V))}catch(e){}}
+function render(){$('list').innerHTML=IDEAS.map(i=>`<div class="idea" id="i_${i.id}"><div class="head" onclick="tog('${i.id}')"><div class="ico">${i.ico}</div><div><b>${i.t}</b><small>${i.s}</small></div><span class="chev">›</span></div>
+<div class="body"><p>${i.txt}</p>${i.demo()}<div class="vote"><button data-v="1" onclick="vote('${i.id}',1)">👍 Will ich</button><button data-v="0" class="no" onclick="vote('${i.id}',0)">👎 Eher nicht</button></div></div></div>`).join('');
+ IDEAS.forEach(i=>paintVote(i.id));count();initDemos()}
+function tog(id){$('i_'+id).classList.toggle('open');const o=$('i_'+id).classList.contains('open');if(id=='stats'&&o)setTimeout(fillBars,50);if(id=='joker'){if(o)jkReset();else clearInterval(jtI)}}
+function vote(id,v){V[id]=V[id]===v?undefined:v;save();paintVote(id);count()}
+function paintVote(id){document.querySelectorAll('#i_'+id+' .vote button').forEach(b=>b.classList.toggle('on',V[id]===+b.dataset.v))}
+function count(){const n=IDEAS.filter(i=>V[i.id]===1).length;$('cnt').textContent=n+(n==1?' Idee':' Ideen')+' ausgewählt'}
+function share(){const y=IDEAS.filter(i=>V[i.id]===1).map(i=>'👍 '+i.t),n=IDEAS.filter(i=>V[i.id]===0).map(i=>'👎 '+i.t);
+ if(!y.length&&!n.length){toast('Bewerte zuerst ein paar Ideen');return}
+ const t='Hit-Duell Ideen:\n'+y.concat(n).join('\n');
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Kopiert – einfach im Chat einfügen')}catch(e){prompt('Kopieren:',t)}}}
+
+// --- Weihnachten ---
+function openGift(){const s=$('snow');s.classList.add('on');beep(2);for(let i=0;i<40;i++){const f=document.createElement('div');f.className='flake';f.textContent='❄';
+ f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*14)+'px';f.style.animationDuration=(3+Math.random()*4)+'s';f.style.animationDelay=Math.random()*3+'s';s.appendChild(f)}}
+function closeGift(){const s=$('snow');s.classList.remove('on');s.querySelectorAll('.flake').forEach(f=>f.remove())}
+// --- Intro ---
+const IS=[1,2,4,8],IP=[1000,750,500,250];let ist=0,idone=false;
+function introInit(){ist=0;idone=false;$('io').innerHTML=['Take On Me','Africa','Billie Jean','Wonderwall'].map((o,j)=>`<button onclick="introAns(this,${j==0})">${o}</button>`).join('');paintSt();$('ir').textContent='Tippe auf Abspielen und rate.';$('more').disabled=false}
+function paintSt(){[...$('st').children].forEach((s,j)=>s.classList.toggle('on',j==ist))}
+function introPlay(){beep(IS[ist],'w1')}
+function introMore(){if(ist<3){ist++;paintSt();introPlay()}if(ist==3)$('more').disabled=true}
+function introAns(b,ok){if(idone)return;idone=true;b.classList.add(ok?'r':'w');$('ir').innerHTML=ok?`Richtig! <b>+${IP[ist]} Punkte</b> nach ${IS[ist]} Sek. <button class="gh" style="padding:4px 10px" onclick="introInit()">Nochmal</button>`:`Leider falsch. <button class="gh" style="padding:4px 10px" onclick="introInit()">Nochmal</button>`}
+// --- Joker ---
+let jtI,jleft,jx2,jdone;const JO=['1987','1990','1994','1999'],JR=1;
+function jkReset(){clearInterval(jtI);jleft=20;jx2=false;jdone=false;['j1','j2','j3'].forEach(i=>$(i).disabled=false);
+ $('jo').innerHTML=JO.map((o,j)=>`<button onclick="jkAns(this,${j})">${o}</button>`).join('');$('jr').textContent='20 Sekunden Zeit';
+ jtI=setInterval(()=>{jleft-=.2;$('jt').style.width=Math.max(0,jleft/20*100)+'%';if(jleft<=0){clearInterval(jtI);if(!jdone){jdone=true;$('jr').textContent='Zeit um! Richtig wäre 1990 gewesen.'}}},200)}
+function jk50(){if(jdone)return;$('j1').disabled=true;let k=0;[...$('jo').children].forEach((b,j)=>{if(j!==JR&&j!==2&&k<2){b.classList.add('x');k++}})}
+function jkTime(){if(jdone)return;$('j2').disabled=true;jleft=Math.min(20,jleft+10);toast('+10 Sekunden ⏸')}
+function jkX2(){if(jdone)return;$('j3').disabled=true;jx2=true;toast('Doppelte Punkte aktiv ×2')}
+function jkAns(b,j){if(jdone)return;jdone=true;clearInterval(jtI);const ok=j===JR;b.classList.add(ok?'r':'w');
+ const p=Math.round(500+500*jleft/20)*(jx2?2:1);$('jr').innerHTML=ok?`Richtig! <b>+${p} Punkte</b>${jx2?' (×2)':''}`:'Leider nicht, es war 1990.'}
+// --- Familie ---
+function famMake(){const q=$('fq').value.trim(),o=[0,1,2,3].map(i=>$('f'+i).value.trim());if(!q||o.some(x=>!x)){toast('Bitte alles ausfüllen');return}
+ const sh=o.map((t,i)=>({t,ok:i==0})).sort(()=>Math.random()-.5);$('fform').style.display='none';
+ $('fplay').innerHTML=`<span class="tag">👨‍👩‍👧 Familienrunde</span><br><b>${esc(q)}</b><div class="ops">${sh.map(x=>`<button onclick="this.classList.add('${x.ok?'r':'w'}');famDone()">${esc(x.t)}</button>`).join('')}</div><p class="mut" id="fr"></p><button class="gh" onclick="$('fform').style.display='';$('fplay').innerHTML=''">Frage bearbeiten</button>`}
+function famDone(){$('fr').textContent='So sieht die Frage später im Spiel aus.'}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// --- Tagesrätsel ---
+let dres=[];const DR=['🟩','🟩','🟥','🟨','🟩'];
+function dailyInit(){$('cal').innerHTML=Array.from({length:14},(_,i)=>`<span class="${i>=7&&i<13?'d':''}${i==13?' t':''}">${i+1}</span>`).join('');dres=[];$('g5').textContent='⬜⬜⬜⬜⬜'}
+function dailyStep(){if(dres.length>=5)return;beep(1);dres.push(DR[dres.length]);$('g5').textContent=dres.join('')+'⬜'.repeat(5-dres.length);
+ $('dtxt').textContent=['Richtig!','Richtig!','Leider falsch','Fast: richtiges Jahrzehnt','Richtig!'][dres.length-1];
+ if(dres.length<5)$('dbtn').textContent='Song '+(dres.length+1)+' raten';else{$('dbtn').disabled=true;$('dsh').disabled=false;$('streak').textContent='7';$('cal').lastChild.classList.add('d');$('dtxt').textContent='Geschafft! Serie verlängert 🔥'}}
+function dailyShare(){const t='Hit-Duell Tagesrätsel #12\n'+dres.join('')+'\n🔥 7 Tage';if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t)}catch(e){}toast('Kopiert: '+dres.join(''))}}
+// --- Statistik ---
+function fillBars(){const d=[['70er',48],['80er',86],['90er',77],['2000er',64],['2010er',52],['2020er',39]];
+ $('bars').innerHTML=d.map(x=>`<div class="bar"><em>${x[0]}</em><div><i data-w="${x[1]}"></i></div><span>${x[1]} %</span></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#bars i').forEach(i=>i.style.width=i.dataset.w+'%')))}
+// --- Buzzer ---
+let bzS={Rot:0,Blau:0},bzLive=false,bzArm=false,bzT;
+function bzMid(t){$('bzm').innerHTML=`<span>Rot ${bzS.Rot} : ${bzS.Blau} Blau</span><br>${t}`}
+function bzStart(){clearTimeout(bzT);bzArm=true;bzLive=false;bzMid('Gleich geht die Musik los …');bzT=setTimeout(()=>{bzLive=true;beep(4);bzMid('🎵 Musik läuft – drücken!')},1500+Math.random()*2500)}
+function bz(t){if(!bzArm)return;const o=t=='Rot'?'Blau':'Rot';
+ if(!bzLive){clearTimeout(bzT);bzArm=false;bzS[t]=Math.max(0,bzS[t]-1);bzMid(`⚠️ ${t} zu früh, −1 Punkt <button class="gh" style="padding:6px 12px" onclick="bzStart()">Nochmal</button>`);return}
+ bzArm=false;bzLive=false;bzMid(`${t=='Rot'?'🔴':'🔵'} ${t} war schneller! Richtig? <button class="gh" style="padding:6px 12px" onclick="bzOk('${t}')">✓</button> <button class="gh" style="padding:6px 12px" onclick="bzOk('${o}')">✗</button>`)}
+function bzOk(t){bzS[t]++;bzMid(`+1 für ${t} <button class="gh" style="padding:6px 12px" onclick="bzStart()">Nächste Runde</button>`)}
+// --- Abzeichen ---
+function badge(el){if(el.classList.contains('on'))return;el.classList.add('on');beep(1);toast('Neues Abzeichen freigeschaltet! 🏅')}
+// --- Summ-Runde ---
+const PS=[['Atemlos durch die Nacht','Helene Fischer'],['Wonderwall','Oasis'],['Dancing Queen','ABBA'],['Bohemian Rhapsody','Queen'],['Macarena','Los del Río'],['Major Tom','Peter Schilling']];let pi=0,ptI;
+function partyShow(){$('pt').style.filter='none';$('pa').style.filter='none';$('pm').textContent='Jetzt summen! Die anderen raten.';clearInterval(ptI);let l=30;
+ ptI=setInterval(()=>{l-=.2;$('ptm').style.width=Math.max(0,l/30*100)+'%';if(l<=0){clearInterval(ptI);$('pm').textContent='Zeit um! Handy weitergeben 📱'}},200)}
+function partyNext(){clearInterval(ptI);pi=(pi+1)%PS.length;$('pt').textContent=PS[pi][0];$('pa').textContent=PS[pi][1];$('pt').style.filter='blur(8px)';$('pa').style.filter='blur(6px)';$('ptm').style.width='100%';$('pm').textContent='Nur der Summende darf schauen 🙈'}
+
+function initDemos(){introInit();dailyInit();$('pa').style.filter='blur(6px)'}
+render();
+</script>
+</body>
+</html>
