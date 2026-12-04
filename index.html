@@ -573,7 +573,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-f';
+const APPV='4.12.-g';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -582,12 +582,12 @@ const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@su
 s.onerror=()=>rej(new Error('Multiplayer konnte nicht geladen werden. Prüfe die Internetverbindung.'));document.head.appendChild(s)})}
 function mpErr(m,info){const el=document.getElementById('mpm');if(el){el.textContent=m||'';el.className=info?'mut':'err'}}
 function mpName(){const el=document.getElementById('mpn');const n=((el&&el.value)||'').trim().slice(0,20);if(!n){mpErr('Bitte gib zuerst deinen Namen ein.');return ''}ls.s('hd_name',n);return n}
-function mpHome(){newQ();if(cfg.mode=='bingo')cfg.mode='quiz';
+function mpHome(){newQ();
 if(!sbOn()){app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Dafür muss die Online-Verbindung (Supabase) eingerichtet sein.</p><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;return}
 const m=cfg.mode;
 app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Spielt gleichzeitig auf mehreren Handys gegeneinander. Die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>
+<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button></div>
 <p id="mpm" class="err" aria-live="polite"></p><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
 async function mpConnect(code,host,name){
@@ -596,9 +596,11 @@ Object.assign(MP,{on:true,host,code,name,players:{},names:{},hostHere:false,pid:
 const ch=SBC.channel('hitduell-'+code,{config:{broadcast:{self:false},presence:{key:MP.pid}}});MP.ch=ch;
 ch.on('presence',{event:'sync'},mpPresence);
 ch.on('broadcast',{event:'a'},({payload:p})=>{if(MP.host)mpRecv(p.pid,p.k,p.qi,p.by)});
-ch.on('broadcast',{event:'q'},({payload:p})=>{if(MP.host)return;MP.qi=p.qi;MP.myAns=null;MP.view='q';mpQView(p,false)});
+ch.on('broadcast',{event:'q'},({payload:p})=>{if(MP.host)return;MP.qi=p.qi;MP.myAns=null;if(p.kind=='bingo'&&BG.busy){MP.pendQ=p;return}MP.view='q';mpQView(p,false)});
 ch.on('broadcast',{event:'r'},({payload:p})=>{if(MP.host)return;MP.view='r';clearInterval(MP.cd);mpRView(p,false)});
-ch.on('broadcast',{event:'end'},({payload:p})=>{if(!MP.host)mpEnd(p.st,false)});
+ch.on('broadcast',{event:'end'},({payload:p})=>{if(!MP.host)mpEnd(p.st,false,p.bingo)});
+ch.on('broadcast',{event:'bs'},({payload:p})=>{if(MP.host)return;MP.lastS=p;MP.view='bwait';MP.pendQ=null;bmWaitView(p,false)});
+ch.on('broadcast',{event:'bspin'},({payload:p})=>{if(MP.host)return;bmClientSpin(p)});
 ch.on('broadcast',{event:'hello'},({payload:p})=>{if(MP.host)mpState(p.pid)});
 ch.on('broadcast',{event:'state'},({payload:p})=>{if(!MP.host&&p.to===MP.pid)mpOnState(p)});
 ch.on('broadcast',{event:'go'},({payload:p})=>{if(!MP.host&&MP.view=='q'&&p.qi===MP.qi)mpResume(p.dur)});
@@ -610,7 +612,9 @@ else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);rej(new Error('V
 function mpState(to){let s;
 if(MP.view=='q'&&MP.open&&MP.lastQ){const rem=Math.max(3,Math.round(MP.dur-(Date.now()-MP.qStart)/1000));s={to,view:'q',q:Object.assign({},MP.lastQ,{dur:rem}),answered:MP.ans[to]!==undefined}}
 else if(MP.view=='r'&&MP.lastR)s={to,view:'r',r:MP.lastR};
-else if(MP.view=='end'&&MP.lastEnd)s={to,view:'end',st:MP.lastEnd};
+else if(MP.view=='end'&&(MP.lastEnd||MP.lastEndB))s={to,view:'end',st:MP.lastEnd,bingo:MP.lastEndB};
+else if(MP.view=='bwait'&&MP.lastS)s={to,view:'bwait',bs:MP.lastS};
+else if(MP.view=='bjudge'&&MP.lastQ)s={to,view:'q',q:Object.assign({},MP.lastQ,{dur:0}),answered:true};
 else s={to,view:'lobby'};
 mpSend('state',s)}
 function mpOnState(s){
@@ -618,9 +622,10 @@ if(s.view=='q'){if(MP.view=='q'&&MP.qi===s.q.qi){if(MP.myAns===null)mpResume(s.q
 MP.qi=s.q.qi;MP.myAns=null;MP.view='q';mpQView(s.q,false);
 if(s.answered){MP.myAns=-1;document.querySelectorAll('#ops button,#mpby').forEach(b=>b.disabled=true);mpAC()}}
 else if(s.view=='r'){if(MP.view=='r'&&MP.lastR&&MP.lastR.qi===s.r.qi)return;MP.lastR=s.r;MP.view='r';clearInterval(MP.cd);mpRView(s.r,false)}
-else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false)}
+else if(s.view=='end'){if(MP.view!='end')mpEnd(s.st,false,s.bingo)}
+else if(s.view=='bwait'){if(!(MP.view=='bwait'&&MP.lastS&&MP.lastS.round===s.bs.round)){MP.lastS=s.bs;MP.view='bwait';bmWaitView(s.bs,false)}}
 else if(MP.view!='lobby'){MP.view='lobby';mpLobby()}}
-function mpResume(d){mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#mpby').forEach(b=>b.disabled=false)}
+function mpResume(d){mpCountdown(d);if(MP.myAns===null)document.querySelectorAll('#ops button,#ops input,#mpby').forEach(b=>b.disabled=false)}
 /* iOS pausiert Apps im Hintergrund: Gastgeber hält die Uhr an, Spieler holen den Stand nach */
 document.addEventListener('visibilitychange',()=>{
 if(document.hidden){
@@ -634,16 +639,16 @@ if(TPAUSE){TPAUSE=false;TEND=Date.now()+cfg.timer*1000;tick();TM=setInterval(tic
 window.addEventListener('pageshow',()=>{if(MP.on&&!MP.host)mpSend('hello',{pid:MP.pid})});
 function mpPresence(){if(!MP.ch)return;const st=MP.ch.presenceState(),pl={};let hh=false;
 for(const k in st){const m=st[k]&&st[k][0];if(!m)continue;pl[k]=m.name;MP.names[k]=m.name;if(m.host)hh=true}
-MP.players=pl;MP.hostHere=hh;MP.vers={};for(const k in st){const m=st[k]&&st[k][0];if(m)MP.vers[k]=m.v||'alt'}if(MP.view=='lobby')mpLobby();mpAC()}
+MP.players=pl;MP.hostHere=hh;if(MP.host&&MP.mode=='bingo'&&MP.bcards)for(const k in pl)if(!MP.bcards[k])MP.bcards[k]=bgCard();MP.vers={};for(const k in st){const m=st[k]&&st[k][0];if(m)MP.vers[k]=m.v||'alt'}if(MP.view=='lobby')mpLobby();mpAC()}
 async function mpCleanup(){clearInterval(MP.cd);clearTimeout(MP.to);
 if(MP.ch){const c=MP.ch;MP.ch=null;try{await c.untrack()}catch(e){}try{await SBC.removeChannel(c)}catch(e){}}
 if(MP.savedTimer!==null){cfg.timer=MP.savedTimer;MP.savedTimer=null}
-Object.assign(MP,{on:false,host:false,view:'',open:false,QQ:[],Q:null,qi:-1})}
+Object.assign(MP,{on:false,host:false,view:'',open:false,QQ:[],Q:null,qi:-1,bcards:null,lastS:null,lastEndB:null,pendQ:null})}
 async function mpLeave(){if(MP.host)mpSend('close',{});await mpCleanup();menu()}
 async function mpCreate(){const name=mpName();if(!name)return;
 const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let k=0;k<4;k++)code+=A[Math.floor(Math.random()*A.length)];
 mpErr('Raum wird erstellt …',1);
-try{MP.savedTimer=cfg.timer;MP.dur=cfg.timer||20;MP.mode=cfg.mode;cfg.timer=MP.dur;
+try{MP.savedTimer=cfg.timer;MP.mode=cfg.mode;MP.dur=MP.mode=='bingo'?25:(cfg.timer||20);MP.blvl=cfg.blvl;MP.banim=cfg.banim;cfg.timer=MP.dur;
 await mpConnect(code,true,name);MP.view='lobby';mpLobby()}catch(e){await mpCleanup();mpErr(e.message)}}
 async function mpJoinBtn(){const name=mpName();if(!name)return;
 const code=((document.getElementById('mpc').value)||'').trim().toUpperCase();
@@ -657,7 +662,7 @@ function mpLobby(){const ps=Object.entries(MP.players);
 app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
-${MP.host?`<p class="mut">${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
+${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
 function mpBuild(){const n=cfg.len,m=MP.mode;
 if(m=='quiz'){const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
@@ -672,7 +677,7 @@ return{song:s,head:'In welchem Jahr erschien dieser Song?',prompt:s[0]+' – '+s
 const o=sh([...new Set(S.map(x=>x[0]).filter(a=>a!=s[0]))]).slice(0,3).concat(s[0]);
 return{song:s,head:'Wer singt diesen Song?',prompt:s[1],opts:sh(o),correct:s[0]}})}
 
-function mpStart(){MP.QQ=mpBuild();if(!MP.QQ.length)return;MP.scores={};MP.gain={};MP.bonus={};MP.lives={};MP.LM=Math.round(cfg.len*0.3);MP.qi=-1;mpNext()}
+function mpStart(){if(MP.mode=='bingo')return bmStart();MP.QQ=mpBuild();if(!MP.QQ.length)return;MP.scores={};MP.gain={};MP.bonus={};MP.lives={};MP.LM=Math.round(cfg.len*0.3);MP.qi=-1;mpNext()}
 function mpPlayBtn(rv){return SP.on?`<div class="row"><button class="btn play" onclick="playCur(1)">▶ ${rv?'Nochmal abspielen':'Song abspielen'}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`:`<a class="btn play" href="${sp(PL)}" target="_blank" rel="noopener">▶ Auf Spotify anhören</a>`}
 function mpNext(){clearTimeout(MP.to);MP.qi++;
 if(MP.qi>=MP.QQ.length)return mpFinish();
@@ -683,7 +688,7 @@ if(Q.kind=='time')Object.assign(p,{kind:'time',tl:MP.TL.map(s=>[s[0],s[1],cfg.di
 MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
 if(SP.on)playCur(1);
 MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
-function mpQView(p,isHost){
+function mpQView(p,isHost){if(p.kind=='bingo')return bmQView(p,isHost);
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${p.qi+1} von ${p.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card"><div class="mut">${esc(p.head)}</div><h2>${esc(p.prompt)}</h2>${isHost?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}<div id="tm" class="tm"></div></div>
 <div id="ops">${p.kind=='time'?mpTLView(p):p.opts.map((o,k)=>`<button onclick="mpAnswer(${k})">${esc(o)}</button>`).join('')}</div>
@@ -705,7 +710,7 @@ else if(MP.myAns!==null)el.textContent='Antwort abgegeben, warte auf die Auflös
 function mpCountdown(d){clearInterval(MP.cd);const end=Date.now()+d*1000;
 const f=()=>{const left=Math.max(0,end-Date.now()),el=document.getElementById('tm');
 if(el){el.innerHTML=`<div class="tmb"><i style="width:${(left/(d*10)).toFixed(1)}%"></i></div><span>${Math.ceil(left/1000)} Sek.</span>`;el.classList.toggle('low',left<5000)}
-if(left<=0){clearInterval(MP.cd);document.querySelectorAll('#ops button').forEach(b=>b.disabled=true)}};
+if(left<=0){clearInterval(MP.cd);document.querySelectorAll('#ops button,#ops input').forEach(b=>b.disabled=true)}};
 f();MP.cd=setInterval(f,200)}
 function mpAnswer(k){if(MP.myAns!==null)return;MP.myAns=k;
 document.querySelectorAll('#ops button').forEach((b,j)=>{b.disabled=true;if(j===k)b.classList.add('sel')});
@@ -717,6 +722,7 @@ const n=Object.keys(MP.players).length;if(n&&Object.keys(MP.ans).length>=n)setTi
 function mpStand(){const ids=new Set([...Object.keys(MP.players),...Object.keys(MP.scores)]);
 return [...ids].map(pid=>({pid,name:MP.names[pid]||'?',pts:MP.scores[pid]||0,g:MP.gain[pid]||0,b:MP.bonus[pid]||0})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name))}
 function mpReveal(){if(!MP.open)return;MP.open=false;clearTimeout(MP.to);clearInterval(MP.cd);
+if(MP.mode=='bingo')return bmReveal();
 const Q=MP.Q,D=MP.dur*1000;MP.gain={};
 for(const pid in MP.ans){const a=MP.ans[pid];let ok,b=0;
 if(Q.kind=='time'){const y=Q.song[2],T=MP.TL;ok=(a.k==0||T[a.k-1][2]<=y)&&(a.k==T.length||y<=T[a.k][2]);
@@ -727,18 +733,84 @@ if(Q.kind=='time'){MP.TL.push(Q.song);MP.TL.sort((a,b)=>a[2]-b[2])}
 const r={qi:MP.qi,n:MP.QQ.length,correct:Q.correct,song:[Q.song[0],Q.song[1],Q.song[2]],st:mpStand(),kind:Q.kind||'',lives:MP.lives,lm:MP.LM};
 MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true)}
 function mpTable(st,showG){return '<ol class="lb">'+st.map(p=>`<li class="${p.pid==MP.pid?'me':''}"><span>${esc(p.name)}</span><b>${p.pts}</b><small>${showG&&p.g?'+'+p.g:''}</small></li>`).join('')+'</ol>'}
-function mpRView(r,isHost){const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
+function mpRView(r,isHost){if(r.kind=='bingo')return bmRView(r,isHost);const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${r.qi+1} von ${r.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card ${me?(ok?'ok':'no'):''}">${me?`<h2>${ok?'Richtig! +'+me.g+' Punkte':'Leider nicht'}</h2>`:''}${me&&r.kind=='time'?`<p class="mut" style="margin-top:0">${me.b?'Inklusive Jahr-Bonus +250 🎯 ':''}Bonus-Leben: ${(r.lives&&r.lives[MP.pid]!==undefined)?r.lives[MP.pid]:r.lm} von ${r.lm}</p>`:''}<p style="margin-top:0">Lösung: <b>${esc(r.correct)}</b></p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${isHost?mpPlayBtn(1):''}</div>
 <h2>Zwischenstand</h2><div class="card">${mpTable(r.st,1)}</div>
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:'<p class="mut">Warte auf die nächste Frage …</p>'}`}
 function mpFinish(){const st=mpStand().map(x=>Object.assign(x,{g:0}));MP.lastEnd=st;mpSend('end',{st});mpEnd(st,true)}
-function mpEnd(st,isHost){MP.view='end';clearInterval(MP.cd);const md=['🥇','🥈','🥉'];
+function mpEnd(st,isHost,bgo){if(bgo)return bmEnd(bgo,isHost);MP.view='end';clearInterval(MP.cd);const md=['🥇','🥈','🥉'];
 app.innerHTML=`<h1>Siegerehrung</h1><div class="card" style="text-align:center">${st.slice(0,3).map((p,k)=>`<div style="font-size:${k?1.25:2}rem;font-weight:800;margin:6px 0">${md[k]} ${esc(p.name)} <span class="mut" style="font-weight:600">${p.pts}</span></div>`).join('')||'<p class="mut">Keine Spieler.</p>'}</div>
 ${st.length>3?`<div class="card">${mpTable(st)}</div>`:''}
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpBackLobby()">Neue Runde im selben Raum</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}
 <button class="ghost" onclick="mpLeave()">${isHost?'Raum schließen':'Raum verlassen'}</button>`}
-function mpBackLobby(){MP.view='lobby';mpSend('lobby',{});mpLobby()}
+function mpBackLobby(){MP.view='lobby';MP.lastEndB=null;mpSend('lobby',{});mpLobby()}
+/* --- Bingo im Multiplayer --- */
+function bmLvl(o){if(o&&o.lvl){cfg.blvl=o.lvl;cfg.banim=o.anim}}
+function bmTop(r){return `${bk()}<div class="top"><span>Bingo · Runde ${r}</span><span>Raum ${esc(MP.code)}</span></div>`}
+function bmMine(cards,nw){const cd=cards&&cards[MP.pid];return cd?`<h2>Deine Karte</h2>${bgLegend()}<div class="bgcards" style="margin-top:10px">${bgCardH(MP.name,cd,nw)}</div>`:''}
+function bmStart(){let g=S.filter(fit);if(g.length<30)g=S.filter(s=>cfg.eras.has(dec(s)));if(g.length<30)g=S;
+MP.bsongs=pick(g,s=>s[0]+'|'+s[1],Math.min(100,g.length),'mp_bingo');MP.bround=0;MP.bcards={};for(const k in MP.players)MP.bcards[k]=bgCard();MP.lastEndB=null;bmSpinScreen()}
+function bmSpinScreen(){clearTimeout(MP.to);newQ();MP.bround++;const song=MP.bsongs[(MP.bround-1)%MP.bsongs.length];MP.Q={song,cat:-1};PL=song;cur=song;MP.band=null;
+for(const k in MP.players)if(!MP.bcards[k])MP.bcards[k]=bgCard();
+const s={round:MP.bround,lvl:MP.blvl,anim:MP.banim,cards:MP.bcards,spin:null};MP.lastS=s;mpSend('bs',s);MP.view='bwait';bmWaitView(s,true)}
+function bmWaitView(s,isHost){bmLvl(s);newQ();
+app.innerHTML=bmTop(s.round)+bgStage()+`<div id="bga" style="text-align:center">${isHost?`<button class="go" id="bgsp" onclick="bmSpin()">${cfg.banim=='slot'?'🎰 Walze starten':'🎡 Rad drehen'}</button>`:'<p class="mut">Der Gastgeber dreht gleich …</p>'}</div>`+bmMine(s.cards)
++(isHost?`<details style="margin-top:16px"><summary class="mut">Alle Karten ansehen</summary><div class="bgcards" style="margin-top:10px">${Object.keys(s.cards).filter(k=>k!==MP.pid&&MP.players[k]).map(k=>bgCardH(MP.names[k]||'?',s.cards[k])).join('')||'<p class="mut">Noch keine Mitspieler.</p>'}</div></details>`:'');
+if(cfg.banim=='slot')bgPlace(BG.reel%5)}
+function bmSpin(){if(BG.busy||MP.view!='bwait')return;const i=Math.floor(Math.random()*5);MP.lastS.spin=i;mpSend('bspin',{round:MP.bround,i});bgAnim(i,()=>bmOpen(i))}
+function bmClientSpin(p){if(MP.view!='bwait'||!MP.lastS||p.round!==MP.lastS.round)return;
+bgAnim(p.i,()=>{if(MP.pendQ){const q=MP.pendQ;MP.pendQ=null;MP.view='q';mpQView(q,false)}})}
+function bmType(k){return k=='Band oder Solo?'?'band':k=='Vor 2000?'?'yn':k=='Jahrzehnt'?'dec':(k=='Songtitel'||k=='Künstler')?'opt':'year'}
+function bmOpen(i){const song=MP.Q.song,k=BC[MP.blvl][i][0],t=bmType(k);let opts=null,correct=null;
+if(t=='opt'){const f=k=='Künstler'?0:1;correct=song[f];opts=sh([...new Set(S.map(x=>x[f]).filter(v=>v!=correct))]).slice(0,3).concat(correct);opts=sh(opts)}
+MP.Q={song,cat:i,opts,correct,type:t,catName:k};Object.assign(MP,{ans:{},gain:{},open:true,qStart:Date.now(),myAns:null,qi:MP.bround});
+const p={kind:'bingo',qi:MP.bround,cat:i,lvl:MP.blvl,anim:MP.banim,dur:MP.dur,opts};MP.lastQ=p;mpSend('q',p);MP.view='q';mpQView(p,true);
+if(SP.on)playCur(1);MP.to=setTimeout(mpReveal,MP.dur*1000+800)}
+function bmQView(p,isHost){bmLvl(p);const c=BC[p.lvl][p.cat],k=c[0],t=bmType(k);
+const B=(v,l)=>`<button data-v="${escA(String(v))}" onclick="bmAns(this.dataset.v,this)">${l}</button>`;
+let ops='';
+if(t=='band')ops=B('band','👥 Band, Gruppe oder Duett')+B('solo','🎤 Solo-Künstler');
+else if(t=='yn')ops=B('ja','Ja, vor 2000')+B('nein','Nein, ab 2000');
+else if(t=='dec')ops=`<div class="chips">${E.map(e=>`<button class="chip" data-v="${e}" onclick="bmAns(this.dataset.v,this)">${lab(e)}</button>`).join('')}</div>`;
+else if(t=='opt')ops=p.opts.map(o=>B(o,esc(o))).join('');
+else ops=`<input id="bmy" type="number" inputmode="numeric" placeholder="Jahr, z. B. 1994"><button class="go" style="margin-top:0" onclick="bmYear()">Antworten</button>`;
+app.innerHTML=bmTop(p.qi)+`<div class="card" style="text-align:center"><div class="bgcat" style="background:${c[2]}">${esc(k)}<small>${esc(c[1])}</small></div>
+<div style="margin-top:12px">${isHost?mpPlayBtn(0):'<p class="mut" style="margin:0">🎵 Hör gut hin, die Musik läuft beim Gastgeber.</p>'}</div><div id="tm" class="tm"></div></div>
+<div id="ops">${ops}</div><p class="mut" id="ac"></p>${isHost?`<button class="ghost" onclick="mpReveal()">Jetzt auflösen</button>`:''}`;
+const y=document.getElementById('bmy');if(y)y.addEventListener('keydown',e=>{if(e.key=='Enter')bmYear()});
+mpAC();mpCountdown(p.dur)}
+function bmYear(){const el=document.getElementById('bmy'),v=parseInt(el&&el.value,10);if(isNaN(v)||v<1900||v>2100){if(el)el.focus();return}bmAns(String(v),null)}
+function bmAns(v,btn){if(MP.myAns!==null)return;MP.myAns=v;document.querySelectorAll('#ops button,#ops input').forEach(b=>b.disabled=true);if(btn)btn.classList.add('sel');
+if(MP.host)mpRecv(MP.pid,v,MP.qi);else mpSend('a',{qi:MP.qi,pid:MP.pid,k:v});mpAC()}
+function bmFmt(t,v){if(v==null)return '–';return t=='band'?(v=='band'?'Band':'Solo'):t=='yn'?(v=='ja'?'vor 2000':'ab 2000'):t=='dec'?lab(+v):String(v)}
+function bmReveal(){const Q=MP.Q;if(Q.type=='band'&&MP.band==null){MP.view='bjudge';PL=Q.song;
+app.innerHTML=bmTop(MP.bround)+`<div class="card"><h2>Band oder Solo?</h2><p style="margin-top:0">Interpret: <b>${esc(Q.song[0])}</b><br><span class="mut">${esc(Q.song[1])} · ${Q.song[2]}</span></p><p class="mut">Das weiß die App nicht sicher. Entscheide als Gastgeber, dann wertet sie alle Antworten aus.</p>
+<button onclick="bmJudge('band')">👥 Band, Gruppe oder Duett</button><button onclick="bmJudge('solo')">🎤 Solo-Künstler</button></div>`;return}
+bmJudge(MP.band)}
+function bmJudge(truth){const Q=MP.Q,y=Q.song[2],k=Q.catName,tol=(k.match(/± (\d)/)||[])[1];if(truth)MP.band=truth;
+const ok=v=>{if(v==null)return false;switch(Q.type){case'band':return v===MP.band;case'yn':return v===(y<2000?'ja':'nein');case'dec':return +v===Math.floor(y/10)*10;case'opt':return v===Q.correct;default:return tol?Math.abs(+v-y)<=+tol:+v===y}};
+const res={},nw={},win=[];
+for(const pid in MP.ans){const v=MP.ans[pid].k,g=ok(v);res[pid]={ok:g,a:bmFmt(Q.type,v),full:false};
+if(g){const cd=MP.bcards[pid]||(MP.bcards[pid]=bgCard()),fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===Q.cat);
+if(fr.length){const x=bgBest(cd,fr);cd[x].x=true;nw[pid]=x;const ln=BLINES.find(l=>l.every(z=>cd[z].x));if(ln)win.push([pid,ln])}else res[pid].full=true}}
+const sol=Q.type=='band'?`<b>${MP.band=='band'?'Band, Gruppe oder Duett':'Solo-Künstler'}</b><br><small class="mut">${esc(Q.song[0])}</small>`:bgAnsT(Q.song,k);
+const r={kind:'bingo',qi:MP.bround,cat:Q.cat,lvl:MP.blvl,anim:MP.banim,song:[Q.song[0],Q.song[1],Q.song[2]],sol,res,cards:MP.bcards,nw,names:Object.assign({},MP.names)};
+MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true);
+if(win.length){const b={win,names:Object.assign({},MP.names),cards:MP.bcards,lvl:MP.blvl};setTimeout(()=>{if(MP.on&&MP.view=='r'&&MP.lastR===r){MP.lastEndB=b;MP.lastEnd=null;mpSend('end',{st:[],bingo:b});mpEnd([],true,b)}},2500)}}
+function bmRView(r,isHost){bmLvl(r);const c=BC[r.lvl][r.cat],me=r.res[MP.pid];PL=r.song;
+const list=Object.keys(r.res).map(pid=>`<div class="pl"><span>${r.res[pid].ok?'✅':'❌'} ${esc(r.names[pid]||'?')}${pid==MP.pid?' (du)':''}</span><span class="mut">${esc(r.res[pid].a)}</span></div>`).join('')||'<p class="mut" style="margin:0">Niemand hat geantwortet.</p>';
+app.innerHTML=bmTop(r.qi)+`<div class="card ${me?(me.ok?'ok':'no'):''}">${me?`<h2>${me.ok?(me.full?'Richtig, aber kein freies Feld mehr in dieser Farbe':'Richtig! Kreuz gesetzt ✕'):'Leider nicht'}</h2>`:''}
+<span class="bgcat" style="background:${c[2]};font-size:1rem;padding:6px 12px;animation:none">${esc(c[0])}</span><p style="font-size:1.25rem;margin:12px 0 6px">${r.sol}</p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${isHost?mpPlayBtn(1):''}</div>
+<div class="card">${list}</div>${bmMine(r.cards,r.nw[MP.pid])}
+${isHost?`<button class="go" onclick="bmSpinScreen()">Nächste Runde</button>`:'<p class="mut" style="text-align:center">Warte auf die nächste Runde …</p>'}`}
+function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);if(isHost&&SP.on)pz(true);if(b.lvl)cfg.blvl=b.lvl;
+const names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid);
+app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${iWon?'Du hast gewonnen! 🎉':names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉'}</p>
+<div class="bgcards">${b.win.map(w=>bgCardH(b.names[w[0]]||'?',b.cards[w[0]],undefined,w[1])).join('')}</div>
+${isHost?`<button class="go" onclick="bmStart()">Neues Bingo im selben Raum</button>`:'<p class="mut" style="text-align:center">Der Gastgeber kann ein neues Bingo starten.</p>'}
+<button class="ghost" onclick="mpLeave()">${isHost?'Raum schließen':'Raum verlassen'}</button>`;bgConf()}
+
 /* ---------- Ende Multiplayer ---------- */
 /* ---------- Bingo ---------- */
 const BC={A:[["Band oder Solo?","Gruppe oder Einzelkünstler","#e5484d"],["Vor 2000?","Ja oder nein","#f5a524"],["Jahr ± 4","4 Jahre Spielraum","#2fbf71"],["Jahrzehnt","z. B. 80er","#3e8ef7"],["Jahr ± 2","2 Jahre Spielraum","#9b5de5"]],
@@ -747,14 +819,18 @@ const BG={paper:false,players:[],cards:[],turn:0,round:0,songs:[],cat:-1,song:nu
 const BLINES=(()=>{const L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));L.push([0,5,10,15],[3,6,9,12]);return L})();
 const bgRed=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bgLegend(){return `<div class="chips" style="margin-top:8px">${BC[cfg.blvl].map(k=>`<span class="chip" style="border-color:${k[2]};cursor:default;font-size:.85rem;padding:5px 10px"><span class="bgdot" style="background:${k[2]}"></span>${esc(k[0])}</span>`).join('')}</div>`}
-function bgOpts(){return `<h2>Bingo-Stufe</h2><div class="chips">${[['A','Einsteiger'],['B','Profi']].map(([v,n])=>`<button class="chip ${cfg.blvl==v?'on':''}" onclick="setc('blvl','${v}')">${n}</button>`).join('')}</div>${bgLegend()}
+function bgOpts_unused(){return `<h2>Bingo-Stufe</h2><div class="chips">${[['A','Einsteiger'],['B','Profi']].map(([v,n])=>`<button class="chip ${cfg.blvl==v?'on':''}" onclick="setc('blvl','${v}')">${n}</button>`).join('')}</div>${bgLegend()}
 <h2>Animation</h2><div class="chips">${[['wheel','🎡 Drehrad'],['slot','🎰 Jukebox-Walze']].map(([v,n])=>`<button class="chip ${cfg.banim==v?'on':''}" onclick="setc('banim','${v}')">${n}</button>`).join('')}</div>`}
 function bgTop(){return `${bk()}<div class="top"><span>Bingo · Runde ${BG.round}</span><span>${BG.paper?'Papier-Karten':esc(BG.players[BG.turn%BG.players.length])+' ist dran'}</span></div>`}
+function bgSet(k,v){cfg[k]=v;bgStart()}
 function bgStart(){newQ();
-app.innerHTML=`${bk()}<h1>Bingo</h1><p class="mut" style="margin:0">${cfg.blvl=='A'?'Einsteiger':'Profi'} · ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}</p>${bgLegend()}
+app.innerHTML=`${bk()}<h1>Bingo</h1>
+<h2>Stufe</h2><div class="chips">${[['A','Einsteiger'],['B','Profi']].map(([v,n])=>`<button class="chip ${cfg.blvl==v?'on':''}" onclick="bgSet('blvl','${v}')">${n}</button>`).join('')}</div>${bgLegend()}
+<h2>Animation</h2><div class="chips">${[['wheel','🎡 Drehrad'],['slot','🎰 Jukebox-Walze']].map(([v,n])=>`<button class="chip ${cfg.banim==v?'on':''}" onclick="bgSet('banim','${v}')">${n}</button>`).join('')}</div>
 <h2>Wie spielt ihr?</h2>
+<button onclick="mpHome()"><b>👥 Multiplayer</b><br><small>Jeder spielt auf seinem eigenen Handy mit eigener Bingo-Karte und tippt seine Antwort ein. Die App wertet aus und setzt die Kreuze.</small></button>
+<button onclick="bgPlayers()"><b>📱 An einem Handy</b><br><small>Alle spielen zusammen an einem Gerät. Jeder hat eine digitale Karte, nach jeder Runde tippt ihr an, wer richtig lag.</small></button>
 <button onclick="bgInit(true)"><b>📝 Mit Papier-Karten</b><br><small>Jeder kreuzt auf seiner ausgedruckten Karte an. Die App dreht, spielt die Musik und löst auf.</small></button>
-<button onclick="bgPlayers()"><b>📱 In der App</b><br><small>Jeder Spieler bekommt eine digitale Bingo-Karte, die App setzt die Kreuze.</small></button>
 <button class="ghost" style="margin-top:14px" onclick="bgPrint()">🖨️ Bingo-Karten zum Ausdrucken</button>`}
 function bgPlayers(){if(!BG.players.length){let p=null;try{p=JSON.parse(ls.g('hd_bgp')||'null')}catch(e){}BG.players=Array.isArray(p)&&p.length?p:[ls.g('hd_name')||'Spieler 1']}bgPR()}
 function bgPR(){
@@ -780,14 +856,16 @@ if(cfg.banim=='slot'){let r='';for(let k=0;k<12;k++)c.forEach(x=>r+=`<div class=
 return `<div class="bgstage"><div class="bgslot" id="bgsl"><div class="bgbulbs"></div><div class="bgwin"><div class="bgreel" id="bgreel">${r}</div><div class="bgmark"></div></div></div></div>`}
 return `<div class="bgstage bgwheel"><div class="bgptr" id="bgptr"></div><svg id="bgwh" viewBox="-100 -100 200 200" aria-hidden="true" style="transform:rotate(${BG.rot}deg)">${bgSvg(c)}</svg><div class="bghub">Hit-<br>Duell</div></div>`}
 function bgPlace(p){const w=document.querySelector('.bgwin'),r=document.getElementById('bgreel');if(!w||!r)return false;r.style.transform=`translateY(${w.clientHeight/2-(p*70+35)}px)`;return true}
-function bgCardHTML(j,ln){const cd=BG.cards[j],c=BC[cfg.blvl];
-return `<div class="bgc"><h3>${esc(BG.players[j])}</h3><div class="bgg">${cd.map((f,x)=>`<div class="bgf${f.x?' x':''}${BG.newF[j]===x?' new':''}${ln&&ln.includes(x)?' line':''}" style="--c:${c[f.c][2]}" title="${escA(c[f.c][0])}"></div>`).join('')}</div></div>`}
+function bgCardHTML(j,ln){return bgCardH(BG.players[j],BG.cards[j],BG.newF[j],ln)}
+function bgCardH(name,cd,nw,ln){const c=BC[cfg.blvl];
+return `<div class="bgc"><h3>${esc(name)}</h3><div class="bgg">${cd.map((f,x)=>`<div class="bgf${f.x?' x':''}${nw===x?' new':''}${ln&&ln.includes(x)?' line':''}" style="--c:${c[f.c][2]}" title="${escA(c[f.c][0])}"></div>`).join('')}</div></div>`}
 function bgSpinScreen(){newQ();clearInterval(BG.cd);BG.busy=false;BG.round++;BG.song=BG.songs[(BG.round-1)%BG.songs.length];cur=BG.song;BG.newF={};
 app.innerHTML=bgTop()+bgStage()+`<div id="bga" style="text-align:center"><button class="go" id="bgsp" onclick="bgSpin()">${cfg.banim=='slot'?'🎰 Walze starten':'🎡 Rad drehen'}</button></div>`
 +(BG.paper?'':`<details style="margin-top:16px"><summary class="mut">Bingo-Karten ansehen</summary>${bgLegend()}<div class="bgcards" style="margin-top:10px">${BG.players.map((p,j)=>bgCardHTML(j)).join('')}</div></details>`);
 if(cfg.banim=='slot')bgPlace(BG.reel%5)}
-function bgSpin(){if(BG.busy)return;BG.busy=true;const b=document.getElementById('bgsp');if(b)b.disabled=true;
-const n=5,i=Math.floor(Math.random()*n),red=bgRed(),done=()=>{BG.busy=false;bgCat(i)},E4=x=>1-Math.pow(1-x,4);
+function bgSpin(){if(BG.busy)return;const i=Math.floor(Math.random()*5);bgAnim(i,()=>bgCat(i))}
+function bgAnim(i,cb){if(BG.busy)return;BG.busy=true;const b=document.getElementById('bgsp');if(b)b.disabled=true;
+const n=5,red=bgRed(),done=()=>{BG.busy=false;cb()},E4=x=>1-Math.pow(1-x,4);
 if(cfg.banim=='slot'){const sl=document.getElementById('bgsl');sl.classList.add('run');const s=BG.reel%n,e=n*8+i,t0=performance.now(),D=red?300:3200;
 (function f(t){const x=Math.min(1,(t-t0)/D);if(!bgPlace(s+(e-s)*E4(x))){BG.busy=false;return}if(x<1)requestAnimationFrame(f);else{BG.reel=i;bgPlace(i);sl.classList.remove('run');done()}})(t0);return}
 const st=360/n,wh=document.getElementById('bgwh'),ptr=document.getElementById('bgptr'),target=360-(i*st+st/2)+(Math.random()-.5)*st*.6;
@@ -804,7 +882,8 @@ function bgCount(d){clearInterval(BG.cd);const end=Date.now()+d*1000;
 const f=()=>{const el=document.getElementById('bgtm');if(!el){clearInterval(BG.cd);return}const l=Math.max(0,end-Date.now());
 el.innerHTML=l>0?`<div class="tmb"><i style="width:${(l/(d*10)).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`:'<span>⏱ Zeit! Stifte weg.</span>';
 el.classList.toggle('low',l<5000);if(l<=0){clearInterval(BG.cd);if(SP.on)pz(true)}};f();BG.cd=setInterval(f,200)}
-function bgAns(){const s=BG.song,y=s[2],k=BC[cfg.blvl][BG.cat][0],t=k.match(/± (\d)/);
+function bgAns(){return bgAnsT(BG.song,BC[cfg.blvl][BG.cat][0])}
+function bgAnsT(s,k){const y=s[2],t=k.match(/± (\d)/);
 if(t){const n=+t[1];return `<b>${y}</b><br><small class="mut">Richtig ist alles von ${y-n} bis ${y+n}</small>`}
 return {"Band oder Solo?":`Interpret: <b>${esc(s[0])}</b><br><small class="mut">Band, Duett oder Einzelkünstler? Das entscheidet ihr gemeinsam.</small>`,
 "Vor 2000?":`<b>${y<2000?'Ja':'Nein'}</b>, erschienen ${y}`,"Jahrzehnt":`<b>${lab(Math.floor(y/10)*10)}</b> (${y})`,
@@ -819,11 +898,11 @@ function bgNext(){BG.turn++;bgSpinScreen()}
 function bgApply(){const msg=[],win=[];BG.newF={};
 BG.right.forEach(j=>{const cd=BG.cards[j],fr=cd.map((f,x)=>x).filter(x=>!cd[x].x&&cd[x].c===BG.cat);
 if(!fr.length){msg.push(BG.players[j]+' hat kein freies Feld in dieser Farbe mehr.');return}
-let best=-1,bx=[];fr.forEach(x=>{const sc=Math.max(...BLINES.filter(l=>l.includes(x)).map(l=>l.filter(y=>cd[y].x).length));if(sc>best){best=sc;bx=[x]}else if(sc===best)bx.push(x)});
-const x=bx[Math.floor(Math.random()*bx.length)];cd[x].x=true;BG.newF[j]=x;const ln=BLINES.find(l=>l.every(y=>cd[y].x));if(ln)win.push([j,ln])});
+const x=bgBest(cd,fr);cd[x].x=true;BG.newF[j]=x;const ln=BLINES.find(l=>l.every(y=>cd[y].x));if(ln)win.push([j,ln])});
 if(win.length)return bgWin(win);
 app.innerHTML=bgTop()+`<h2>Bingo-Karten</h2>${BG.right.size?'':'<p class="mut">Diesmal lag niemand richtig.</p>'}${msg.map(m=>`<p class="mut">${esc(m)}</p>`).join('')}${bgLegend()}
 <div class="bgcards" style="margin-top:10px">${BG.players.map((p,j)=>bgCardHTML(j)).join('')}</div><button class="go" onclick="bgNext()">Nächste Runde</button>`}
+function bgBest(cd,fr){let best=-1,bx=[];fr.forEach(x=>{const sc=Math.max(...BLINES.filter(l=>l.includes(x)).map(l=>l.filter(y=>cd[y].x).length));if(sc>best){best=sc;bx=[x]}else if(sc===best)bx.push(x)});return bx[Math.floor(Math.random()*bx.length)]}
 function bgWin(win){clearInterval(BG.cd);if(SP.on)pz(true);const names=win.map(w=>BG.players[w[0]]);
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 14px">${names.length?names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' gewonnen! 🎉':'Glückwunsch! 🎉'}</p>
 ${win.length?`<div class="bgcards">${win.map(w=>bgCardHTML(w[0],w[1])).join('')}</div>`:''}
@@ -859,7 +938,7 @@ app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Mu
 <h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
 <h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
 <h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
-${cfg.mode=='bingo'?bgOpts():`<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
+${cfg.mode=='bingo'?'<p class="mut" style="margin:14px 0 0">Stufe, Animation und ob ihr mit Papier, an einem Handy oder im Multiplayer spielt, wählst du nach dem Start.</p>':`<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
 <h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${cfg.len==n?"on":""}" onclick="setc('len',${n})">${n} ${cfg.mode=="quiz"?"Fragen":"Songs"}</button>`).join("")}</div>
 <h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>
 ${cfg.timer?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
@@ -880,7 +959,7 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Auswahl:</b> Jahrzehnte, Stile und Sprache lassen sich frei kombinieren. Bei Stil kannst du mehrere antippen, „Alle“ hebt die Auswahl wieder auf. Unter den Knöpfen siehst du, wie viele Songs passen.</li>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
-<li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, bekommt ein Kreuz in der Farbe der Kategorie. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Spielt mit ausgedruckten Papier-Karten (im Bingo-Modus unter „Bingo-Karten zum Ausdrucken“) oder mit digitalen Karten in der App.</li>
+<li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, bekommt ein Kreuz in der Farbe der Kategorie. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
 <li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler.</li>
 <li><b>Bestenliste:</b> Nach jeder Runde kannst du dich mit deinem Namen in die Online-Bestenliste eintragen. Sie ist nach Spielmodus, Schwierigkeit und Rundenlänge getrennt, damit fair verglichen wird.</li>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
