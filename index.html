@@ -532,6 +532,8 @@ const u=new URLSearchParams(location.search);
 if(u.get('code')){try{await tok({grant_type:'authorization_code',code:u.get('code'),redirect_uri:RURI,code_verifier:ls.g('sp_v')||''})}catch(e){SP.err=e.message}ls.s('sp_v',null);history.replaceState(null,'',location.pathname)}
 else if(u.get('error')){SP.err='Spotify-Anmeldung wurde abgebrochen.';history.replaceState(null,'',location.pathname)}
 if(await getTok()){SP.on=true;loadSDK();api('/me').then(j=>{SP.name=(j&&j.display_name)||''}).catch(()=>{})}
+const rc=(u.get('raum')||'').trim().toUpperCase();
+if(/^[A-Z0-9]{4}$/.test(rc)&&sbOn()){history.replaceState(null,'',location.pathname);return mpInviteView(rc)}
 menu()}
 /* ---------- Ende Spotify ---------- */
 
@@ -577,7 +579,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-j';
+const APPV='4.12.-k';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -663,11 +665,23 @@ try{await mpConnect(code,false,name);
 for(let k=0;k<20&&!MP.hostHere;k++)await new Promise(r=>setTimeout(r,200));
 if(!MP.hostHere){await mpCleanup();return mpErr('Raum '+code+' nicht gefunden. Stimmt der Code?')}
 MP.view='lobby';mpLobby();mpSend('hello',{pid:MP.pid})}catch(e){await mpCleanup();mpErr(e.message)}}
+async function mpInvite(){const url=RURI+'?raum='+encodeURIComponent(MP.code),el=document.getElementById('inv'),say=t=>{if(el)el.innerHTML=t};
+const text='Spiel mit mir Hit-Duell! Raum '+MP.code+':';
+if(navigator.share){try{await navigator.share({title:'Hit-Duell',text,url});say('Einladung geteilt ✓');return}catch(e){if(e&&e.name=='AbortError')return}}
+try{await navigator.clipboard.writeText(text+' '+url);say('Link kopiert ✓ Füge ihn in WhatsApp oder eine Nachricht ein.');return}catch(e){}
+say(`Schick diesen Link: <br><b style="user-select:all;word-break:break-all">${esc(url)}</b>`)}
+function mpInviteView(code){newQ();
+app.innerHTML=`<h1><span class="disc"></span>Einladung</h1><div class="card" style="text-align:center"><div class="mut">Du wurdest in diesen Raum eingeladen</div><div class="code">${esc(code)}</div></div>
+<h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}"><input id="mpc" type="hidden" value="${escA(code)}">
+<button class="go" style="margin-top:4px" onclick="mpJoinBtn()">Beitreten</button><p id="mpm" class="err" aria-live="polite"></p>
+<button class="ghost" onclick="menu()">Stattdessen zum Menü</button>`;
+const n=document.getElementById('mpn');if(n&&!n.value)n.focus();if(n)n.addEventListener('keydown',e=>{if(e.key=='Enter')mpJoinBtn()})}
 function mpLobby(){const ps=Object.entries(MP.players);
 app.innerHTML=`<h1>Multiplayer</h1><div class="card" style="text-align:center"><div class="mut">Raum-Code</div><div class="code">${esc(MP.code)}</div><p class="mut" style="margin:0">${MP.host?'Die anderen öffnen die App, tippen auf „Multiplayer“ und geben diesen Code ein.':'Du bist drin! Warte, bis der Gastgeber startet.'}</p></div>
 <h2>Spieler (${ps.length})</h2><div class="card">${ps.map(([k,n])=>`<div class="pl"><span>${esc(n)}${k==MP.pid?' (du)':''}</span>${MP.vers&&MP.vers[k]&&MP.vers[k]!==APPV?'<span class="err">alte Version</span>':''}</div>`).join('')||'<p class="mut" style="margin:0">Noch niemand da.</p>'}</div>
 ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens ein Gerät hat eine andere Version. Dort die App komplett schließen und neu öffnen, sonst kann es Fehler geben.</p>`:''}
 ${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
+<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
 function mpBuild(){const n=cfg.len,m=MP.mode;
 if(m=='quiz'){const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
