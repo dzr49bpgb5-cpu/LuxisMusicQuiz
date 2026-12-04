@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.9rem}.row:last-child{border:0}
 </style></head><body><div class="w">
 <h1>Hörprobe-Demo</h1>
-<p class="mut">Testet, ob die 30-Sekunden-Hörproben von Apple/iTunes funktionieren, ohne Spotify-Anmeldung.</p>
+<p class="mut">Testet 30-Sekunden-Hörproben ohne Spotify-Anmeldung.</p><div class="card" style="padding:12px 16px"><b>Quelle:</b> <button id="sD" onclick="src('deezer')" style="width:auto;display:inline-block;margin:6px 6px 0 0;padding:8px 14px">Deezer</button><button id="sI" onclick="src('itunes')" style="width:auto;display:inline-block;margin:6px 0 0;padding:8px 14px">iTunes</button></div>
 <div class="card"><h2 style="margin-top:0">1. Einzelner Song</h2>
 <div class="big" id="ic" aria-hidden="true">🎵</div>
 <p class="mut" id="st" style="text-align:center;min-height:1.5em" aria-live="polite">Tippe auf „Zufälligen Song spielen“.</p>
@@ -43,12 +43,15 @@ const bad=/\blive\b|remix|karaoke|instrumental|acoustic|cover|tribute|sped up|sl
 let jp=0;
 function jsonp(url){return new Promise((res,rej)=>{const cb='__it'+(++jp);const s=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('Zeitüberschreitung'))},8000);
 function cleanup(){clearTimeout(t);delete window[cb];s.remove()}window[cb]=d=>{cleanup();res(d)};s.onerror=()=>{cleanup();rej(new Error('Laden fehlgeschlagen'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
-let MODE=null;
+let MODE=null,SRC='deezer';
+function src(s){SRC=s;MODE=null;document.getElementById('sD').className=s=='deezer'?'go':'';document.getElementById('sI').className=s=='itunes'?'go':'';document.getElementById('mode').textContent=s=='deezer'?'Deezer':'iTunes'}
+async function dz(q){const u='https://api.deezer.com/search?'+new URLSearchParams({q,limit:'15',output:'jsonp'});const d=await jsonp(u);
+return {results:(d&&d.data||[]).map(x=>({artistName:x.artist&&x.artist.name,trackName:x.title,previewUrl:x.preview,collectionName:x.album&&x.album.title,releaseDate:''}))}}
 async function api(q){const u='https://itunes.apple.com/search?'+new URLSearchParams({term:q,entity:'song',limit:'15',country:'DE',media:'music'});
 if(MODE!=='jsonp'){try{const r=await fetch(u);if(r.ok){MODE='fetch';document.getElementById('mode').textContent='direkt (fetch)';return await r.json()}}catch(e){}}
 const d=await jsonp(u);MODE='jsonp';document.getElementById('mode').textContent='JSONP';return d}
 async function find(s){const an=norm(s[0]),tn=norm(s[1]),a1=an.split(' ')[0];
-const d=await api(s[0]+' '+s[1]);const it=(d&&d.results||[]).filter(x=>x.previewUrl);
+const d=SRC=='deezer'?await dz(s[0]+' '+s[1]):await api(s[0]+' '+s[1]);const it=(d&&d.results||[]).filter(x=>x.previewUrl);
 const sc=x=>{const A=norm(x.artistName),T=norm(x.trackName);let p=0;if(A.includes(a1)||an.includes(A))p+=3;if(T===tn)p+=4;else if(T.startsWith(tn)||tn.startsWith(T))p+=2;if(bad.test(x.trackName)||bad.test(x.collectionName||''))p-=3;
 const y=+(x.releaseDate||'').slice(0,4);if(y&&Math.abs(y-s[2])<=1)p+=1;return p};
 const best=it.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];LASTWHY=!d||!d.results?'keine Antwort':!d.results.length?'0 Ergebnisse':!it.length?'Ergebnisse ohne Hörprobe':best[0]<5?'bester Treffer passt nicht: '+best[1].artistName+' – '+best[1].trackName:'';return best&&best[0]>=5?{x:best[1],score:best[0]}:null}
@@ -61,6 +64,9 @@ catch(e){w('<span class="no">Direkt (fetch) blockiert: '+esc(e.name+': '+e.messa
 try{const d=await jsonp(u);w('JSONP: '+(d.resultCount??'?')+' Ergebnisse'+(d.results&&d.results[0]?', z. B. '+esc(d.results[0].artistName+' – '+d.results[0].trackName):''))}
 catch(e){w('<span class="no">JSONP fehlgeschlagen: '+esc(e.message)+'</span>')}
 try{const a=new Audio('https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/00/00/00/00000000-0000-0000-0000-000000000000/mzaf_0.plus.aac.p.m4a');await new Promise((res)=>{a.onerror=()=>res();a.oncanplay=()=>res();setTimeout(res,4000)});w('Audio-Server erreichbar: '+(a.error?'Antwort erhalten':'ok'))}catch(e){w('Audio-Test: '+esc(e.message))}
+try{const d=await dz('nena 99 luftballons');w('<b>Deezer:</b> '+d.results.length+' Ergebnisse'+(d.results[0]?', z. B. '+esc(d.results[0].artistName+' – '+d.results[0].trackName)+', Hörprobe: '+(d.results[0].previewUrl?'ja':'nein'):''));
+if(d.results[0]&&d.results[0].previewUrl){const a=new Audio(d.results[0].previewUrl);const ok=await new Promise(res=>{a.oncanplay=()=>res(true);a.onerror=()=>res(false);setTimeout(()=>res(null),5000)});w('Deezer-Hörprobe lädt: '+(ok===true?'<span class="ok">ja</span>':ok===false?'<span class="no">nein</span>':'keine Rückmeldung'))}}
+catch(e){w('<span class="no">Deezer fehlgeschlagen: '+esc(e.message)+'</span>')}
 w('Fertig.')}
 function prog(){const p=document.getElementById('pb');p.style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'}
 au.addEventListener('timeupdate',prog);au.addEventListener('ended',()=>{document.getElementById('st').textContent='Hörprobe zu Ende.';document.getElementById('pp').textContent='▶ Nochmal'});
@@ -75,4 +81,5 @@ function reveal(){if(!cur)return;document.getElementById('sol').innerHTML=`<p st
 async function batch(){const b=document.getElementById('bt');b.disabled=true;const out=document.getElementById('bs');const pick=S.slice().sort(()=>Math.random()-.5).slice(0,40);let ok=0,n=0;const miss=[];
 for(const s of pick){n++;out.innerHTML=`<p class="mut">Prüfe ${n} von ${pick.length} …</p>`;try{const h=await find(s);if(h)ok++;else miss.push([s[0],s[1],s[2],LASTWHY])}catch(e){miss.push([s[0],s[1],s[2],'Fehler: '+e.message])}}
 out.innerHTML=`<p class="big ${ok/pick.length>.85?'ok':'no'}" style="font-size:2.2rem">${ok} von ${pick.length}</p><p class="mut" style="text-align:center;margin-top:0">Songs mit passender Hörprobe (${Math.round(ok/pick.length*100)} %)</p>`+(miss.length?`<b>Nicht gefunden:</b>${miss.map(s=>`<div class="row"><span>${esc(s[0])} – ${esc(s[1])}</span><span class="mut">${esc(s[3]||s[2])}</span></div>`).join('')}`:'');b.disabled=false;b.textContent='Nochmal 40 Songs prüfen'}
+src('deezer');
 </script></body></html>
