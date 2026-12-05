@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<title>Hit-Duell · Rave Night (Demo)</title>
+<style>
+:root{--bg:#07060f;--fg:#f4f1ff;--mut:#9c97c2;--card:#13112a;--bd:#2a2650;--neo:#00f0ff;--pink:#ff2bd6;--lime:#b6ff00;--glow:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(circle at 30% 20%,rgba(255,43,214,calc(.10 + var(--glow)*.22)),transparent 45%),radial-gradient(circle at 75% 70%,rgba(0,240,255,calc(.08 + var(--glow)*.2)),transparent 45%);transition:background .08s}
+.w{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+.note{background:rgba(255,215,120,.1);border:1px solid rgba(255,215,120,.35);color:#ffd987;border-radius:14px;padding:10px 14px;font-size:.88rem;margin:0 0 16px}
+.hero{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--bd);background:linear-gradient(160deg,#1a0b3a,#07060f 70%);padding:22px 18px 20px;text-align:center}
+.hero svg{width:100%;height:150px;display:block}
+.logo{font-weight:900;font-size:clamp(44px,13vw,70px);line-height:.85;letter-spacing:-.02em;text-transform:uppercase;margin-top:6px}
+.logo span{display:block}.logo .a{color:transparent;-webkit-text-stroke:2px var(--neo);text-shadow:0 0 calc(6px + var(--glow)*18px) rgba(0,240,255,.7)}
+.logo .b{color:var(--pink);text-shadow:0 0 calc(8px + var(--glow)*24px) rgba(255,43,214,.8)}
+.sub{color:var(--mut);margin:12px auto 0;max-width:380px}
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+.rounds div{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:16px;padding:10px 6px;text-align:center;font-size:.8rem;color:var(--mut)}
+.rounds b{display:block;font-size:1.5rem;margin-bottom:2px}.rounds div.on{border-color:var(--neo);color:var(--fg);box-shadow:0 0 18px rgba(0,240,255,.25)}.rounds div.done{border-color:var(--lime);color:var(--fg)}
+.go{display:block;width:100%;margin:16px 0 0;border:0;border-radius:18px;height:58px;font-size:1.15rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#07060f;background:linear-gradient(90deg,var(--neo),var(--lime));box-shadow:0 0 calc(10px + var(--glow)*26px) rgba(0,240,255,.45)}
+.go.pk{background:linear-gradient(90deg,var(--pink),#ff7a00);color:#fff}
+.gh{display:block;width:100%;margin:10px 0 0;border:1px solid var(--bd);border-radius:16px;height:50px;background:none;font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-top:16px}
+.kick{display:block;margin:0 auto 6px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--neo);font-weight:800}
+h2{margin:0 0 6px;font-size:1.5rem}
+.mut{color:var(--mut)}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;margin-top:16px}
+.top b{color:var(--fg)}
+.eq{display:flex;gap:4px;align-items:flex-end;height:90px;margin:16px 0}
+.eq i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--pink),var(--neo));height:8%;transition:height .09s}
+.pad{display:grid;place-items:center;width:170px;height:170px;margin:12px auto 4px;border-radius:50%;border:3px solid var(--neo);background:radial-gradient(circle,rgba(0,240,255,.18),transparent 70%);font-weight:900;font-size:1.3rem;letter-spacing:.06em;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .06s}
+.pad:active,.pad.hit{transform:scale(.94);background:radial-gradient(circle,rgba(0,240,255,.45),transparent 70%)}
+.pad small{display:block;font-size:.75rem;font-weight:600;color:var(--mut);letter-spacing:0}
+.big{font-size:3.2rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.big small{font-size:1rem;color:var(--mut);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--pink);margin:10px 0}
+.res{border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:700;display:none}.res.on{display:block}
+.res.ok{background:rgba(182,255,0,.12);border:1px solid rgba(182,255,0,.4)}.res.mid{background:rgba(255,200,0,.1);border:1px solid rgba(255,200,0,.4)}.res.no{background:rgba(255,60,90,.12);border:1px solid rgba(255,60,90,.4)}
+.tl{position:relative;height:46px;margin:14px 0 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd);overflow:hidden}
+.tl .drop{position:absolute;top:0;bottom:0;width:3px;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.tl .tap{position:absolute;top:6px;bottom:6px;width:3px;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.tl .ph{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(0,240,255,.05),rgba(0,240,255,.25));width:0}
+.tl span{position:absolute;bottom:2px;font-size:.65rem;color:var(--mut)}
+.phase{text-align:center;font-weight:900;font-size:1.4rem;letter-spacing:.08em;text-transform:uppercase;min-height:1.6em;margin-top:8px}
+.ops{display:grid;gap:8px;margin-top:12px}
+.ops button{border:1px solid var(--bd);background:rgba(255,255,255,.03);border-radius:16px;padding:14px;text-align:left;font-weight:700}
+.ops button.r{border-color:var(--lime);background:rgba(182,255,0,.12)}.ops button.w{border-color:#ff3c5a;background:rgba(255,60,90,.12)}
+.rank{font-size:2.2rem;font-weight:900;text-align:center;margin:6px 0;text-shadow:0 0 18px rgba(255,43,214,.7)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--bd);border-radius:16px}
+.sw small{display:block;color:var(--mut)}
+.sw button{width:52px;height:32px;border-radius:99px;border:0;background:var(--bd);position:relative;flex:none}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw button[aria-checked=true]{background:var(--neo)}.sw button[aria-checked=true]::after{transform:translateX(20px)}
+.idea{margin-top:22px}.idea h3{margin:0 0 8px}.idea li{margin:6px 0;color:var(--mut)}.idea b{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.eq i,.pad{transition:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="note">Demo für einen Techno-Modus. Die Beats werden direkt im Browser erzeugt, Ton an! Es sind noch keine echten Songs dabei.</div>
+<div id="app"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),app=$('app');
+let FX=true; // Lichteffekte
+/* ---------- Mini-Synth: Kick, Hi-Hat, Clap, Bass, Riser ---------- */
+let AC=null,MASTER=null,NOISE=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.8;const comp=AC.createDynamicsCompressor();MASTER.connect(comp).connect(AC.destination);
+const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;NOISE=b}AC.resume();return AC}
+function kick(t,v=1){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(MASTER);o.start(t);o.stop(t+.4)}
+function noise(t,dur,f,type,v){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(MASTER);s.start(t);s.stop(t+dur+.02)}
+const hat=(t,v=.18)=>noise(t,.05,8000,'highpass',v),clap=(t,v=.35)=>noise(t,.16,1600,'bandpass',v),snare=(t,v=.3)=>noise(t,.1,2200,'bandpass',v);
+function bass(t,f,dur){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(180,t+dur);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(fl).connect(g).connect(MASTER);o.start(t);o.stop(t+dur+.02)}
+function riser(t,dur){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;fl.type='bandpass';fl.Q.value=4;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(9000,t+dur);g.gain.setValueAtTime(.02,t);g.gain.linearRampToValueAtTime(.28,t+dur);g.gain.setValueAtTime(0,t+dur);s.connect(fl).connect(g).connect(MASTER);s.start(t);s.stop(t+dur+.05)}
+/* Licht im Takt (sanft, kein Stroboskop) */
+const PULSES=[];function pulse(t,v){PULSES.push([t,v])}
+function lightLoop(){if(AC){const now=AC.currentTime;while(PULSES.length&&PULSES[0][0]<=now){const [,v]=PULSES.shift();if(FX){document.documentElement.style.setProperty('--glow',v);eqHit(v)}}const g=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--glow'))||0;if(g>0)document.documentElement.style.setProperty('--glow',Math.max(0,g-.06).toFixed(2))}requestAnimationFrame(lightLoop)}
+function eqHit(v){document.querySelectorAll('.eq i').forEach((b,k)=>b.style.height=(8+Math.random()*80*v+(k%4==0?12*v:0))+'%');setTimeout(()=>document.querySelectorAll('.eq i').forEach(b=>b.style.height='8%'),130)}
+requestAnimationFrame(lightLoop);
+let SCHED=[];function stopAll(){SCHED.forEach(clearTimeout);SCHED=[];if(AC&&MASTER){MASTER.gain.cancelScheduledValues(AC.currentTime);MASTER.gain.setValueAtTime(0,AC.currentTime);MASTER.gain.setValueAtTime(.8,AC.currentTime+.05)}PULSES.length=0}
+function groove(t0,bpm,bars,opt={}){const b=60/bpm,notes=[43.65,43.65,55,43.65];for(let k=0;k<bars*4;k++){const t=t0+k*b;if(opt.kick!==false){kick(t,opt.kv||1);pulse(t,1)}hat(t+b/2);if(k%2==1)clap(t,.3);if(opt.bass)bass(t+b/2,notes[k%4]*2,b/2)}}
+/* ---------- Spielablauf ---------- */
+const ST={r:0,pts:[0,0,0]};
+const RN=[['🥁','BPM-Check'],['💥','Drop-Alarm'],['🎧','Rave-Wissen']];
+const rounds=()=>`<div class="rounds">${RN.map((x,k)=>`<div class="${k==ST.r?'on':k<ST.r?'done':''}"><b>${x[0]}</b>${x[1]}${k<ST.r?`<br><span style="color:var(--lime)">${ST.pts[k]} P.</span>`:''}</div>`).join('')}</div>`;
+const total=()=>ST.pts.reduce((a,b)=>a+b,0);
+const eq=()=>`<div class="eq">${'<i></i>'.repeat(20)}</div>`;
+function home(){stopAll();ST.r=0;ST.pts=[0,0,0];
+app.innerHTML=`<div class="hero"><svg viewBox="0 0 300 150" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#00f0ff"/></linearGradient></defs>
+${Array.from({length:7},(_,k)=>`<path d="M150 150 L${10+k*47} 0" stroke="url(#lg)" stroke-width="2" opacity=".35"/>`).join('')}
+<g transform="translate(150 92)"><rect x="-92" y="-22" width="184" height="58" rx="10" fill="#1d1a3d" stroke="#2a2650"/><circle cx="-50" cy="7" r="22" fill="#07060f" stroke="#00f0ff" stroke-width="2"/><circle cx="-50" cy="7" r="6" fill="#ff2bd6"/><circle cx="50" cy="7" r="22" fill="#07060f" stroke="#ff2bd6" stroke-width="2"/><circle cx="50" cy="7" r="6" fill="#00f0ff"/>
+<rect x="-10" y="-12" width="20" height="40" rx="4" fill="#2a2650"/><rect x="-6" y="0" width="12" height="7" rx="2" fill="#b6ff00"/></g>
+${[40,70,230,262].map((x,k)=>`<circle cx="${x}" cy="${30+k%2*20}" r="3" fill="${k%2?'#00f0ff':'#ff2bd6'}"/>`).join('')}</svg>
+<div class="logo"><span class="a">Rave</span><span class="b">Night</span></div>
+<p class="sub">Der Techno-Modus für Hit-Duell: drei Runden, in denen es nicht um Songtitel geht, sondern um Gefühl für Beat, Timing und Wissen rund um die Clubkultur.</p>
+${rounds()}<button class="go" onclick="r1()">▶ Rave starten</button></div>
+<div class="sw"><div><b>Lichteffekte im Takt</b><small>Sanftes Leuchten zum Beat, kein Stroboskop</small></div><button role="switch" aria-checked="${FX}" aria-label="Lichteffekte" onclick="FX=!FX;this.setAttribute('aria-checked',FX)"></button></div>
+<div class="card idea"><h3>So würde es in der App funktionieren</h3><ul style="padding-left:18px;margin:0">
+<li><b>🥁 BPM-Check:</b> Ein Beat läuft, du tippst im Takt mit oder schiebst den Regler. Je näher an den echten BPM, desto mehr Punkte.</li>
+<li><b>💥 Drop-Alarm:</b> Der Build-up steigt, kurz vor dem Drop wird es still. Tippe genau auf den Moment, in dem der Drop einschlägt.</li>
+<li><b>🎧 Rave-Wissen:</b> Fragen zu Techno-Geschichte, Clubs und DJs. In der echten Version kämen hier Techno-Tracks dazu (Künstler raten, Original oder Remix?).</li>
+<li><b>Multiplayer:</b> Alle tippen gleichzeitig auf ihrem Handy, wer am genauesten ist, gewinnt die Runde.</li></ul></div>`}
+/* Runde 1: BPM */
+let BPM=0,TAPS=[],R1T=null;
+function r1(){ac();stopAll();ST.r=0;BPM=118+Math.floor(Math.random()*33);TAPS=[];
+app.innerHTML=`${rounds()}<div class="card"><span class="kick">Runde 1 · BPM-Check</span><h2>Wie schnell ist der Beat?</h2><p class="mut" style="margin:0">Hör hin und tippe im Takt auf den Kreis, oder schieb den Regler. Techno liegt meist zwischen 120 und 150 BPM.</p>
+${eq()}<div class="pad" id="pad" onpointerdown="tap(event)">TAP<small>im Takt tippen</small></div>
+<div class="big" id="bv">130 <small>BPM</small></div><input type="range" id="bs" min="100" max="170" value="130" oninput="$('bv').innerHTML=this.value+' <small>BPM</small>'" aria-label="BPM">
+<button class="go" onclick="r1ok()">Tipp abgeben</button><div class="res" id="r1r"></div></div>`;
+const t0=AC.currentTime+.15,bars=16;groove(t0,BPM,bars,{bass:true});R1T=setTimeout(()=>{},bars*4*60/BPM*1000);SCHED.push(R1T)}
+function tap(e){e.preventDefault();const p=$('pad');p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90);const n=performance.now();TAPS.push(n);TAPS=TAPS.filter(t=>n-t<5000).slice(-9);
+if(TAPS.length>=3){const iv=TAPS.slice(1).map((t,k)=>t-TAPS[k]);const avg=iv.reduce((a,b)=>a+b,0)/iv.length;const b=Math.round(60000/avg);if(b>=60&&b<=220){$('bs').value=Math.min(170,Math.max(100,b));$('bv').innerHTML=b+' <small>BPM</small>'}}}
+function r1ok(){const g=+$('bs').value,d=Math.abs(g-BPM),p=Math.max(0,100-d*6);ST.pts[0]=p;stopAll();const r=$('r1r');r.className='res on '+(d<=3?'ok':d<=8?'mid':'no');
+r.innerHTML=`${d==0?'🎯 Exakt!':d<=3?'🔥 Super nah dran!':d<=8?'👍 Nicht schlecht!':'😅 Daneben.'} Der Beat hatte <b>${BPM} BPM</b>, dein Tipp: ${g}. <b>+${p} Punkte</b><button class="go pk" style="margin-top:12px" onclick="ST.r=1;r2()">Weiter zum Drop-Alarm</button>`}
+/* Runde 2: Drop */
+let DROP=0,TAPD=null,R2RAF=null,R2START=0,R2LEN=0;
+function r2(){ac();stopAll();ST.r=1;TAPD=null;const bpm=128,b=60/bpm,t0=AC.currentTime+.2;
+const groovBars=4,buildBars=4,silentBeats=2;R2START=t0;DROP=t0+(groovBars+buildBars)*4*b;R2LEN=(groovBars+buildBars)*4*b+2*4*b;
+app.innerHTML=`${rounds()}<div class="card"><span class="kick">Runde 2 · Drop-Alarm</span><h2>Wann kommt der Drop?</h2><p class="mut" style="margin:0">Erst läuft der Groove, dann steigt der Build-up. Kurz vor dem Drop wird es <b>still</b>. Tippe genau dann, wenn der Drop einschlagen müsste.</p>
+${eq()}<div class="phase" id="ph">Groove</div><div class="pad" id="pad2" onpointerdown="drop(event)" style="border-color:var(--pink)">DROP!<small>im richtigen Moment</small></div>
+<div class="tl" id="tl"><div class="ph" id="tph"></div></div><div class="res" id="r2r"></div></div>`;
+groove(t0,bpm,groovBars,{bass:true});
+const tb=t0+groovBars*4*b;riser(tb,buildBars*4*b-silentBeats*b);
+// Snare-Wirbel wird schneller, Kick wird leiser
+for(let bar=0;bar<buildBars;bar++){const div=[1,2,4,8][bar];for(let k=0;k<4*div;k++){const t=tb+bar*4*b+k*b/div;if(t>=DROP-silentBeats*b)break;snare(t,.12+bar*.06);if(k%div==0){kick(t,.7-bar*.15);pulse(t,.4+bar*.15)}}}
+// Drop: wird nur abgespielt, damit man hört, wann er wirklich kam
+groove(DROP,bpm,2,{bass:true});pulse(DROP,1);
+const phase=[[t0,'Groove'],[tb,'Build-up ↑'],[tb+2*4*b,'Höher …'],[DROP-silentBeats*b,'🤫 Stille …'],[DROP,'💥 DROP']];
+cancelAnimationFrame(R2RAF);const loop=()=>{const n=AC.currentTime,ph=$('ph');if(!ph)return;let cur='';phase.forEach(p=>{if(n>=p[0])cur=p[1]});ph.textContent=cur;$('tph').style.width=Math.min(100,(n-R2START)/R2LEN*100)+'%';
+if(n<R2START+R2LEN)R2RAF=requestAnimationFrame(loop);else if(TAPD===null)r2res()};R2RAF=requestAnimationFrame(loop)}
+function drop(e){e.preventDefault();if(TAPD!==null||!AC)return;const p=$('pad2');p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90);TAPD=AC.currentTime;
+const wait=Math.max(0,(DROP-AC.currentTime)*1000+700);setTimeout(r2res,wait)}
+function r2res(){if(!$('r2r')||$('r2r').classList.contains('on'))return;cancelAnimationFrame(R2RAF);const tl=$('tl'),pos=t=>Math.min(98,Math.max(1,(t-R2START)/R2LEN*100));
+tl.insertAdjacentHTML('beforeend',`<div class="drop" style="left:${pos(DROP)}%"></div><span style="left:${pos(DROP)-4}%">Drop</span>`);
+let txt,p,cls;if(TAPD===null){p=0;cls='no';txt='⏰ Du hast nicht getippt.'}else{const ms=Math.round((TAPD-DROP)*1000),a=Math.abs(ms);tl.insertAdjacentHTML('beforeend',`<div class="tap" style="left:${pos(TAPD)}%"></div>`);
+p=Math.max(0,Math.round(100-a/4));cls=a<=60?'ok':a<=200?'mid':'no';txt=`${a<=30?'🎯 Perfektes Timing!':a<=60?'🔥 Fast perfekt!':a<=200?'👍 Ganz okay!':'😅 Weit daneben.'} Du warst <b>${a} ms ${ms<0?'zu früh':'zu spät'}</b>.`}
+ST.pts[1]=p;const r=$('r2r');r.className='res on '+cls;r.innerHTML=`${txt} <b>+${p} Punkte</b><button class="go pk" style="margin-top:12px" onclick="ST.r=2;r3(0)">Weiter zum Rave-Wissen</button>`}
+/* Runde 3: Wissen */
+const QZ=[['In welcher Stadt ist Techno Mitte der 1980er entstanden?',['Detroit','Berlin','Ibiza','London'],0,'Detroit-Techno mit Juan Atkins, Derrick May und Kevin Saunderson gilt als Ursprung.'],
+['Welche Stadt war bekannt für die Love Parade, die 1989 zum ersten Mal stattfand?',['Köln','Berlin','Frankfurt','Amsterdam'],1,'Die erste Love Parade zog 1989 mit rund 150 Leuten über den Berliner Ku’damm.'],
+['Wer spielte die Hauptrolle im Film „Berlin Calling“ (2008) und lieferte den Soundtrack mit „Sky and Sand“?',['Paul Kalkbrenner','Sven Väth','Westbam','Moby'],0,'Paul Kalkbrenner spielte den DJ Ickarus und machte „Sky and Sand“ zum Hit.'],
+['Was bedeutet „BPM“?',['Bass pro Minute','Beats per Minute','Bühnen-Pegel-Messung','Break-Punkt-Mix'],1,'Beats per Minute: die Anzahl der Schläge pro Minute, also das Tempo.']];
+let QI=0;
+function r3(i){stopAll();ST.r=2;QI=i;if(i==0)ST.pts[2]=0;const q=QZ[i];
+app.innerHTML=`${rounds()}<div class="card"><span class="kick">Runde 3 · Rave-Wissen · Frage ${i+1} von ${QZ.length}</span><h2>${q[0]}</h2><div class="ops">${q[1].map((o,k)=>`<button onclick="r3a(this,${k})">${o}</button>`).join('')}</div><div class="res" id="r3r"></div></div>`;
+ac();groove(AC.currentTime+.1,124,4,{kv:.5})}
+function r3a(b,k){const q=QZ[QI];if($('r3r').classList.contains('on'))return;const ok=k==q[2];document.querySelectorAll('.ops button').forEach((x,j)=>{if(j==q[2])x.classList.add('r');else if(x===b)x.classList.add('w')});if(ok)ST.pts[2]+=25;
+const r=$('r3r');r.className='res on '+(ok?'ok':'no');r.innerHTML=`${ok?'✅ Richtig! +25':'❌ Leider nicht.'} <span style="font-weight:500">${q[3]}</span><button class="go pk" style="margin-top:12px" onclick="${QI+1<QZ.length?`r3(${QI+1})`:'fin()'}">${QI+1<QZ.length?'Nächste Frage':'Ergebnis'}</button>`}
+function fin(){stopAll();ST.r=3;const t=total(),rk=t>=250?['👑','Headliner'] :t>=170?['🎛️','Club-Resident']:t>=90?['🎧','Warm-up-DJ']:['🛋️','Bedroom-DJ'];
+app.innerHTML=`${rounds()}<div class="card" style="text-align:center"><span class="kick">Rave vorbei</span><div class="big">${t}<small> / 300</small></div><div class="rank">${rk[0]} ${rk[1]}</div>
+<p class="mut">BPM-Check ${ST.pts[0]} · Drop-Alarm ${ST.pts[1]} · Wissen ${ST.pts[2]}</p><button class="go" onclick="r1()">Nochmal raven</button><button class="gh" onclick="home()">Zur Übersicht</button></div>`;
+ac();const t0=AC.currentTime+.1;groove(t0,128,2,{bass:true});pulse(t0,1)}
+home();
+</script>
+</body>
+</html>
