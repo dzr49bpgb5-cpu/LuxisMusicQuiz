@@ -773,7 +773,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.17.1';
+const APPV='4.17.2';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1674,7 +1674,7 @@ const sameSet=(a,b)=>a.size==b.length&&b.every(x=>a.has(x));
 function preOn(p){const o=p[3];return sameSet(cfg.eras,o.eras||E)&&sameSet(cfg.genres,o.genres||[])&&cfg.lang==(o.lang||'Alle')}
 const fitL=(s,eras,gen,lang)=>eras.has(dec(s))&&(!gen.size||gen.has(s[3]))&&(lang=="Alle"||(lang=="Deutsch")==isDE(s));
 let S2N=null;
-function setView(keep){newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
+function setView(keep){const px=s2PX(keep);newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
 const o=stGet(),me=stName(),nb=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
@@ -1703,7 +1703,7 @@ ${sw('rm','✨','#3d5af1','Weniger Animationen','Kein Konfetti, keine wackelnden
 ${row('📖','#2747c9','Anleitung','Alle Spiele erklärt','tut()')}${row('🏆','#f4a300','Bestenliste','Online-Rekorde aller Spieler','board()')}${row('📨','#2a9d8f','App teilen','Link an Familie und Freunde schicken','hmShare()')}${row('🔄','#6c6a86','App neu laden','Holt die neueste Version','hardReload()')}
 <button class="s2-row s2-danger" id="rs" onclick="s2Reset(this)"><div class="s2-ri" style="background:#d92d20">🗑️</div><div class="s2-rt"><b>Verlauf zurücksetzen</b><small>Schon gespielte Songs kommen wieder dran</small></div><span class="s2-chev">›</span></button></div>
 <p class="mut" style="text-align:center;font-size:.8rem;margin:18px 0 0">Hit-Duell · Version ${APPV} · Mit ❤️ für Mama gebaut</p>`;
-if(keep)scrollTo(0,y);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
+if(keep)scrollTo(0,y);s2PR(px);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
 function s2SelHTML(){const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
 const sel=e=>S.filter(s=>dec(s)==e&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
@@ -1719,11 +1719,13 @@ return `<div class="s2-grp">
 ${sw('favOnly','❤️','#e63946','Nur Lieblingssongs','Spielt nur Songs, die du gemerkt hast ('+fsGet().length+')')}</div>
 `}
 let SELRET=null;
-function selView(id,keep){newQ();VIEW='sel';SELRET=id||SELRET;cfgSave();const y=keep?scrollY:0;const x=HG.find(g=>g.id==SELRET);const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
+function selView(id,keep){const px=s2PX(keep);newQ();VIEW='sel';SELRET=id||SELRET;cfgSave();const y=keep?scrollY:0;const x=HG.find(g=>g.id==SELRET);const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
 app.innerHTML=`<div class="hdr">${bi('s2Back')}<h1>Songauswahl</h1></div><p class="mut" style="margin:0 0 14px">Welche Songs sollen bei ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'} drankommen?</p>${s2SelHTML()}
 <button class="go" style="margin-top:16px" onclick="s2Back()">✓ Fertig, zurück zu ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'}</button>`;
-if(keep)scrollTo(0,y);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
+if(keep)scrollTo(0,y);s2PR(px);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
 function s2Back(){const id=SELRET;cfgSave();menu();if(id)hmOpen(id)}
+function s2PX(keep){const e=document.getElementById('s2pre');return keep&&e?e.scrollLeft:null}
+function s2PR(x){const e=document.getElementById('s2pre');if(e&&x!==null)e.scrollLeft=x}
 function s2R(){VIEW=='sel'?selView(null,1):setView(1)}
 function s2Anim(a,b){const el=document.getElementById('s2n');if(!el||cfg.rm)return;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/450),v=Math.round(a+(b-a)*(1-Math.pow(1-p,3)));if(el.isConnected){el.textContent=v.toLocaleString('de-DE');if(p<1)requestAnimationFrame(f)}};requestAnimationFrame(f)}
 function s2Set(k,v){cfg[k]=v;if(k=='theme'||k=='rm')look();s2R()}
