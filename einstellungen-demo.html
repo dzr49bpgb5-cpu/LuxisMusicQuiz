@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hit-Duell · Einstellungen (Demo)</title>
+<style>
+:root{--bg:#f1eff7;--fg:#1d1b3a;--card:#fff;--mut:#6c6a86;--bd:#e3e0ef;--ac:#c91f63;--ok:#15803d;--sp:#1db954;--fs:16px}
+:root[data-t=dark]{--bg:#121124;--fg:#f1eff7;--card:#1e1c36;--mut:#a3a1bd;--bd:#2f2c4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+.w{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+.note{background:#fff7e6;border:1px solid #ffd98a;color:#6b4a00;border-radius:14px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
+.hdr{display:flex;align-items:center;gap:12px;margin:0 0 16px}.hdr h1{margin:0;font-size:2rem;letter-spacing:-.02em}
+.bki{width:44px;height:44px;border-radius:50%;border:2px solid var(--bd);background:var(--card);display:grid;place-items:center;flex:none}.bki svg{width:22px;height:22px}
+/* Profil */
+.prof{border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#c91f63,#7b2ff7);box-shadow:0 10px 30px rgba(123,47,247,.25);position:relative;overflow:hidden}
+.prof::after{content:"♪";position:absolute;right:-6px;top:-30px;font-size:9rem;opacity:.12}
+.prow{display:flex;align-items:center;gap:14px}
+.av{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.7rem;font-weight:800;border:2px solid rgba(255,255,255,.6);flex:none}
+.pn{font-size:1.4rem;font-weight:800;line-height:1.1}.pn small{display:block;font-size:.82rem;font-weight:500;opacity:.85;margin-top:3px}
+.pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.pst div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px;text-align:center}.pst b{display:block;font-size:1.2rem}.pst small{font-size:.75rem;opacity:.9}
+.pls{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}.pls::-webkit-scrollbar{display:none}
+.pls button{flex:none;border:0;border-radius:99px;padding:7px 14px;background:rgba(255,255,255,.18);color:#fff;font-weight:600}.pls button.on{background:#fff;color:#7b2ff7}
+/* Gruppen */
+.gt{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:26px 6px 8px;display:flex;align-items:center;gap:8px}
+.grp{background:var(--card);border-radius:20px;border:1px solid var(--bd);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--bd);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.row:first-child{border-top:0}
+.ri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;flex:none;color:#fff}
+.rt{flex:1;min-width:0}.rt b{display:block;font-weight:600}.rt small{display:block;color:var(--mut);font-size:.84rem;line-height:1.3}
+.chev{color:var(--mut);font-size:1.3rem}
+.danger b{color:#d92d20}
+/* Schalter */
+.sw{width:52px;height:32px;border-radius:99px;background:var(--bd);position:relative;flex:none;border:0;transition:background .2s;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+/* Spotify */
+.spc{display:flex;align-items:center;gap:14px;padding:16px}
+.spl{width:46px;height:46px;border-radius:50%;background:var(--sp);display:grid;place-items:center;flex:none}.spl svg{width:28px;height:28px}
+.spb{border:0;border-radius:99px;padding:9px 16px;font-weight:700;background:var(--sp);color:#fff;flex:none}.spb.off{background:none;border:2px solid var(--bd);color:var(--fg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}.dot.ok{background:var(--sp)}
+/* Songauswahl */
+.cnt{padding:18px 16px 6px;text-align:center}
+.cnt .num{font-size:3rem;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.cnt .lab{color:var(--mut);font-size:.9rem}
+.cnt .warn{color:#d92d20;font-weight:700;font-size:.88rem;min-height:1.2em;margin-top:4px}
+.pre{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 14px;scrollbar-width:none}.pre::-webkit-scrollbar{display:none}
+.pre button{flex:none;border:2px solid var(--bd);background:var(--card);border-radius:16px;padding:8px 12px;text-align:left;min-width:118px}
+.pre button b{display:block;font-size:.95rem}.pre button small{color:var(--mut);font-size:.76rem}
+.pre button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+.sub{padding:14px 16px;border-top:1px solid var(--bd)}
+.sub h3{margin:0 0 4px;font-size:1rem;display:flex;justify-content:space-between;align-items:baseline}.sub h3 small{color:var(--mut);font-weight:500;font-size:.8rem}
+.dec{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:20px;margin-top:10px}
+.dec button{flex:1;height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.dec i{display:block;width:100%;border-radius:10px 10px 6px 6px;background:var(--bd);transition:background .2s,transform .2s;position:relative}
+.dec button.on i{background:linear-gradient(180deg,#ff4d8d,#c91f63)}
+.dec button:active i{transform:scaleY(.95)}
+.dec span{font-size:.78rem;font-weight:700;color:var(--mut)}.dec button.on span{color:var(--fg)}
+.dec em{font-style:normal;font-size:.68rem;color:var(--mut);position:absolute;top:-17px;left:0;right:0;text-align:center}
+.gen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.gen button{min-width:0;display:flex;align-items:center;gap:8px;border:2px solid var(--bd);background:var(--card);border-radius:14px;padding:10px 10px;text-align:left;transition:all .15s}
+.gen button .e{font-size:1.4rem}.gen button b{display:block;font-size:.92rem;line-height:1.2;overflow-wrap:anywhere}.gen button>span:nth-child(2){min-width:0}.gen button small{color:var(--mut);font-size:.75rem}
+.gen button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+.gen button .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:.75rem;color:#fff;flex:none}
+.gen button.on .ck{background:var(--ac);border-color:var(--ac)}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:600;color:var(--mut);transition:all .15s}
+.seg button.on{background:var(--card);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.hint{color:var(--mut);font-size:.84rem;margin:8px 2px 0;min-height:1.2em}
+/* Darstellung */
+.th{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.th button{border:2px solid var(--bd);background:none;border-radius:16px;padding:8px;text-align:center;font-weight:600;font-size:.88rem}
+.th button.on{border-color:var(--ac)}
+.th .pv{height:64px;border-radius:10px;margin-bottom:6px;display:flex;flex-direction:column;gap:5px;padding:8px;overflow:hidden}
+.th .pv i{display:block;height:8px;border-radius:4px}
+.pv.l{background:#f1eff7}.pv.l i{background:#fff;border:1px solid #e3e0ef}.pv.l i:first-child{background:#c91f63;width:60%;border:0}
+.pv.d{background:#121124}.pv.d i{background:#1e1c36}.pv.d i:first-child{background:#ff4d8d;width:60%}
+.pv.a{background:linear-gradient(110deg,#f1eff7 50%,#121124 50%)}.pv.a i{background:linear-gradient(110deg,#fff 50%,#1e1c36 50%)}.pv.a i:first-child{background:#c91f63;width:60%}
+.fsz{display:flex;align-items:center;gap:12px;margin-top:10px}.fsz input{flex:1;accent-color:var(--ac)}
+.prev{margin-top:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.prev b{display:block}
+.ver{text-align:center;color:var(--mut);font-size:.8rem;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1d1b3a;color:#fff;padding:10px 16px;border-radius:14px;font-size:.9rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="note">Demo für neue Einstellungen. Alles ist anklickbar, wird aber noch nicht gespeichert. Design und Textgröße wirken direkt auf diese Seite.</div>
+<div class="hdr"><button class="bki" aria-label="Zurück" onclick="toast('In der App: zurück zur Startseite')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Einstellungen</h1></div>
+
+<div class="prof"><div class="prow"><div class="av" id="av">M</div><div class="pn" id="pn">Mama<small>Spielt seit November · 23 Runden</small></div></div>
+<div class="pst"><div><b>412</b><small>Songs</small></div><div><b>71 %</b><small>richtig</small></div><div><b>🏅 9</b><small>Abzeichen</small></div></div>
+<div class="pls" id="pls"></div></div>
+
+<div class="gt">🎵 Musik</div>
+<div class="grp">
+<div class="spc"><div class="spl"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.3.4.2.5.7.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a.9.9 0 1 1-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a.9.9 0 0 1-1 1.7z"/></svg></div>
+<div class="rt"><b id="spt"><span class="dot ok"></span>Spotify verbunden</b><small id="sps">Ganze Songs in voller Länge · Lukas_drsl</small></div><button class="spb off" id="spb" onclick="spT()">Trennen</button></div>
+<div class="row"><div class="ri" style="background:#7b2ff7">🎚️</div><div class="rt"><b>Song mittendrin starten</b><small>Springt direkt zum Refrain statt zum Intro</small></div><button class="sw" role="switch" aria-checked="true" onclick="sw(this)"></button></div>
+<div class="row"><div class="ri" style="background:#f4a300">🔔</div><div class="rt"><b>Soundeffekte</b><small>Töne bei richtig, falsch und Buzzer</small></div><button class="sw" role="switch" aria-checked="true" onclick="sw(this)"></button></div>
+<div class="row"><div class="ri" style="background:#2a9d8f">📳</div><div class="rt"><b>Vibration</b><small>Kurzes Vibrieren bei Antworten (nur Android)</small></div><button class="sw" role="switch" aria-checked="false" onclick="sw(this)"></button></div>
+</div>
+
+<div class="gt">🎛️ Songauswahl</div>
+<div class="grp">
+<div class="cnt"><div class="num" id="num">2367</div><div class="lab">Songs passen zu deiner Auswahl</div><div class="warn" id="warn"></div></div>
+<div class="pre" id="pre"></div>
+<div class="sub"><h3>Jahrzehnte <small>Tippe auf die Säulen</small></h3><div class="dec" id="dec"></div></div>
+<div class="sub"><h3>Stil <small id="gsm">Alle Stile</small></h3><div class="gen" id="gen"></div></div>
+<div class="sub"><h3>Sprache</h3><div class="seg" id="lang"></div></div>
+<div class="row"><div class="ri" style="background:#e63946">❤️</div><div class="rt"><b>Nur Lieblingssongs</b><small>Spielt nur Songs, die du gemerkt hast (18)</small></div><button class="sw" role="switch" aria-checked="false" onclick="sw(this);toast(this.getAttribute('aria-checked')=='true'?'❤️ Nur noch deine 18 Lieblingssongs':'Wieder alle Songs')"></button></div>
+</div>
+
+<div class="gt">🎮 Spielen <span style="text-transform:none;letter-spacing:0;font-weight:500">· Standard für neue Spiele</span></div>
+<div class="grp"><div class="sub" style="border-top:0"><h3>Schwierigkeit</h3><div class="seg" id="diff"></div><p class="hint" id="dh"></p></div>
+<div class="sub"><h3>Rundenlänge</h3><div class="seg" id="len"></div></div>
+<div class="sub"><h3>Zeitlimit pro Song</h3><div class="seg" id="tim"></div></div></div>
+
+<div class="gt">🎨 Darstellung</div>
+<div class="grp"><div class="sub" style="border-top:0"><h3>Design</h3><div class="th" id="th"></div></div>
+<div class="sub"><h3>Textgröße</h3><div class="fsz"><span style="font-size:.8rem">A</span><input type="range" min="0" max="3" step="1" value="1" id="fs" oninput="fsz(this.value)" aria-label="Textgröße"><span style="font-size:1.4rem;font-weight:700">A</span></div>
+<div class="prev"><b>Wer singt „Dancing Queen“?</b><span style="color:var(--mut)">So groß ist die Schrift im Spiel.</span></div></div>
+<div class="row"><div class="ri" style="background:#3d5af1">✨</div><div class="rt"><b>Weniger Animationen</b><small>Kein Konfetti, keine wackelnden Bilder</small></div><button class="sw" role="switch" aria-checked="false" onclick="sw(this)"></button></div></div>
+
+<div class="gt">📚 Mehr</div>
+<div class="grp">
+<button class="row" onclick="toast('📖 Anleitung öffnet sich')"><div class="ri" style="background:#2747c9">📖</div><div class="rt"><b>Anleitung</b><small>Alle Spiele erklärt</small></div><span class="chev">›</span></button>
+<button class="row" onclick="toast('🏆 Bestenliste öffnet sich')"><div class="ri" style="background:#f4a300">🏆</div><div class="rt"><b>Bestenliste</b><small>Online-Rekorde aller Spieler</small></div><span class="chev">›</span></button>
+<button class="row" onclick="toast('📨 Link zur App wird geteilt')"><div class="ri" style="background:#2a9d8f">📨</div><div class="rt"><b>App teilen</b><small>Link an Familie und Freunde schicken</small></div><span class="chev">›</span></button>
+<button class="row" onclick="toast('🔄 App wird neu geladen')"><div class="ri" style="background:#6c6a86">🔄</div><div class="rt"><b>App neu laden</b><small>Holt die neueste Version</small></div><span class="chev">›</span></button>
+<button class="row danger" id="rs" onclick="rs(this)"><div class="ri" style="background:#d92d20">🗑️</div><div class="rt"><b>Verlauf zurücksetzen</b><small>Schon gespielte Songs kommen wieder dran</small></div><span class="chev">›</span></button>
+</div>
+<p class="ver">Hit-Duell · Version 4.16 · Mit ❤️ für Mama gebaut</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1900)}
+const C={"1980|Pop|i":142,"1980|Rock|i":92,"1980|Pop|d":29,"1980|R&B/Soul|i":15,"1980|Hip-Hop|i":17,"1990|Rock|i":84,"1990|Pop|i":77,"1990|Hip-Hop|i":36,"1990|Dance|i":60,"2000|Hip-Hop|i":47,"2000|Rock|i":68,"2000|R&B/Soul|i":31,"2000|Pop|i":89,"2000|Latin|i":13,"2000|Dance|i":38,"2010|Pop|i":159,"2010|Disco/Funk|i":7,"2010|Rock|i":43,"2010|Hip-Hop|i":44,"2010|Dance|i":73,"2020|Disco/Funk|i":4,"2020|Pop|i":120,"2020|Hip-Hop|i":30,"2020|Rock|i":32,"2020|Dance|i":31,"1980|Dance|i":28,"1990|R&B/Soul|i":27,"1990|Hip-Hop|d":9,"2000|Rock|d":11,"2010|Country|i":10,"2010|Schlager|d":12,"2020|Latin|i":22,"2020|R&B/Soul|i":13,"1980|Rock|d":18,"1990|Metal|i":9,"1990|Latin|i":10,"1990|Country|i":10,"1990|Dance|d":3,"1990|Rock|d":7,"1990|Metal|d":2,"1990|Pop|d":9,"2000|Pop|d":27,"2000|Hip-Hop|d":13,"2010|Latin|i":18,"2010|Hip-Hop|d":23,"2010|Pop|d":29,"2010|Rock|d":7,"2020|Country|i":14,"2020|Hip-Hop|d":8,"2020|Pop|d":5,"1980|Metal|i":17,"1980|Disco/Funk|i":13,"1980|Schlager|d":9,"1990|Schlager|d":7,"1990|Disco/Funk|i":3,"2000|Metal|i":16,"2000|Schlager|i":2,"2000|Schlager|d":9,"2000|Metal|d":7,"2010|R&B/Soul|i":17,"2020|Metal|i":8,"2020|Metal|d":1,"2020|Schlager|d":2,"1960|Pop|i":73,"1960|Rock|i":62,"1960|Country|i":9,"1960|R&B/Soul|i":37,"1960|Disco/Funk|i":4,"1960|Latin|i":1,"1960|Schlager|d":19,"1970|Pop|i":59,"1970|Disco/Funk|i":58,"1970|Rock|i":85,"1970|R&B/Soul|i":22,"1970|Schlager|d":37,"1970|Metal|i":3,"1970|Country|i":16,"1970|Latin|i":3,"1970|Dance|i":4,"1980|Country|i":4,"1970|Pop|d":1,"1970|Rock|d":6,"2010|Metal|d":2,"2000|Disco/Funk|i":1,"2010|Metal|i":11,"1980|Latin|i":7,"2000|Country|i":7};
+const E=[1960,1970,1980,1990,2000,2010,2020],lab=e=>e>=2000?e+'er':String(e).slice(2)+'er';
+const GI={'Pop':'🎤','Rock':'🎸','R&B/Soul':'🎷','Hip-Hop':'🎧','Dance':'💃','Latin':'🌴','Disco/Funk':'🪩','Country':'🤠','Schlager':'🎺','Metal':'🤘'};
+const G=Object.keys(GI);
+const st={eras:new Set(E),gen:new Set(),lang:'Alle',diff:'mittel',len:10,tim:0,th:'auto',pre:'all',me:'Mama'};
+const PRE=[['all','🌍 Alles','Alle Songs'],['mama','💖 Mamas Mix','80er & 90er, Pop & Schlager',{eras:[1980,1990],gen:['Pop','Schlager']}],['old','📻 Oldies','60er bis 80er',{eras:[1960,1970,1980]}],['party','🎉 Party','Dance, Disco, Pop',{gen:['Dance','Disco/Funk','Pop']}],['new','🔥 Aktuell','2010er & 2020er',{eras:[2010,2020]}],['de','🇩🇪 Deutsch','Nur deutsche Songs',{lang:'Deutsch'}],['rock','🎸 Rockabend','Rock & Metal',{gen:['Rock','Metal']}]];
+function count(fn){let n=0;for(const k in C){const [d,g,l]=k.split('|');if(fn(+d,g,l))n+=C[k]}return n}
+const fit=(d,g,l)=>st.eras.has(d)&&(!st.gen.size||st.gen.has(g))&&(st.lang=='Alle'||(st.lang=='Deutsch')==(l=='d'));
+let shown=2367;function anim(to){const from=shown,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/450),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));$('num').textContent=v.toLocaleString('de-DE');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);shown=to}
+function upd(){const n=count(fit);anim(n);$('warn').textContent=n<20?'⚠️ Sehr wenige Songs, Runden wiederholen sich schnell':'';
+const mx=Math.max(...E.map(e=>count((d,g,l)=>d==e)));
+$('dec').innerHTML=E.map(e=>{const all=count((d)=>d==e),sel=count((d,g,l)=>d==e&&(!st.gen.size||st.gen.has(g))&&(st.lang=='Alle'||(st.lang=='Deutsch')==(l=='d')));return `<button class="${st.eras.has(e)?'on':''}" onclick="togE(${e})" aria-pressed="${st.eras.has(e)}"><i style="height:${Math.max(10,all/mx*100)}%"><em>${sel}</em></i><span>${lab(e)}</span></button>`}).join('');
+$('gen').innerHTML=G.map(g=>{const n=count((d,gg,l)=>gg==g&&st.eras.has(d)&&(st.lang=='Alle'||(st.lang=='Deutsch')==(l=='d')));return `<button class="${st.gen.has(g)?'on':''}" onclick="togG('${g}')" aria-pressed="${st.gen.has(g)}"><span class="e">${GI[g]}</span><span><b>${g}</b><small>${n} Songs</small></span><span class="ck">${st.gen.has(g)?'✓':''}</span></button>`}).join('');
+$('gsm').textContent=st.gen.size?st.gen.size+' ausgewählt · nochmal tippen zum Abwählen':'Alle Stile · tippe, um einzugrenzen';
+$('pre').innerHTML=PRE.map(p=>`<button class="${st.pre==p[0]?'on':''}" onclick="pre('${p[0]}')"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('');
+seg('lang',['Alle','Deutsch','International'],'lang');seg('diff',[['leicht','Leicht'],['mittel','Mittel'],['schwer','Schwer']],'diff');seg('len',[[5,'5'],[10,'10'],[15,'15'],[20,'20']],'len');seg('tim',[[0,'Aus'],[15,'15 s'],[20,'20 s'],[30,'30 s']],'tim');
+$('dh').textContent={leicht:'Mit Auswahl-Antworten, Jahre in der Zeitleiste sichtbar.',mittel:'Jahr eintippen, mehr Antworten zur Auswahl.',schwer:'Ohne Hilfen, dafür mehr Punkte fürs genaue Jahr.'}[st.diff];
+$('th').innerHTML=[['light','l','Hell'],['dark','d','Dunkel'],['auto','a','Automatisch']].map(t=>`<button class="${st.th==t[0]?'on':''}" onclick="th('${t[0]}')"><div class="pv ${t[1]}"><i></i><i></i><i></i></div>${t[2]}</button>`).join('');
+$('pls').innerHTML=['Mama','Lukas','Papa'].map(n=>`<button class="${st.me==n?'on':''}" onclick="me('${n}')">${n}</button>`).join('')+'<button onclick="toast(\'＋ Neuen Spieler anlegen\')">＋ Neu</button>'}
+function seg(id,opts,k){$(id).innerHTML=opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<button class="${st[k]==v?'on':''}" onclick="st['${k}']=${typeof v=='number'?v:`'${v}'`};${k=='lang'?"st.pre='';":''}upd()">${l}</button>`}).join('')}
+function togE(e){if(st.eras.has(e)){if(st.eras.size==1)return toast('Mindestens ein Jahrzehnt muss bleiben');st.eras.delete(e)}else st.eras.add(e);st.pre='';upd()}
+function togG(g){st.gen.has(g)?st.gen.delete(g):st.gen.add(g);st.pre='';upd()}
+function pre(id){const p=PRE.find(x=>x[0]==id),o=p[3]||{};st.eras=new Set(o.eras||E);st.gen=new Set(o.gen||[]);st.lang=o.lang||'Alle';st.pre=id;upd();toast('Auswahl „'+p[1].slice(2).trim()+'“ geladen')}
+function sw(b){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!='true')}
+function th(t){st.th=t;const d=t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'dark':'';upd()}
+function fsz(v){document.documentElement.style.setProperty('--fs',[14,16,18,20][v]+'px')}
+function me(n){st.me=n;$('av').textContent=n[0];$('pn').innerHTML=n+'<small>'+({Mama:'Spielt seit November · 23 Runden',Lukas:'Spielt seit Oktober · 61 Runden',Papa:'Spielt seit Dezember · 4 Runden'})[n]+'</small>';upd()}
+let spOn=true;function spT(){spOn=!spOn;$('spt').innerHTML=`<span class="dot ${spOn?'ok':''}"></span>${spOn?'Spotify verbunden':'Hörproben-Modus'}`;$('sps').textContent=spOn?'Ganze Songs in voller Länge · Lukas_drsl':'30 Sekunden pro Song, ohne Anmeldung';const b=$('spb');b.textContent=spOn?'Trennen':'Verbinden';b.classList.toggle('off',spOn)}
+function rs(b){if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen'},3000);return}delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen';toast('✓ Verlauf zurückgesetzt')}
+th('auto');upd();
+</script>
+</body>
+</html>
