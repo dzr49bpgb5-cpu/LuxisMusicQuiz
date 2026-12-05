@@ -773,7 +773,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.17';
+const APPV='4.17.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1518,7 +1518,7 @@ if(id!='intro'&&id!='buzz'&&id!='reise')set+=`<div class="hm-sl">Zeitlimit</div>
 const mp=['time','quiz','year','artist','mix'].includes(id);
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${x.l1} ${x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
-<div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="setView()"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>
+<div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="selView(HCUR)"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>
 <button class="hm-cta" style="background:${x.c}" onclick="hmPlay()">${id=='bingo'?'▶ Bingo öffnen':mp?'▶ Allein spielen':'▶ Spielen'}</button>
 ${mp?`<button class="hm-cta hm-cta2" onclick="hmMP()">👥 Mit mehreren Handys</button>`:''}<button class="hm-x" onclick="hmClose()">Schließen</button></div>`;
 if(keep)sh.scrollTop=st;else sh.scrollTop=0;bgd.classList.add('op');sh.classList.add('op')}
@@ -1677,9 +1677,6 @@ let S2N=null;
 function setView(keep){newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
 const o=stGet(),me=stName(),nb=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
 const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
-const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
-const sel=e=>S.filter(s=>dec(s)==e&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
-const gn=g=>S.filter(s=>s[3]==g&&cfg.eras.has(dec(s))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
 const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
 const sw=(k,ic,bg,t,d,inv)=>`<div class="s2-row"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><button class="s2-sw" role="switch" aria-checked="${!!cfg[k]}" aria-label="${t}" onclick="s2Set('${k}',${!cfg[k]})"></button></div>`;
 const row=(ic,bg,t,d,on,cls)=>`<button class="s2-row ${cls||''}" onclick="${on}"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><span class="s2-chev">›</span></button>`;
@@ -1694,14 +1691,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Einstellungen</h1></div>
 ${sw('mid','🎚️','#7b2ff7','Song mittendrin starten','Springt Richtung Refrain statt zum Intro (nur mit Spotify)')}
 ${sw('sfx','🔔','#f4a300','Soundeffekte','Kurze Töne bei richtig, falsch und Buzzer')}
 ${sw('vib','📳','#2a9d8f','Vibration','Kurzes Vibrieren bei Antworten (geht nur auf Android)')}</div>
-<div class="s2-gt">🎛️ Songauswahl</div><div class="s2-grp">
-<div class="s2-cnt"><div class="s2-num" id="s2n">${n.toLocaleString('de-DE')}</div><div class="s2-lab">Songs passen zu deiner Auswahl</div><div class="s2-warn">${n<20?'⚠️ Sehr wenige Songs, Runden wiederholen sich schnell':''}</div></div>
-<div class="s2-pre" id="s2pre">${PRE.map((p,k)=>`<button class="${preOn(p)?'act':''}" onclick="s2Pre(${k})"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
-<div class="s2-sub"><h3>Jahrzehnte <small>Tippe auf die Säulen</small></h3><div class="s2-dec">${E.map((e,k)=>`<button class="${cfg.eras.has(e)?'act':''}" aria-pressed="${cfg.eras.has(e)}" onclick="s2Era(${e})"><i style="height:${Math.max(10,all[k]/mx*100)}%"><em>${sel(e)}</em></i><span>${lab(e)}</span></button>`).join('')}</div></div>
-<div class="s2-sub"><h3>Stil <small>${cfg.genres.size?cfg.genres.size+' ausgewählt':'Alle Stile · tippe zum Eingrenzen'}</small></h3><div class="s2-gen">${G.slice(1).map(g=>`<button class="${cfg.genres.has(g)?'act':''}" aria-pressed="${cfg.genres.has(g)}" onclick="s2Gen('${g}')"><span class="e">${GI[g]||'🎵'}</span><span class="t"><b>${esc(g)}</b><small>${gn(g)} Songs</small></span><span class="ck">${cfg.genres.has(g)?'✓':''}</span></button>`).join('')}</div>${cfg.genres.size?`<button class="s2-link" onclick="cfg.genres.clear();setView(1)">Alle Stile wieder auswählen</button>`:''}</div>
-<div class="s2-sub"><h3>Sprache</h3>${seg('lang',[['Alle','Alle'],['Deutsch','Deutsch'],['International','International']])}</div>
-${sw('favOnly','❤️','#e63946','Nur Lieblingssongs','Spielt nur Songs, die du gemerkt hast ('+fsGet().length+')')}</div>
-<div class="s2-gt">🎮 Spielen <span>· Standard für neue Spiele</span></div><div class="s2-grp">
+${s2SelHTML()}<div class="s2-gt">🎮 Spielen <span>· Standard für neue Spiele</span></div><div class="s2-grp">
 <div class="s2-sub" style="border-top:0"><h3>Schwierigkeit</h3>${seg('diff',[['leicht','Leicht'],['mittel','Mittel'],['schwer','Schwer']])}<p class="s2-hint">${{leicht:'Mit Auswahl-Antworten, Jahre in der Zeitleiste sichtbar.',mittel:'Jahr eintippen, mehr Antworten zur Auswahl.',schwer:'Ohne Hilfen, dafür mehr Punkte fürs genaue Jahr.'}[cfg.diff]}</p></div>
 <div class="s2-sub"><h3>Rundenlänge</h3>${seg('len',N.map(x=>[x,String(x)]))}</div>
 <div class="s2-sub"><h3>Zeitlimit pro Song</h3>${seg('timer',TL.map(t=>[t,t?t+' s':'Aus']))}</div></div>
@@ -1714,11 +1704,32 @@ ${row('📖','#2747c9','Anleitung','Alle Spiele erklärt','tut()')}${row('🏆',
 <button class="s2-row s2-danger" id="rs" onclick="s2Reset(this)"><div class="s2-ri" style="background:#d92d20">🗑️</div><div class="s2-rt"><b>Verlauf zurücksetzen</b><small>Schon gespielte Songs kommen wieder dran</small></div><span class="s2-chev">›</span></button></div>
 <p class="mut" style="text-align:center;font-size:.8rem;margin:18px 0 0">Hit-Duell · Version ${APPV} · Mit ❤️ für Mama gebaut</p>`;
 if(keep)scrollTo(0,y);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
+function s2SelHTML(){const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
+const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
+const sel=e=>S.filter(s=>dec(s)==e&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
+const gn=g=>S.filter(s=>s[3]==g&&cfg.eras.has(dec(s))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
+const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
+const sw=(k,ic,bg,t,d,inv)=>`<div class="s2-row"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><button class="s2-sw" role="switch" aria-checked="${!!cfg[k]}" aria-label="${t}" onclick="s2Set('${k}',${!cfg[k]})"></button></div>`;
+return `<div class="s2-grp">
+<div class="s2-cnt"><div class="s2-num" id="s2n">${n.toLocaleString('de-DE')}</div><div class="s2-lab">Songs passen zu deiner Auswahl</div><div class="s2-warn">${n<20?'⚠️ Sehr wenige Songs, Runden wiederholen sich schnell':''}</div></div>
+<div class="s2-pre" id="s2pre">${PRE.map((p,k)=>`<button class="${preOn(p)?'act':''}" onclick="s2Pre(${k})"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
+<div class="s2-sub"><h3>Jahrzehnte <small>Tippe auf die Säulen</small></h3><div class="s2-dec">${E.map((e,k)=>`<button class="${cfg.eras.has(e)?'act':''}" aria-pressed="${cfg.eras.has(e)}" onclick="s2Era(${e})"><i style="height:${Math.max(10,all[k]/mx*100)}%"><em>${sel(e)}</em></i><span>${lab(e)}</span></button>`).join('')}</div></div>
+<div class="s2-sub"><h3>Stil <small>${cfg.genres.size?cfg.genres.size+' ausgewählt':'Alle Stile · tippe zum Eingrenzen'}</small></h3><div class="s2-gen">${G.slice(1).map(g=>`<button class="${cfg.genres.has(g)?'act':''}" aria-pressed="${cfg.genres.has(g)}" onclick="s2Gen('${g}')"><span class="e">${GI[g]||'🎵'}</span><span class="t"><b>${esc(g)}</b><small>${gn(g)} Songs</small></span><span class="ck">${cfg.genres.has(g)?'✓':''}</span></button>`).join('')}</div>${cfg.genres.size?`<button class="s2-link" onclick="cfg.genres.clear();s2R()">Alle Stile wieder auswählen</button>`:''}</div>
+<div class="s2-sub"><h3>Sprache</h3>${seg('lang',[['Alle','Alle'],['Deutsch','Deutsch'],['International','International']])}</div>
+${sw('favOnly','❤️','#e63946','Nur Lieblingssongs','Spielt nur Songs, die du gemerkt hast ('+fsGet().length+')')}</div>
+`}
+let SELRET=null;
+function selView(id,keep){newQ();VIEW='sel';SELRET=id||SELRET;cfgSave();const y=keep?scrollY:0;const x=HG.find(g=>g.id==SELRET);const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
+app.innerHTML=`<div class="hdr">${bi('s2Back')}<h1>Songauswahl</h1></div><p class="mut" style="margin:0 0 14px">Welche Songs sollen bei ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'} drankommen?</p>${s2SelHTML()}
+<button class="go" style="margin-top:16px" onclick="s2Back()">✓ Fertig, zurück zu ${x?'„'+esc(x.l1+' '+x.l2)+'“':'deinem Spiel'}</button>`;
+if(keep)scrollTo(0,y);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
+function s2Back(){const id=SELRET;cfgSave();menu();if(id)hmOpen(id)}
+function s2R(){VIEW=='sel'?selView(null,1):setView(1)}
 function s2Anim(a,b){const el=document.getElementById('s2n');if(!el||cfg.rm)return;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/450),v=Math.round(a+(b-a)*(1-Math.pow(1-p,3)));if(el.isConnected){el.textContent=v.toLocaleString('de-DE');if(p<1)requestAnimationFrame(f)}};requestAnimationFrame(f)}
-function s2Set(k,v){cfg[k]=v;if(k=='theme'||k=='rm')look();setView(1)}
-function s2Era(e){if(cfg.eras.has(e)){if(cfg.eras.size==1)return toast('<span class="tbi">ℹ️</span><span><b>Mindestens ein Jahrzehnt muss bleiben</b></span>');cfg.eras.delete(e)}else cfg.eras.add(e);setView(1)}
-function s2Gen(g){cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g);setView(1)}
-function s2Pre(k){const p=PRE[k],o=p[3];cfg.eras=new Set(o.eras||E);cfg.genres=new Set(o.genres||[]);cfg.lang=o.lang||'Alle';setView(1);toast(`<span class="tbi">${p[1].split(' ')[0]}</span><span><small>Auswahl geladen</small><b>${p[1].split(' ').slice(1).join(' ')}</b></span>`)}
+function s2Set(k,v){cfg[k]=v;if(k=='theme'||k=='rm')look();s2R()}
+function s2Era(e){if(cfg.eras.has(e)){if(cfg.eras.size==1)return toast('<span class="tbi">ℹ️</span><span><b>Mindestens ein Jahrzehnt muss bleiben</b></span>');cfg.eras.delete(e)}else cfg.eras.add(e);s2R()}
+function s2Gen(g){cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g);s2R()}
+function s2Pre(k){const p=PRE[k],o=p[3];cfg.eras=new Set(o.eras||E);cfg.genres=new Set(o.genres||[]);cfg.lang=o.lang||'Alle';s2R();toast(`<span class="tbi">${p[1].split(' ')[0]}</span><span><small>Auswahl geladen</small><b>${p[1].split(' ').slice(1).join(' ')}</b></span>`)}
 function s2Reset(b){if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen'}},3000);return}
 ['time','year','artist','quiz','bingo','intro','buzz','reise','mix','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen';toast('<span class="tbi">✓</span><span><b>Verlauf zurückgesetzt</b></span>')}
 function s2Name(){const w=document.getElementById('s2nm');w.innerHTML=`<div class="s2-nmf"><input id="s2ni" maxlength="20" value="${escA(stName())}" aria-label="Dein Name" autocomplete="nickname"><button onclick="s2NameOk()">Speichern</button></div>`;const i=document.getElementById('s2ni');i.focus();i.select();i.onkeydown=e=>{if(e.key=='Enter')s2NameOk()}}
