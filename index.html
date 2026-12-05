@@ -83,6 +83,23 @@ li{margin:0 0 8px}
 button:disabled{opacity:.55;cursor:default}button.sel{border-color:var(--ac);opacity:1;font-weight:700}
 .code{font-size:3rem;font-weight:800;letter-spacing:.18em;line-height:1.1;margin:4px 0 8px}
 .pl{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}.pl:last-child{border-bottom:0}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);background:#1d1b3a;color:#fff;padding:10px 16px 10px 12px;border-radius:16px;display:flex;gap:12px;align-items:center;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}#toast .tbi{font-size:2rem;animation:pop .6s .2s}#toast small{display:block;opacity:.75;font-size:.8rem}#toast b{display:block}
+@keyframes pop{50%{transform:scale(1.35) rotate(-8deg)}}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.kpi div{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center}.kpi b{display:block;font-size:1.35rem}.kpi small{color:var(--mut);font-size:.8rem}
+.sbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:.95rem}.sbar em{font-style:normal;width:76px;color:var(--mut);flex:none}.sbar div{flex:1;background:var(--bd);border-radius:6px;height:14px;overflow:hidden}.sbar div i{display:block;height:100%;background:var(--ac);border-radius:6px}.sbar span{min-width:92px;text-align:right}.sbar small{color:var(--mut)}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bdg div{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;font-size:.8rem;cursor:pointer;filter:grayscale(1);opacity:.45}.bdg div b{display:block;font-size:1.9rem;line-height:1.3}.bdg div.got{filter:none;opacity:1;border-color:var(--ac)}
+.stg{display:flex;gap:6px;margin:10px 0 4px}.stg span{flex:1;text-align:center;font-size:.85rem;font-weight:700;padding:6px 0;border-radius:10px;background:var(--bg);color:var(--mut)}.stg span small{display:block;font-weight:500;font-size:.75rem}.stg span.on{background:var(--ac);color:var(--on)}
+.wave{display:flex;gap:3px;align-items:flex-end;height:40px;margin:8px 0 12px}.wave i{flex:1;background:var(--ac);border-radius:3px;height:12%;transition:height .1s;opacity:.85}
+.bzw{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:1fr auto 1fr;background:var(--bg);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.bzb{margin:0;border:0;border-radius:0;color:#fff;font-size:1.7rem;font-weight:800;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:filter .15s}.bzb small{display:block;color:inherit;font-size:1rem;font-weight:600;opacity:.9;margin-top:4px}.bzb:active{filter:brightness(1.25)}
+.bzt0{background:#b42318;transform:rotate(180deg)}.bzt1{background:#2747c9}
+.bzw[data-st^=buzz] .bzb,.bzw[data-st^=second] .bzb,.bzw[data-st=rev] .bzb,.bzw[data-st^=foul] .bzb{filter:saturate(.35) brightness(.8)}
+.bzw[data-st=buzz0] .bzt0,.bzw[data-st=buzz1] .bzt1,.bzw[data-st=second1] .bzt0,.bzw[data-st=second0] .bzt1{filter:none;animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.3)}}
+.bzm{padding:12px 16px;text-align:center;background:var(--card);border-top:2px solid var(--bd);border-bottom:2px solid var(--bd)}.bzm .row{justify-content:center}.bzm .row>button{flex:1}.bzm .row>button[style*='width:auto']{flex:none}
+.bzf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mut);font-size:.85rem}.bzf .bk{margin:0}
+.bzc{font-size:3.2rem;font-weight:900;color:var(--ac)}.bzl{font-size:1.25rem;font-weight:800}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -147,7 +164,7 @@ if(fresh.length<n){items.forEach(x=>s.delete(key(x)));const rest=sh(items.filter
 const out=[],used=new Set();
 for(const x of fresh){if(out.length>=n)break;const g=grp?grp(x):key(x);if(used.has(g))continue;used.add(g);out.push(x)}
 out.forEach(x=>s.add(key(x)));seenPut(m,s);return out}
-function resetSeen(){['time','year','artist','quiz','bingo','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));const b=document.getElementById('rs');if(b)b.textContent='Verlauf zurückgesetzt'}
+function resetSeen(){['time','year','artist','quiz','bingo','intro','buzz','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));const b=document.getElementById('rs');if(b)b.textContent='Verlauf zurückgesetzt'}
 const IDS={'Michael Jackson|Billie Jean':'7J1uxwnxfQLu4APicE5Rnj','a-ha|Take On Me':'2WfaOiMkCvy7F5fcp2zZ8L','Queen|I Want to Break Free':'5lmMeytpSOBTzFYRS32fwA','Nena|99 Luftballons':'6jdhEJvstaoKKpxCHgIbUo','Whitney Houston|I Wanna Dance with Somebody':'2tUBqZG2AbRi7Q0BIrVrEj','Survivor|Eye of the Tiger':'2HHtWyy5CgaQbC7XSoOb0e','Falco|Rock Me Amadeus':'0DfG1ltJnZyq4Tx3ZLL7ZU'};
 const QZ2=[
 ['Survivor','Eye of the Tiger','Welches Raubtier steckt im Titel dieses Songs?','Tiger',['Löwe','Panther','Wolf']],
@@ -559,7 +576,7 @@ function timeUp(){
 pz(true);TO=true;
 if(cfg.mode=='quiz')return qa('\u0000');
 if(cfg.mode=='time'){tl.push(cur);tl.sort((a,b)=>a[2]-b[2])}
-rev(0,'⏱ Zeit abgelaufen')}
+stSong(cur,false);rev(0,'⏱ Zeit abgelaufen')}
 function spStatus(){
 if(!SP.on)return `<div class="card"><div class="spc"><span class="dot"></span><b>Spotify nicht verbunden</b></div><p class="mut" style="margin:0 0 10px">Ohne Verbindung spielt die App 30-Sekunden-Hörproben. Mit Spotify Premium hörst du die ganzen Songs.</p>${SP.err?`<p class="err">${esc(SP.err)}</p>`:''}<button class="go" style="margin:0" onclick="login()">Mit Spotify verbinden</button></div>`;
 return `<div class="card"><div class="spc"><span class="dot ok"></span><b>Spotify verbunden</b></div><p class="mut" style="margin:0 0 10px">${SP.dev?'Songs laufen direkt in diesem Browser.':'Songs laufen auf deinem geöffneten Spotify, z. B. Handy oder Lautsprecher.'}</p>${SP.sdkErr?`<p class="mut" style="margin:0 0 10px">${esc(SP.sdkErr)}</p>`:''}<button class="ghost" style="margin:0" onclick="logout()">Spotify trennen</button></div>`}
@@ -577,7 +594,7 @@ menu()}
 /* ---------- Online-Bestenliste (Supabase) ---------- */
 const SB_URL='https://btfxtxdjwnhfwaljaluq.supabase.co';
 const SB_KEY='sb_publishable_ITnXK2aiX1-HaoB8OLhgfA_EgUCEFrJ';
-const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz'};
+const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten'};
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 const escA=s=>esc(s).replace(/"/g,'&quot;');
 function sbH(){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(!SB_KEY.startsWith('sb_'))h.Authorization='Bearer '+SB_KEY;return h}
@@ -606,7 +623,7 @@ document.getElementById('sub').innerHTML=imp?'<b>Eingetragen ✓</b>':`<b>Dein R
 lbShow(document.getElementById('lb'),LAST.mode,LAST.diff,LAST.len,id)}
 catch(e){LAST.sent=false;sm.textContent=e.message;sm.className='err'}}
 const LB={mode:'quiz',diff:'leicht',len:10};
-function board(){LB.mode=cfg.mode=='bingo'?'quiz':cfg.mode;LB.diff=cfg.diff;LB.len=cfg.len;boardR()}
+function board(){LB.mode=MN[cfg.mode]?cfg.mode:'quiz';LB.diff=cfg.diff;LB.len=cfg.len;boardR()}
 function boardR(){
 app.innerHTML=`<h1>Bestenliste</h1>
 <h2>Spielmodus</h2><div class="chips">${Object.keys(MN).map(m=>`<button class="chip ${LB.mode==m?'on':''}" onclick="LB.mode='${m}';boardR()">${MN[m]}</button>`).join('')}</div>
@@ -616,7 +633,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.12.-r';
+const APPV='4.13';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -631,7 +648,7 @@ if(!sbOn()){app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Dafür muss die On
 const m=cfg.mode;
 app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>
+${m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button></div>
 <p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
@@ -792,12 +809,14 @@ const r={qi:MP.qi,n:MP.QQ.length,correct:Q.correct,song:[Q.song[0],Q.song[1],Q.s
 MP.lastR=r;mpSend('r',r);MP.view='r';mpRView(r,true)}
 function mpTable(st,showG){return '<ol class="lb">'+st.map(p=>`<li class="${p.pid==MP.pid?'me':''}"><span>${esc(p.name)}</span><b>${p.pts}</b><small>${showG&&p.g?'+'+p.g:''}</small></li>`).join('')+'</ol>'}
 function mpRView(r,isHost){if(!isHost&&r.mus=='all')PL=r.song;if(r.kind=='bingo')return bmRView(r,isHost);const me=r.st.find(x=>x.pid==MP.pid),ok=me&&me.g>0;
+if(me&&r.song)stOnce('r|'+MP.code+'|'+r.qi+'|'+r.song[1],()=>stSong(SK[r.song[0]+'|'+r.song[1]]||r.song,!!ok,{exact:r.kind=='time'?me.b>0:(ok&&r.correct===String(r.song[2]))}));
 app.innerHTML=`${bk()}<div class="top"><span>Frage ${r.qi+1} von ${r.n}</span><span>Raum ${esc(MP.code)}</span></div>
 <div class="card ${me?(ok?'ok':'no'):''}">${me?`<h2>${ok?'Richtig! +'+me.g+' Punkte':'Leider nicht'}</h2>`:''}${me&&r.kind=='time'?`<p class="mut" style="margin-top:0">${me.b?'Inklusive Jahr-Bonus +250 🎯 ':''}Bonus-Leben: ${(r.lives&&r.lives[MP.pid]!==undefined)?r.lives[MP.pid]:r.lm} von ${r.lm}</p>`:''}<p style="margin-top:0">Lösung: <b>${esc(r.correct)}</b></p><p class="mut" style="margin:0 0 4px">${esc(r.song[0])} – ${esc(r.song[1])} · ${r.song[2]}</p>${isHost||r.mus=='all'?mpPlayBtn(1):''}</div>
 <h2>Zwischenstand</h2><div class="card">${mpTable(r.st,1)}</div>
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpNext()">${r.qi+1<r.n?'Nächste Frage':'Zur Siegerehrung'}</button>`:'<p class="mut">Warte auf die nächste Frage …</p>'}`}
 function mpFinish(){const st=mpStand().map(x=>Object.assign(x,{g:0}));MP.lastEnd=st;mpSend('end',{st});mpEnd(st,true)}
 function mpEnd(st,isHost,bgo){if(bgo)return bmEnd(bgo,isHost);MP.view='end';clearInterval(MP.cd);const md=['🥇','🥈','🥉'];
+const mine=st.find(p=>p.pid==MP.pid);if(mine)stOnce('e|'+MP.code+'|'+st.map(p=>p.pid+':'+p.pts).join(','),()=>{stGame('mp',mine.pts,false);if(st.length>1&&st[0].pid==MP.pid&&st[0].pts>(st[1].pts||0))stInc('mpwin')});
 app.innerHTML=`<h1>Siegerehrung</h1><div class="card" style="text-align:center">${st.slice(0,3).map((p,k)=>`<div style="font-size:${k?1.25:2}rem;font-weight:800;margin:6px 0">${md[k]} ${esc(p.name)} <span class="mut" style="font-weight:600">${p.pts}</span></div>`).join('')||'<p class="mut">Keine Spieler.</p>'}</div>
 ${st.length>3?`<div class="card">${mpTable(st)}</div>`:''}
 ${isHost?`<button class="go" style="margin-top:0" onclick="mpBackLobby()">Neue Runde im selben Raum</button>`:'<p class="mut">Der Gastgeber kann eine neue Runde starten.</p>'}
@@ -888,6 +907,7 @@ if(pick){if(MP.bpQ!==r.qi){MP.bpQ=r.qi;MP.bpAt=Date.now()+r.rem*1000}clearInterv
 el.innerHTML=`<div class="tmb"><i style="width:${(l/300).toFixed(1)}%"></i></div><span>${Math.ceil(l/1000)} Sek.</span>`;el.classList.toggle('low',l<5000);if(l<=0)clearInterval(MP.cd)};f();MP.cd=setInterval(f,200)}}
 function bmEnd(b,isHost){MP.view='end';clearInterval(MP.cd);clearTimeout(MP.to);pz(true);if(b.lvl)cfg.blvl=b.lvl;
 const won=b.won||b.win.map(w=>w[0]),names=b.win.map(w=>b.names[w[0]]||'?'),iWon=b.win.some(w=>w[0]===MP.pid),place=won.length-b.win.length+1;
+if(iWon)stOnce('b|'+MP.code+'|'+JSON.stringify(b.cards&&b.cards[MP.pid]),()=>stInc('bingo'));
 const left=Object.keys(MP.players).filter(k=>!won.includes(k)).length;
 app.innerHTML=`<div class="bingo">BINGO!</div><p style="text-align:center;font-size:1.3rem;font-weight:800;margin:0 0 6px">${['','🥇','🥈','🥉'][place]||place+'.'} ${iWon?(names.length>1?'Du und '+b.win.filter(w=>w[0]!==MP.pid).map(w=>esc(b.names[w[0]]||'?')).join(' & ')+' habt Bingo! 🎉':'Du hast Bingo! 🎉'):names.map(esc).join(' & ')+(names.length>1?' haben':' hat')+' Bingo! 🎉'}</p>
 ${won.length>b.win.length?`<p class="mut" style="text-align:center;margin:0 0 10px">Bisher: ${won.map(k=>esc(b.names[k]||'?')).join(', ')}</p>`:''}
@@ -1032,19 +1052,19 @@ const link=(c,lbl,rv)=>{PL=c;
 const tm=(!rv&&cfg.timer)?`<div id="tm" class="tm" aria-live="off"><div class="tmb"><i style="width:100%"></i></div><span>${cfg.timer} Sek.</span></div>`:'';
 return `<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">▶ ${lbl||(SP.on?'Song abspielen':'Hörprobe abspielen')}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`+tm};
 function menu(){newQ();
-const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"],["bingo","Bingo","Rad drehen, Kategorie raten, Reihe vollmachen"]];
+const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"],["intro","Sekunden-Raten","Erkennst du den Song nach 1 Sekunde?"],["buzz","Team-Buzzer","Zwei Teams an einem Handy, wer zuerst drückt"],["bingo","Bingo","Rad drehen, Kategorie raten, Reihe vollmachen"]];
 app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p><div id="sps">${spStatus()}</div>
 <h2>Spielmodus</h2>${M.map(m=>`<button class="${cfg.mode==m[0]?"on":""}" onclick="setc('mode','${m[0]}')"><b>${m[1]}</b><br><small>${m[2]}</small></button>`).join("")}
 <h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
 <h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
 <h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
-${cfg.mode=='bingo'?'<p class="mut" style="margin:14px 0 0">Stufe, Animation und ob ihr mit Papier, an einem Handy oder im Multiplayer spielt, wählst du nach dem Start.</p>':`<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>
+${cfg.mode=='bingo'?'<p class="mut" style="margin:14px 0 0">Stufe, Animation und ob ihr mit Papier, an einem Handy oder im Multiplayer spielt, wählst du nach dem Start.</p>':`${cfg.mode=='buzz'?'':`<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>`}
 <h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${cfg.len==n?"on":""}" onclick="setc('len',${n})">${n} ${cfg.mode=="quiz"?"Fragen":"Songs"}</button>`).join("")}</div>
-<h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>
-${cfg.timer?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
+${cfg.mode=='intro'||cfg.mode=='buzz'?'':`<h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>`}
+${cfg.timer&&cfg.mode!='intro'&&cfg.mode!='buzz'?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
 `}
 <p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs</p>
-<button class="ghost" style="margin-top:12px" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><button class="ghost" onclick="hardReload()">🔄 App neu laden</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p><div style="height:150px"></div><button class="fab fab2" onclick="mpHome()" aria-label="Multiplayer" title="Multiplayer">👥</button><button class="fab" onclick="start()" aria-label="Spiel starten" title="Spiel starten"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></svg></button>`}
+<button class="ghost" style="margin-top:12px" onclick="stView()">📊 Statistik &amp; Abzeichen · ${esc(stName())}</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><button class="ghost" onclick="hardReload()">🔄 App neu laden</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p><div style="height:150px"></div><button class="fab fab2" onclick="mpHome()" aria-label="Multiplayer" title="Multiplayer">👥</button><button class="fab" onclick="start()" aria-label="Spiel starten" title="Spiel starten"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></svg></button>`}
 function setc(k,v){cfg[k]=v;menu()}
 function togG(j){if(!j)cfg.genres.clear();else{const g=G[j];cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g)}menu()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
@@ -1059,6 +1079,9 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <li><b>Auswahl:</b> Jahrzehnte, Stile und Sprache lassen sich frei kombinieren. Bei Stil kannst du mehrere antippen, „Alle“ hebt die Auswahl wieder auf. Unter den Knöpfen siehst du, wie viele Songs passen.</li>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
+<li><b>Sekunden-Raten:</b> Der Song läuft erst nur 1 Sekunde. Erkannt? Dann wähle ihn aus und hol dir 4 Punkte. Sonst tippe auf „Mehr hören“: 2 Sekunden geben 3 Punkte, 4 Sekunden 2 Punkte, 8 Sekunden 1 Punkt. Die Schwierigkeit bestimmt, wie viele Songs zur Auswahl stehen (3, 4 oder 6).</li>
+<li><b>Team-Buzzer:</b> Zwei Teams an einem Handy, das in der Mitte liegt. Nach dem Countdown läuft der Song, wer ihn erkennt, drückt seinen Buzzer und sagt Titel oder Künstler. Richtig gibt 1 Punkt, bei falscher Antwort darf das andere Team raten. Wer während des Countdowns drückt, verliert 1 Punkt.</li>
+<li><b>Statistik &amp; Abzeichen:</b> Die App zählt mit, wie viele Songs du richtig hast, nach Jahrzehnt und Stil, deine beste Serie und deine Rekorde. Für besondere Leistungen gibt es Abzeichen. Alles wird nur auf diesem Handy gespeichert, getrennt für jeden Spielernamen. Den Spieler wechselst du auf der Statistik-Seite.</li>
 <li><b>Bingo:</b> Wer dran ist, dreht das Rad (oder die Jukebox-Walze). Es zeigt eine Kategorie, z. B. „Jahrzehnt“. Dann läuft der Song 25 Sekunden, jeder notiert seine Antwort. Wer richtig lag, tippt innerhalb von 30 Sekunden selbst ein freies Feld in der Farbe der Kategorie an, sonst setzt die App das Kreuz. Wer zuerst eine volle Reihe hat, waagerecht, senkrecht oder diagonal, hat BINGO! Stufe und Animation wählt ihr nach dem Start. Spielt im Multiplayer (jeder mit eigenem Handy und eigener Karte, die App wertet aus), gemeinsam an einem Handy oder mit ausgedruckten Papier-Karten.</li>
 <li><b>Multiplayer:</b> Einer tippt auf „Multiplayer → Raum erstellen“ und bekommt einen Code. Alle anderen geben den Code auf ihrem Handy ein. Die Musik läuft beim Gastgeber, alle antworten gleichzeitig. Richtige Antworten geben bis zu 1000 Punkte, je schneller, desto mehr. In der Zeitleiste gibt das genaue Jahr +250 Bonus, mit eigenen Leben für jeden Spieler. Bis die Zeit um ist oder der Gastgeber auf „Jetzt auflösen“ tippt, kann jeder seine Antwort noch ändern. Gewertet wird die letzte Antwort, die Geschwindigkeit zählt ab der letzten Änderung.</li>
 <li><b>Musik im Multiplayer:</b> Beim Erstellen wählt der Gastgeber „Beim Gastgeber“ (ihr sitzt zusammen, Musik über seine Box) oder „Online, jeder selbst“ (jeder hört auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid). Wer nicht mit Spotify verbunden ist, hört automatisch eine 30-Sekunden-Hörprobe.</li>
@@ -1067,7 +1090,8 @@ function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
 function start(){
 if(cfg.mode=='bingo')return bgStart();
-const n=cfg.len,m=cfg.mode;note="";
+if(cfg.mode=='buzz')return bzSetup();
+const n=cfg.len,m=cfg.mode;note="";OKC=0;
 if(m=="quiz"){
 const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
 let qs=ok(fit);
@@ -1077,6 +1101,7 @@ q=pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],n,'quiz',z=>z[0]+'|'+z[1]);i=0;pts=0;return 
 let g=S.filter(fit);
 if(g.length<n+1){g=S.filter(s=>cfg.eras.has(dec(s)));note="Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt."}
 q=pick(g,s=>s[0]+'|'+s[1],m=="time"?n+1:n,m);i=0;pts=0;tl=[];LIV=LIVMAX=Math.round(n*0.3);
+if(m=="intro")return iask();
 if(m=="time")tl=[q.shift()];
 ask()}
 function ask(){
@@ -1097,18 +1122,19 @@ h+=(LIV>0?`<div class="card" style="padding:12px 16px"><b>Bonus:</b> Weißt du d
 app.innerHTML=h;if(cfg.timer)playCur(0)}
 function gy(v){endQ();const y=cur[2],d=Math.abs(v-y),h=cfg.diff;
 let p=cfg.diff=="leicht"?(d==0?1:0):d==0?(h=="schwer"?3:2):d<=(h=="schwer"?1:2)?1:0;
-rev(p,"Dein Tipp: "+(v||"–"))}
-function ga(a){endQ();rev(a==cur[0]?1:0,"Deine Antwort: "+a)}
+stSong(cur,p>0,{exact:d==0});rev(p,"Dein Tipp: "+(v||"–"))}
+function ga(a){endQ();stSong(cur,a==cur[0]);rev(a==cur[0]?1:0,"Deine Antwort: "+a)}
 function gt(k){endQ();const y=cur[2],ok=(k==0||tl[k-1][2]<=y)&&(k==tl.length||y<=tl[k][2]);
 const be=document.getElementById('by'),bv=be?parseInt(be.value,10):NaN;let b=0,t='';
 if(LIV>0&&!isNaN(bv)){if(bv===y){b=1;t='Bonus! Genaues Jahr richtig: +1'}else{LIV--;t='Jahr-Tipp '+bv+' daneben, ein Leben weg. '+(LIV?'Noch '+LIV+(LIV==1?' Leben.':' Leben.'):'Keine Leben mehr.')}}
-tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev((ok?1:0)+b,(ok?'Richtig eingeordnet. ':'Falsch eingeordnet. ')+t,ok)}
+stSong(cur,ok,{exact:b==1});tl.push(cur);tl.sort((a,b)=>a[2]-b[2]);rev((ok?1:0)+b,(ok?'Richtig eingeordnet. ':'Falsch eingeordnet. ')+t,ok)}
 function rev(p,t,okf){pts+=p;const good=okf===undefined?p>0:okf;
 app.innerHTML=`${bk()}<div class="top"><span>Runde ${i+1} von ${q.length}</span>${hearts()}<span>${pts} Punkte</span></div>
 <div class="card ${good?"ok":"no"}"><h2>${good?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):p?"Knapp! +"+p+" Punkt":"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${link(cur,'Nochmal abspielen',1)}</div>
 <button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
 function nxt(){i++;i<q.length?ask():end()}
 function end(){newQ();
+stOnce('g'+QID+'|'+cfg.mode+'|'+pts+'|'+q.length+'|'+(q[0]&&q[0][1]),()=>stGame(cfg.mode,pts,q.length>=10&&OKC>=q.length));
 const can=sbOn()&&q.length==cfg.len;LAST={mode:cfg.mode,diff:cfg.diff,len:cfg.len,points:pts,sent:false};
 app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut" style="margin:0">aus ${q.length} ${cfg.mode=='quiz'?'Fragen':'Songs'} · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)}</p></div>
 ${can?`<div class="card" id="sub"><b>In die Bestenliste eintragen</b><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}"><button class="go" style="margin:0" onclick="submitScore()">Eintragen</button><div id="sm" class="mut" aria-live="polite"></div></div>`:''}
@@ -1118,8 +1144,139 @@ lbShow(document.getElementById('lb'),cfg.mode,cfg.diff,cfg.len)}
 function qask(){newQ();cur=q[i];const z=cur,f=!!z[4];
 const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])).slice(0,3));
 app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('');if(cfg.timer)playCur(0)}
-function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;
+function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;stSong(SK[z[0]+'|'+z[1]]||[z[0],z[1]],ok);
 app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2>${TO?"<p class='mut'>⏱ Zeit abgelaufen</p>":''}<p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${link(s,'Nochmal abspielen',1)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
 function qn(){i++;i<q.length?qask():end()}
+/* ---------- Statistik & Abzeichen (pro Gerät, getrennt nach Spielername) ---------- */
+function stName(){return (ls.g('hd_name')||'').trim().slice(0,20)||'Ich'}
+function stKey(n){return 'hd_st_'+(n||stName()).toLowerCase()}
+function stNew(){return {n:0,ok:0,run:0,best:0,exact:0,fast1:0,dec:{},gen:{},modes:{},games:0,perfect:0,qperfect:0,mpwin:0,bingo:0,badges:{},since:Date.now()}}
+function stGet(n){let o=null;try{o=JSON.parse(ls.g(stKey(n))||'null')}catch(e){}return Object.assign(stNew(),o||{})}
+function stProfiles(){let p=[];try{p=JSON.parse(ls.g('hd_profiles')||'[]')}catch(e){}if(!p.includes(stName()))p.unshift(stName());return p}
+function stPut(o){ls.s(stKey(),JSON.stringify(o));const p=stProfiles();ls.s('hd_profiles',JSON.stringify(p))}
+const ST_ONCE=new Set();function stOnce(k,f){if(ST_ONCE.has(k))return;ST_ONCE.add(k);try{f()}catch(e){}}
+let OKC=0;
+function stSong(s,ok,x){if(!s||!s[0])return;x=x||{};if(ok)OKC++;const o=stGet();o.n++;
+if(ok){o.ok++;o.run++;o.best=Math.max(o.best,o.run)}else o.run=0;
+const rec=(m,k)=>{const a=m[k]=m[k]||[0,0];a[0]++;if(ok)a[1]++};
+if(s[2])rec(o.dec,String(dec(s)));if(s[3])rec(o.gen,s[3]);
+if(x.exact)o.exact++;if(x.fast1)o.fast1++;stPut(o);stCheck(o)}
+function stGame(mode,pts,perfect){const o=stGet();o.games++;const m=o.modes[mode]=o.modes[mode]||{g:0,best:0};m.g++;m.best=Math.max(m.best,pts);
+if(perfect){o.perfect++;if(mode=='quiz')o.qperfect++}stPut(o);stCheck(o)}
+function stInc(k){const o=stGet();o[k]=(o[k]||0)+1;stPut(o);stCheck(o)}
+const DECI={1960:'🌼',1970:'🕺',1980:'📼',1990:'💾',2000:'📱',2010:'🎧',2020:'✨'};
+const BADGES=[
+['first','🎵','Erste Runde','Eine Runde bis zum Ende gespielt',o=>o.games>=1],
+['s100','💿','100 Songs','100 Songs geraten',o=>o.n>=100],
+['s500','📀','500 Songs','500 Songs geraten',o=>o.n>=500],
+['s1000','🏆','1000 Songs','1000 Songs geraten',o=>o.n>=1000],
+['run5','🔥','Heiße Serie','5 richtige Antworten hintereinander',o=>o.best>=5],
+['run10','💥','Unaufhaltsam','10 richtige Antworten hintereinander',o=>o.best>=10],
+['run20','🚀','Musiklexikon','20 richtige Antworten hintereinander',o=>o.best>=20],
+['exact1','🎯','Volltreffer','Ein Erscheinungsjahr genau getroffen',o=>o.exact>=1],
+['exact10','🏹','Jahr-Sniper','10 Erscheinungsjahre genau getroffen',o=>o.exact>=10],
+['fast1','⚡','Blitz-Ohr','Einen Song nach nur 1 Sekunde erkannt',o=>o.fast1>=1],
+['fast10','🌩️','Supersonic','10 Songs nach nur 1 Sekunde erkannt',o=>o.fast1>=10],
+['perfect','⭐','Fehlerfrei','Eine Runde mit mindestens 10 Songs ohne Fehler',o=>o.perfect>=1],
+['quiz','🧠','Quiz-Ass','Eine Quizrunde komplett richtig',o=>o.qperfect>=1],
+['mpwin','🥇','Siegertreppchen','Ein Multiplayer-Spiel gewonnen',o=>o.mpwin>=1],
+['bingo','👑','Bingo!','Im Multiplayer-Bingo eine Reihe voll gemacht',o=>o.bingo>=1],
+['all','🌈','Allrounder','Jeden Solo-Modus einmal zu Ende gespielt',o=>['time','year','artist','quiz','intro'].every(m=>o.modes[m])]
+].concat(E.map(e=>['d'+e,DECI[e]||'📻',lab(e)+'-Profi','20 Songs aus den '+lab(e)+'n richtig',o=>!!(o.dec[e]&&o.dec[e][1]>=20)]));
+function stCheck(o){const nw=BADGES.filter(b=>!o.badges[b[0]]&&b[4](o));if(!nw.length)return;nw.forEach(b=>o.badges[b[0]]=Date.now());ls.s(stKey(),JSON.stringify(o));nw.forEach((b,k)=>setTimeout(()=>toast(`<span class="tbi">${b[1]}</span><span><small>Neues Abzeichen</small><b>${esc(b[2])}</b></span>`),k*2600))}
+function toast(h){try{toastX(h)}catch(e){}}
+function toastX(h){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+t.innerHTML=h;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
+const pc=(a)=>a&&a[0]?Math.round(a[1]/a[0]*100):0;
+function stBars(m,keys){return keys.filter(k=>m[k]&&m[k][0]).map(k=>`<div class="sbar"><em>${esc(isNaN(k)?k:lab(+k))}</em><div><i style="width:${pc(m[k])}%"></i></div><span>${pc(m[k])} %<small> · ${m[k][0]}</small></span></div>`).join('')||'<p class="mut" style="margin:0">Noch keine Daten.</p>'}
+function stView(){newQ();const o=stGet(),me=stName(),ps=stProfiles();
+const gk=Object.keys(o.gen).sort((a,b)=>o.gen[b][0]-o.gen[a][0]).slice(0,8);
+const decs=E.filter(e=>o.dec[e]&&o.dec[e][0]>=5).sort((a,b)=>pc(o.dec[b])-pc(o.dec[a]));
+const has=BADGES.filter(b=>o.badges[b[0]]).length;
+app.innerHTML=`${bk()}<h1>📊 Statistik</h1>
+<div class="card"><b>Spieler auf diesem Handy</b><div class="chips" style="margin-top:8px">${ps.map(p=>`<button class="chip ${p==me?'on':''}" data-n="${escA(p)}" onclick="stSwitch(this.dataset.n)">${esc(p)}</button>`).join('')}</div>
+<div class="row" style="margin-top:10px;gap:8px"><input id="stn" maxlength="20" placeholder="Neuer Spieler" style="margin:0;flex:1"><button class="chip" style="flex:none" onclick="stSwitch(document.getElementById('stn').value)">＋ Anlegen</button></div>
+<p class="mut" style="margin:8px 0 0;font-size:.85rem">Die Statistik wird nur auf diesem Handy gespeichert, für jeden Namen getrennt. Alles, was du spielst, zählt für den markierten Spieler, auch im Multiplayer.</p></div>
+<div class="kpi"><div><b>${o.n}</b><small>Songs</small></div><div><b>${o.n?Math.round(o.ok/o.n*100):0} %</b><small>richtig</small></div><div><b>${o.best}</b><small>beste Serie</small></div><div><b>${o.games}</b><small>Runden</small></div><div><b>${o.exact}</b><small>Jahr genau</small></div><div><b>${o.mpwin}</b><small>Siege</small></div></div>
+${decs.length?`<p style="margin:4px 0 0">Lieblingsjahrzehnt: <b>${lab(decs[0])}</b>${decs.length>1?` · schwächstes: ${lab(decs[decs.length-1])}`:''}</p>`:''}
+<h2>Nach Jahrzehnt</h2><div class="card">${stBars(o.dec,E.map(String))}</div>
+<h2>Nach Stil</h2><div class="card">${stBars(o.gen,gk)}</div>
+<h2>Rekorde (Solo)</h2><div class="card">${Object.keys(MN).filter(m=>o.modes[m]).map(m=>`<div class="sbar"><em style="width:auto;flex:1">${MN[m]}</em><span><b>${o.modes[m].best}</b> Punkte · ${o.modes[m].g}× gespielt</span></div>`).join('')||'<p class="mut" style="margin:0">Noch keine Runde zu Ende gespielt.</p>'}</div>
+<h2>Abzeichen · ${has} von ${BADGES.length}</h2><div class="bdg">${BADGES.map(b=>`<div class="${o.badges[b[0]]?'got':''}" onclick="toast('<span class=&quot;tbi&quot;>${b[1]}</span><span><b>${escA(b[2])}</b><small>${escA(b[3])}${o.badges[b[0]]?' · erreicht am '+new Date(o.badges[b[0]]).toLocaleDateString('de-DE'):''}</small></span>')"><b>${b[1]}</b>${esc(b[2])}</div>`).join('')}</div>
+<button class="ghost" style="margin-top:18px" onclick="stReset(this)">Statistik von ${esc(me)} zurücksetzen</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+function stSwitch(n){n=String(n||'').trim().slice(0,20);if(!n)return;ls.s('hd_name',n);const p=stProfiles();ls.s('hd_profiles',JSON.stringify(p));stView()}
+function stReset(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich alles löschen? Nochmal tippen';b.classList.add('c');return}ls.s(stKey(),null);stView()}
+
+/* ---------- Sekunden-Raten ---------- */
+const IS=[1,2,4,8];let IST=0,IOPT=[],SNQ=0,SNT=null;
+function iask(){newQ();stopSnip();cur=q[i];PL=cur;IST=0;const n={leicht:3,mittel:4,schwer:6}[cfg.diff]||4;
+let pool=sh(S.filter(x=>x!==cur&&dec(x)==dec(cur)&&x[0]!=cur[0]));if(pool.length<n)pool=sh(S.filter(x=>x!==cur&&x[0]!=cur[0]));
+IOPT=sh(pool.slice(0,n-1).concat([cur]));
+app.innerHTML=`${bk()}<div class="top"><span>Song ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class="mut">${note}</p>`:''}
+<div class="card"><div class="mut">Erkennst du den Song?</div><div class="stg" id="stg">${IS.map((s,k)=>`<span class="${k==0?'on':''}">${s} Sek.<small>${4-k} P.</small></span>`).join('')}</div>
+<div class="wave" id="wave">${'<i></i>'.repeat(24)}</div>
+<div class="row" style="gap:8px"><button class="btn play" id="ipb" onclick="snip()">▶ 1 Sek. abspielen</button><button class="ghost" id="imore" onclick="imore()">Mehr hören ›</button></div><div id="pm" class="mut" aria-live="polite"></div></div>
+${IOPT.map((s,k)=>`<button onclick="ipick(${k})">${esc(s[1])}<br><small class="mut">${esc(s[0])}</small></button>`).join('')}`}
+function istg(){const g=document.getElementById('stg');if(g)[...g.children].forEach((s,k)=>s.classList.toggle('on',k==IST));const b=document.getElementById('ipb');if(b)b.textContent='▶ '+IS[IST]+' Sek. abspielen';const m=document.getElementById('imore');if(m)m.disabled=IST>=3}
+function imore(){if(IST<3){IST++;istg();snip()}}
+function stopSnip(){clearTimeout(SNT);SNQ++;wave(0)}
+function wave(sec){const w=document.getElementById('wave');if(!w)return;clearInterval(w._i);const end=Date.now()+sec*1000;
+const f=()=>{const on=Date.now()<end;[...w.children].forEach(b=>b.style.height=on?(15+Math.random()*85)+'%':'12%');if(!on)clearInterval(w._i)};f();if(sec)w._i=setInterval(f,110)}
+async function snip(){const s=cur,sec=IS[IST];stopSnip();const my=SNQ;
+const go=lag=>{if(my!==SNQ)return;setMsg('♪ '+sec+(sec==1?' Sekunde':' Sekunden'));wave(sec+lag/1000);SNT=setTimeout(()=>{if(my!==SNQ)return;pz(true);wave(0);setMsg(IST<3?'Erkannt? Sonst tippe auf „Mehr hören“.':'Jetzt musst du raten!')},sec*1000+lag)};
+setMsg('Lädt …');
+if(!SP.on){try{const u=await dzFind(s);if(my!==SNQ)return;if(!u){setMsg('Keine Hörprobe gefunden.',1);return}
+PVQ++;if(PV.src!==u)PV.src=u;try{PV.currentTime=0}catch(e){}await PV.play();go(0)}
+catch(e){if(my===SNQ)setMsg(e.name=='NotAllowedError'?'Tippe nochmal auf „Abspielen“.':e.message,1)}return}
+try{try{SP.player&&SP.player.activateElement&&SP.player.activateElement()}catch(e){}
+const id=await tid(s);if(!id)throw new Error('Song auf Spotify nicht gefunden.');let dev=SP.dev;
+if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify und spiele kurz irgendeinen Song an.');dev=a.id}
+const pos=snipStart(await dur(id));if(my!==SNQ)return;
+await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:['spotify:track:'+id],position_ms:pos})});SP.lastDev=dev;go(SP.dev&&dev==SP.dev?350:800)}
+catch(e){if(my===SNQ)setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öffne Spotify und versuche es erneut.':e.reason=='PREMIUM_REQUIRED'?'Zum Abspielen braucht dieses Konto Spotify Premium.':e.message,1)}}
+function ipick(k){stopSnip();endQ();pz(true);const s=IOPT[k],ok=s===cur,p=ok?4-IST:0;pts+=p;stSong(cur,ok,{fast1:ok&&IST==0});
+app.innerHTML=`${bk()}<div class="top"><span>Song ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>
+<div class="card ${ok?'ok':'no'}"><h2>${ok?`Richtig! +${p} ${p==1?'Punkt':'Punkte'}`:'Leider nicht'}</h2>${ok?`<p class="mut" style="margin-top:0">Erkannt nach ${IS[IST]} ${IS[IST]==1?'Sekunde ⚡':'Sekunden'}</p>`:`<p class="mut" style="margin-top:0">Dein Tipp: ${esc(s[1])}</p>`}<p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${esc(cur[3])}</p>${link(cur,'Ganzen Song abspielen',1)}</div>
+<button class="go" style="margin-top:0" onclick="i++;i<q.length?iask():end()">${i+1<q.length?'Nächster Song':'Ergebnis ansehen'}</button>`}
+
+/* ---------- Team-Buzzer ---------- */
+const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
+function bzSetup(){newQ();try{const n=JSON.parse(ls.g('hd_bzn')||'null');if(n&&n.length==2)BZ.names=n}catch(e){}
+app.innerHTML=`${bk()}<h1>🔔 Team-Buzzer</h1><p class="mut">Zwei Teams, ein Handy. Legt das Handy in die Mitte: Team Rot sitzt oben, Team Blau unten.</p>
+<div class="card"><b>🔴 Team oben</b><input id="bz0" maxlength="16" value="${escA(BZ.names[0])}"><b>🔵 Team unten</b><input id="bz1" maxlength="16" value="${escA(BZ.names[1])}"></div>
+<div class="card"><b>So geht's</b><ol style="margin:6px 0 0;padding-left:20px"><li>Tippt auf „Song starten“. Nach 3‑2‑1 läuft die Musik.</li><li>Wer den Song erkennt, haut auf seinen Buzzer. Die Musik stoppt.</li><li>Das Team sagt Titel <i>oder</i> Künstler laut. Stimmt's, gibt es 1 Punkt.</li><li>Falsch? Dann darf das andere Team raten.</li><li>Wer beim Countdown zu früh drückt, verliert 1 Punkt.</li></ol></div>
+<p class="mut">${cfg.len} Songs · Auswahl aus dem Menü (Jahrzehnte, Stil, Sprache)</p>
+<button class="go" onclick="bzGo()">Los geht's</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+function bzGo(){BZ.names=[0,1].map(k=>((document.getElementById('bz'+k)||{}).value||'').trim()||['Team Rot','Team Blau'][k]);ls.s('hd_bzn',JSON.stringify(BZ.names));
+let g=S.filter(fit);note='';if(g.length<cfg.len)g=S.filter(s=>cfg.eras.has(dec(s)));q=pick(g,s=>s[0]+'|'+s[1],cfg.len,'buzz');i=0;BZ.sc=[0,0];bzSong()}
+function bzSong(){newQ();clearTimeout(BZ.ct);cur=q[i];PL=cur;BZ.st='idle';BZ.who=-1;BZ.tried=[];
+app.innerHTML=`<div class="bzw"><button class="bzb bzt0" onpointerdown="bzHit(0,event)">🔴 ${esc(BZ.names[0])}<small id="bzs0">${BZ.sc[0]} Punkte</small></button>
+<div class="bzm"><div id="bzm"></div><div class="bzf"><span>Song ${i+1} von ${q.length}</span>${bk('menu','✕ Beenden')}</div><div id="pm" class="mut" aria-live="polite"></div></div>
+<button class="bzb bzt1" onpointerdown="bzHit(1,event)">🔵 ${esc(BZ.names[1])}<small id="bzs1">${BZ.sc[1]} Punkte</small></button></div>`;bzMid()}
+function bzMid(){const m=document.getElementById('bzm');if(!m)return;[0,1].forEach(k=>{const e=document.getElementById('bzs'+k);if(e)e.textContent=BZ.sc[k]+(BZ.sc[k]==1?' Punkt':' Punkte')});
+const w=document.querySelector('.bzw');if(w)w.dataset.st=BZ.st+(BZ.who>=0?BZ.who:'');
+const N=k=>`<b>${k?'🔵':'🔴'} ${esc(BZ.names[k])}</b>`;
+if(BZ.st=='idle')m.innerHTML=`<button class="go" style="margin:0" onclick="bzCount()">▶ Song starten</button>`;
+else if(BZ.st=='count')m.innerHTML=`<div class="bzc" id="bzc">3</div>`;
+else if(BZ.st=='live')m.innerHTML=`<div class="bzl">🎵 Wer weiß es?</div><button class="ghost" style="margin:6px 0 0" onclick="bzReveal()">Keiner weiß es – auflösen</button>`;
+else if(BZ.st=='buzz')m.innerHTML=`<div class="bzl">${N(BZ.who)} war schneller!</div><p style="margin:4px 0 8px">Stimmt die Antwort?</p><div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzJudge(1)">✓ Richtig</button><button class="ghost" style="margin:0" onclick="bzJudge(0)">✗ Falsch</button></div>`;
+else if(BZ.st=='second')m.innerHTML=`<div class="bzl">Falsch! Jetzt darf ${N(1-BZ.who)} raten.</div><div class="row" style="gap:8px;margin-top:8px"><button class="go" style="margin:0" onclick="bzJudge(1)">✓ Richtig</button><button class="ghost" style="margin:0" onclick="bzJudge(0)">✗ Auch falsch</button></div><button class="ghost" style="margin:8px 0 0" onclick="playCur(1)">▶ Weiterhören</button>`;
+else if(BZ.st=='rev')m.innerHTML=`<div class="bzl">${esc(cur[1])}</div><p style="margin:2px 0 8px">${esc(cur[0])} · ${cur[2]}</p>${BZ.msg?`<p class="mut" style="margin:0 0 8px">${BZ.msg}</p>`:''}<div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzNext()">${i+1<q.length?'Nächster Song':'Ergebnis'}</button><button class="ghost" style="margin:0;width:auto" onclick="playCur(1)">▶</button></div>`;
+else if(BZ.st=='foul')m.innerHTML=`<div class="bzl">⚠️ ${N(BZ.who)} zu früh! −1 Punkt</div><button class="go" style="margin:8px 0 0" onclick="bzCount()">Nochmal starten</button>`}
+function bzCount(){BZ.st='count';BZ.who=-1;bzMid();let n=3;const f=()=>{const c=document.getElementById('bzc');if(BZ.st!='count'||!document.querySelector('.bzw'))return;if(--n>0){if(c)c.textContent=n;BZ.ct=setTimeout(f,700)}else{BZ.st='live';bzMid();playCur(1)}};BZ.ct=setTimeout(f,700)}
+function bzSnd(hi){try{const A=bzSnd.a=bzSnd.a||new (window.AudioContext||window.webkitAudioContext)();A.resume();const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=hi?880:220;g.gain.setValueAtTime(.12,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.35);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+.35)}catch(e){}}
+function bzHit(k,e){if(e&&e.preventDefault)e.preventDefault();
+if(BZ.st=='count'){clearTimeout(BZ.ct);BZ.sc[k]=Math.max(0,BZ.sc[k]-1);BZ.who=k;BZ.st='foul';bzSnd(0);try{navigator.vibrate&&navigator.vibrate(200)}catch(x){}bzMid();return}
+if(BZ.st!='live')return;pz(true);BZ.who=k;BZ.tried=[k];BZ.st='buzz';bzSnd(1);try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}bzMid()}
+function bzJudge(ok){const k=BZ.st=='second'?1-BZ.who:BZ.who;
+if(ok){BZ.sc[k]++;BZ.msg='+1 Punkt für '+esc(BZ.names[k]);return bzReveal(1)}
+if(BZ.st=='buzz'){BZ.st='second';bzMid();return}BZ.msg='Beide Teams lagen daneben.';bzReveal(1)}
+function bzReveal(keep){clearTimeout(BZ.ct);if(!keep)BZ.msg='';pz(true);BZ.st='rev';bzMid()}
+function bzNext(){pz(true);i++;if(i<q.length)return bzSong();bzEnd()}
+function bzEnd(){newQ();const [a,b]=BZ.sc,w=a==b?-1:a>b?0:1;
+app.innerHTML=`<h1>Ergebnis</h1><div class="card" style="text-align:center">${w<0?'<div style="font-size:2rem;font-weight:800">🤝 Unentschieden!</div>':`<div style="font-size:2rem;font-weight:800">🏆 ${esc(BZ.names[w])} gewinnt!</div>`}
+<p style="font-size:1.4rem;margin:12px 0 0">🔴 ${esc(BZ.names[0])} <b>${a}</b> : <b>${b}</b> ${esc(BZ.names[1])} 🔵</p></div>
+<button class="go" style="margin-top:0" onclick="bzGo()">Revanche</button><button class="ghost" onclick="bzSetup()">Teams ändern</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+
 boot();
 </script></body></html>
