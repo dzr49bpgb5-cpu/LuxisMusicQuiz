@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .av{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.7rem;font-weight:800;border:2px solid rgba(255,255,255,.6);flex:none}
 .pn{font-size:1.4rem;font-weight:800;line-height:1.1}.pn small{display:block;font-size:.82rem;font-weight:500;opacity:.85;margin-top:3px}
 .pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.pst div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px;text-align:center}.pst b{display:block;font-size:1.2rem}.pst small{font-size:.75rem;opacity:.9}
+.pedit{margin-top:14px;border:0;border-radius:99px;padding:8px 16px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
 .pls{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}.pls::-webkit-scrollbar{display:none}
 .pls button{flex:none;border:0;border-radius:99px;padding:7px 14px;background:rgba(255,255,255,.18);color:#fff;font-weight:600}.pls button.on{background:#fff;color:#7b2ff7}
 /* Gruppen */
@@ -92,7 +93,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div class="prof"><div class="prow"><div class="av" id="av">M</div><div class="pn" id="pn">Mama<small>Spielt seit November · 23 Runden</small></div></div>
 <div class="pst"><div><b>412</b><small>Songs</small></div><div><b>71 %</b><small>richtig</small></div><div><b>🏅 9</b><small>Abzeichen</small></div></div>
-<div class="pls" id="pls"></div></div>
+<button class="pedit" onclick="ren()">✏️ Name ändern</button></div>
 
 <div class="gt">🎵 Musik</div>
 <div class="grp">
@@ -156,7 +157,7 @@ $('pre').innerHTML=PRE.map(p=>`<button class="${st.pre==p[0]?'on':''}" onclick="
 seg('lang',['Alle','Deutsch','International'],'lang');seg('diff',[['leicht','Leicht'],['mittel','Mittel'],['schwer','Schwer']],'diff');seg('len',[[5,'5'],[10,'10'],[15,'15'],[20,'20']],'len');seg('tim',[[0,'Aus'],[15,'15 s'],[20,'20 s'],[30,'30 s']],'tim');
 $('dh').textContent={leicht:'Mit Auswahl-Antworten, Jahre in der Zeitleiste sichtbar.',mittel:'Jahr eintippen, mehr Antworten zur Auswahl.',schwer:'Ohne Hilfen, dafür mehr Punkte fürs genaue Jahr.'}[st.diff];
 $('th').innerHTML=[['light','l','Hell'],['dark','d','Dunkel'],['auto','a','Automatisch']].map(t=>`<button class="${st.th==t[0]?'on':''}" onclick="th('${t[0]}')"><div class="pv ${t[1]}"><i></i><i></i><i></i></div>${t[2]}</button>`).join('');
-$('pls').innerHTML=['Mama','Lukas','Papa'].map(n=>`<button class="${st.me==n?'on':''}" onclick="me('${n}')">${n}</button>`).join('')+'<button onclick="toast(\'＋ Neuen Spieler anlegen\')">＋ Neu</button>'}
+}
 function seg(id,opts,k){$(id).innerHTML=opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<button class="${st[k]==v?'on':''}" onclick="st['${k}']=${typeof v=='number'?v:`'${v}'`};${k=='lang'?"st.pre='';":''}upd()">${l}</button>`}).join('')}
 function togE(e){if(st.eras.has(e)){if(st.eras.size==1)return toast('Mindestens ein Jahrzehnt muss bleiben');st.eras.delete(e)}else st.eras.add(e);st.pre='';upd()}
 function togG(g){st.gen.has(g)?st.gen.delete(g):st.gen.add(g);st.pre='';upd()}
@@ -164,7 +165,8 @@ function pre(id){const p=PRE.find(x=>x[0]==id),o=p[3]||{};st.eras=new Set(o.eras
 function sw(b){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!='true')}
 function th(t){st.th=t;const d=t=='dark'||(t=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.t=d?'dark':'';upd()}
 function fsz(v){document.documentElement.style.setProperty('--fs',[14,16,18,20][v]+'px')}
-function me(n){st.me=n;$('av').textContent=n[0];$('pn').innerHTML=n+'<small>'+({Mama:'Spielt seit November · 23 Runden',Lukas:'Spielt seit Oktober · 61 Runden',Papa:'Spielt seit Dezember · 4 Runden'})[n]+'</small>';upd()}
+function ren(){const n=(prompt('Wie heißt du?',st.me)||'').trim().slice(0,20);if(n)me(n)}
+function me(n){st.me=n;$('av').textContent=n[0];$('pn').innerHTML=n+'<small>Spielt seit November · 23 Runden</small>';toast('Name geändert. Bestenliste und Multiplayer nutzen ihn auch.')}
 let spOn=true;function spT(){spOn=!spOn;$('spt').innerHTML=`<span class="dot ${spOn?'ok':''}"></span>${spOn?'Spotify verbunden':'Hörproben-Modus'}`;$('sps').textContent=spOn?'Ganze Songs in voller Länge · Lukas_drsl':'30 Sekunden pro Song, ohne Anmeldung';const b=$('spb');b.textContent=spOn?'Trennen':'Verbinden';b.classList.toggle('off',spOn)}
 function rs(b){if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen'},3000);return}delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen';toast('✓ Verlauf zurückgesetzt')}
 th('auto');upd();
