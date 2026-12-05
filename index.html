@@ -654,7 +654,7 @@ try{const body={p_name:n,p_mode:LAST.mode,p_diff:LAST.diff,p_len:LAST.len,p_poin
 let r=await fetch(SB_URL+'/rest/v1/rpc/submit_score',{method:'POST',headers:sbH(),body:JSON.stringify(body)}),id=null,imp=true,best=LAST.points;
 if(r.status===404){r=await fetch(SB_URL+'/rest/v1/scores',{method:'POST',headers:Object.assign(sbH(),{Prefer:'return=representation'}),body:JSON.stringify({name:n,mode:LAST.mode,diff:LAST.diff,len:LAST.len,points:LAST.points,device:devId()})});
  if(!r.ok)throw new Error('Eintragen hat nicht geklappt (Fehler '+r.status+'). Versuch es gleich noch einmal.');let j=null;try{j=await r.json()}catch(e){}id=j&&j[0]&&j[0].id}
-else{if(!r.ok)throw new Error('Eintragen hat nicht geklappt (Fehler '+r.status+'). Versuch es gleich noch einmal.');let j=null;try{j=await r.json()}catch(e){}const x=j&&j[0];if(x){id=x.r_id;imp=x.r_improved;best=x.r_points}}
+else{if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(/check constraint/i.test(m)?'Für diesen Spielmodus ist die Online-Bestenliste noch nicht freigeschaltet. Lukas muss dafür einmal die Datei supabase/neue-spielmodi.sql in Supabase ausführen.':'Eintragen hat nicht geklappt (Fehler '+r.status+(m?': '+m:'')+'). Versuch es gleich noch einmal.')}let j=null;try{j=await r.json()}catch(e){}const x=j&&j[0];if(x){id=x.r_id;imp=x.r_improved;best=x.r_points}}
 document.getElementById('sub').innerHTML=imp?'<b>Eingetragen ✓</b>':`<b>Dein Rekord bleibt:</b> ${best} Punkte<br><span class="mut">In der Bestenliste zählt pro Name nur das beste Ergebnis.</span>`;
 lbShow(document.getElementById('lb'),LAST.mode,LAST.diff,LAST.len,id)}
 catch(e){LAST.sent=false;sm.textContent=e.message;sm.className='err'}}
@@ -669,7 +669,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.14';
+const APPV='4.14.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
