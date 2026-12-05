@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#15132a;--fg:#efedfa;--card:#211f3d;--mut:#a9a6c9;--ac:#ff5c97;--on:#1a0a12;--ok:#4ade80;--no:#ff8a7a;--bd:#3a3763;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:520px;margin:0 auto;padding:18px 16px 32px}
 h1{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:12px}
 h2{font-size:1.05rem;font-weight:600;margin:22px 0 8px}
@@ -190,6 +190,53 @@ body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 @keyframes mixroll{from{transform:rotate(-540deg) scale(.4)}to{transform:none}}@keyframes mixin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (min-width:560px){.hx{border-radius:0 0 28px 28px}}
 @media (prefers-reduced-motion:reduce){.hx-art,.hx-big{transition:none}.mixd,.mixn{animation:none}}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+.s2-prof,.s2-prof *,.s2-grp,.s2-grp *{box-sizing:border-box}
+.s2-prof{border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#c91f63,#7b2ff7);box-shadow:0 10px 30px rgba(123,47,247,.25);position:relative;overflow:hidden}
+.s2-prof::after{content:"♪";position:absolute;right:-6px;top:-34px;font-size:9rem;opacity:.12;pointer-events:none}
+.s2-prow{display:flex;align-items:center;gap:14px}.s2-av{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.7rem;font-weight:800;border:2px solid rgba(255,255,255,.6);flex:none}
+.s2-pn{font-size:1.4rem;font-weight:800;line-height:1.1;min-width:0;overflow-wrap:anywhere}.s2-pn small{display:block;font-size:.82rem;font-weight:500;opacity:.88;margin-top:3px}
+.s2-pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;cursor:pointer}.s2-pst div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px;text-align:center}.s2-pst b{display:block;font-size:1.2rem}.s2-pst small{font-size:.75rem;opacity:.9}
+.s2-pedit{width:auto;margin:14px 0 0;border:0;border-radius:99px;padding:8px 16px;background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.s2-nmf{display:flex;gap:8px;margin-top:14px}.s2-nmf input{flex:1;margin:0;border:0;border-radius:12px;padding:10px 12px;min-width:0}.s2-nmf button{width:auto;margin:0;border:0;border-radius:12px;padding:0 16px;background:#fff;color:#7b2ff7;font-weight:800}
+.s2-gt{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:26px 6px 8px}.s2-gt span{text-transform:none;letter-spacing:0;font-weight:500}
+.s2-grp{background:var(--card);border-radius:20px;border:2px solid var(--bd);overflow:hidden}
+.s2-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border:0;border-top:1px solid var(--bd);width:100%;margin:0;background:none;border-radius:0;text-align:left;font-weight:400}
+.s2-grp>.s2-row:first-child,.s2-grp>.s2-spc+.s2-row{border-top:1px solid var(--bd)}.s2-grp>:first-child{border-top:0}
+.s2-ri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;flex:none;color:#fff}
+.s2-rt{flex:1;min-width:0}.s2-rt b{display:block;font-weight:700}.s2-rt small{display:block;color:var(--mut);font-size:.84rem;line-height:1.3}
+.s2-chev{color:var(--mut);font-size:1.3rem}.s2-danger b{color:#d92d20}
+.s2-sw{width:52px;height:32px;border-radius:99px;background:var(--bd);position:relative;flex:none;border:0;margin:0;padding:0;transition:background .2s}
+.s2-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.s2-sw[aria-checked=true]{background:#16a34a}.s2-sw[aria-checked=true]::after{transform:translateX(20px)}
+.s2-spc{display:flex;align-items:center;gap:14px;padding:16px}.s2-spl{width:46px;height:46px;border-radius:50%;background:#1db954;display:grid;place-items:center;flex:none}.s2-spl svg{width:28px;height:28px}
+.s2-spb{width:auto;margin:0;border:0;border-radius:99px;padding:9px 16px;font-weight:700;background:#1db954;color:#fff;flex:none}.s2-spb.off{background:none;border:2px solid var(--bd);color:var(--fg)}
+.s2-cnt{padding:18px 16px 4px;text-align:center}.s2-num{font-size:3rem;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.s2-lab{color:var(--mut);font-size:.9rem}.s2-warn{color:#d92d20;font-weight:700;font-size:.88rem;min-height:1.2em;margin-top:4px}
+.s2-pre{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;scrollbar-width:none}.s2-pre::-webkit-scrollbar{display:none}
+.s2-pre button{flex:none;width:auto;margin:0;border:2px solid var(--bd);background:var(--card);border-radius:16px;padding:8px 12px;text-align:left;min-width:122px;font-weight:400}
+.s2-pre button b{display:block;font-size:.95rem}.s2-pre button small{color:var(--mut);font-size:.76rem}
+.s2-pre button.act,.s2-gen button.act{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+.s2-sub{padding:14px 16px;border-top:1px solid var(--bd)}.s2-sub h3{margin:0 0 4px;font-size:1rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.s2-sub h3 small{color:var(--mut);font-weight:500;font-size:.8rem;text-align:right}
+.s2-dec{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:20px;margin-top:10px}
+.s2-dec button{flex:1;height:100%;margin:0;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.s2-dec i{display:block;width:100%;border-radius:10px 10px 6px 6px;background:var(--bd);transition:background .2s;position:relative}.s2-dec button.act i{background:linear-gradient(180deg,#ff4d8d,#c91f63)}
+.s2-dec span{font-size:.74rem;font-weight:700;color:var(--mut)}.s2-dec button.act span{color:var(--fg)}
+.s2-dec em{font-style:normal;font-size:.68rem;color:var(--mut);position:absolute;top:-17px;left:-4px;right:-4px;text-align:center}
+.s2-gen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.s2-gen button{min-width:0;margin:0;display:flex;align-items:center;gap:7px;color:var(--fg);border:2px solid var(--bd);background:var(--card);border-radius:14px;padding:10px;text-align:left;font-weight:400}
+.s2-gen .e{font-size:1.4rem}.s2-gen .t{min-width:0}.s2-gen b{display:block;font-size:.9rem;line-height:1.2}.s2-gen small{color:var(--mut);font-size:.75rem}
+.s2-gen .ck{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:.75rem;color:#fff;flex:none}.s2-gen button.act .ck{background:var(--ac);border-color:var(--ac)}
+.s2-link{width:auto;margin:10px 0 0;padding:0;border:0;background:none;color:var(--ac);font-weight:700}
+.s2-seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px;margin-top:10px}
+.s2-seg button{flex:1;margin:0;border:0;background:none;border-radius:10px;padding:9px 2px;font-weight:600;color:var(--mut);text-align:center}.s2-seg button.act{background:var(--card);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.s2-hint{color:var(--mut);font-size:.84rem;margin:8px 2px 0}
+.s2-th{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.s2-th button{margin:0;border:2px solid var(--bd);background:none;border-radius:16px;padding:8px;text-align:center;font-weight:600;font-size:.88rem}.s2-th button.act{border-color:var(--ac)}
+.s2-th .pv{height:60px;border-radius:10px;margin-bottom:6px;display:flex;flex-direction:column;gap:5px;padding:8px;overflow:hidden}.s2-th .pv i{display:block;height:8px;border-radius:4px}
+.pv.l{background:#f1eff7}.pv.l i{background:#fff;border:1px solid #e3e0ef}.pv.l i:first-child{background:#c91f63;width:60%;border:0}
+.pv.d{background:#15132a}.pv.d i{background:#211f3d}.pv.d i:first-child{background:#ff5c97;width:60%}
+.pv.a{background:linear-gradient(110deg,#f1eff7 50%,#15132a 50%)}.pv.a i{background:linear-gradient(110deg,#fff 50%,#211f3d 50%)}.pv.a i:first-child{background:#c91f63;width:60%}
+.s2-fsz{display:flex;align-items:center;gap:12px;margin-top:10px}.s2-fsz input{flex:1;accent-color:var(--ac);margin:0;padding:0;border:0;background:none}
+.s2-prev{margin-top:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.s2-prev b{display:block}.s2-prev span{color:var(--mut)}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -608,7 +655,7 @@ let dev=SP.dev;
 if(!dev){const d=await api('/me/player/devices');const ds=(d&&d.devices)||[];const a=ds.find(x=>x.is_active)||ds[0];
 if(!a)throw new Error('Kein Spotify-Gerät gefunden. Öffne Spotify auf dem Handy oder Lautsprecher und spiele kurz irgendeinen Song an.');dev=a.id}
 const body={uris:['spotify:track:'+id]};
-if(cfg.timer||cfg.mode=='bingo'||MP.on)body.position_ms=snipStart(await dur(id));
+if(cfg.timer||cfg.mid||cfg.mode=='bingo'||MP.on)body.position_ms=snipStart(await dur(id));
 if(myQ!==QID)return;
 await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify(body)});
 SP.lastDev=dev;setMsg('♪ Song läuft');if(!rv&&myQ===QID)startT()}
@@ -726,7 +773,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.16';
+const APPV='4.17';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -1017,7 +1064,7 @@ const BC={A:[["Band oder Solo?","Gruppe oder Einzelkünstler","#e5484d"],["Vor 2
 B:[["Songtitel","Wie heißt der Song?","#e5484d"],["Genaues Jahr","Ohne Spielraum","#f5a524"],["Künstler","Wer singt?","#2fbf71"],["Jahrzehnt","z. B. 80er","#3e8ef7"],["Jahr ± 3","3 Jahre Spielraum","#9b5de5"]]};
 const BG={pto:null,pick:{},paper:false,players:[],cards:[],turn:0,round:0,songs:[],cat:-1,song:null,rot:0,reel:0,cd:null,right:new Set(),newF:{},busy:false};
 const BLINES=(()=>{const L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));L.push([0,5,10,15],[3,6,9,12]);return L})();
-const bgRed=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bgRed=()=>!!cfg.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bgLegend(){return `<div class="chips" style="margin-top:8px">${BC[cfg.blvl].map(k=>`<span class="chip" style="border-color:${k[2]};cursor:default;font-size:.85rem;padding:5px 10px"><span class="bgdot" style="background:${k[2]}"></span>${esc(k[0])}</span>`).join('')}</div>`}
 function bgOpts_unused(){return `<h2>Bingo-Stufe</h2><div class="chips">${[['A','Einsteiger'],['B','Profi']].map(([v,n])=>`<button class="chip ${cfg.blvl==v?'on':''}" onclick="setc('blvl','${v}')">${n}</button>`).join('')}</div>${bgLegend()}
 <h2>Animation</h2><div class="chips">${[['wheel','🎡 Drehrad'],['slot','🎰 Jukebox-Walze']].map(([v,n])=>`<button class="chip ${cfg.banim==v?'on':''}" onclick="setc('banim','${v}')">${n}</button>`).join('')}</div>`}
@@ -1246,7 +1293,7 @@ function stProfiles(){let p=[];try{p=JSON.parse(ls.g('hd_profiles')||'[]')}catch
 function stPut(o){ls.s(stKey(),JSON.stringify(o));const p=stProfiles();ls.s('hd_profiles',JSON.stringify(p))}
 const ST_ONCE=new Set();function stOnce(k,f){if(ST_ONCE.has(k))return;ST_ONCE.add(k);try{f()}catch(e){}}
 let OKC=0;
-function stSong(s,ok,x){if(!s||!s[0])return;x=x||{};if(ok)OKC++;const o=stGet();o.n++;
+function stSong(s,ok,x){if(!s||!s[0])return;x=x||{};fb(ok);if(ok)OKC++;const o=stGet();o.n++;
 if(ok){o.ok++;o.run++;o.best=Math.max(o.best,o.run)}else o.run=0;
 const rec=(m,k)=>{const a=m[k]=m[k]||[0,0];a[0]++;if(ok)a[1]++};
 if(s[2])rec(o.dec,String(dec(s)));if(s[3])rec(o.gen,s[3]);
@@ -1285,9 +1332,7 @@ const gk=Object.keys(o.gen).sort((a,b)=>o.gen[b][0]-o.gen[a][0]).slice(0,8);
 const decs=E.filter(e=>o.dec[e]&&o.dec[e][0]>=5).sort((a,b)=>pc(o.dec[b])-pc(o.dec[a]));
 const has=BADGES.filter(b=>o.badges[b[0]]).length;
 app.innerHTML=`<div class="hdr">${bi()}<h1>📊 Statistik</h1></div>
-<div class="card"><b>Spieler auf diesem Handy</b><div class="chips" style="margin-top:8px">${ps.map(p=>`<button class="chip ${p==me?'on':''}" data-n="${escA(p)}" onclick="stSwitch(this.dataset.n)">${esc(p)}</button>`).join('')}</div>
-<div class="row" style="margin-top:10px;gap:8px"><input id="stn" maxlength="20" placeholder="Neuer Spieler" style="margin:0;flex:1"><button class="chip" style="flex:none" onclick="stSwitch(document.getElementById('stn').value)">＋ Anlegen</button></div>
-<p class="mut" style="margin:8px 0 0;font-size:.85rem">Die Statistik wird nur auf diesem Handy gespeichert, für jeden Namen getrennt. Alles, was du spielst, zählt für den markierten Spieler, auch im Multiplayer.</p></div>
+<p class="mut" style="margin:0 0 6px">Statistik von <b>${esc(me)}</b> · nur auf diesem Handy gespeichert. Deinen Namen änderst du in den <a href="#" onclick="setView();return false">Einstellungen</a>.</p>
 <div class="kpi"><div><b>${o.n}</b><small>Songs</small></div><div><b>${o.n?Math.round(o.ok/o.n*100):0} %</b><small>richtig</small></div><div><b>${o.best}</b><small>beste Serie</small></div><div><b>${o.games}</b><small>Runden</small></div><div><b>${o.exact}</b><small>Jahr genau</small></div><div><b>${o.mpwin}</b><small>Siege</small></div></div>
 ${decs.length?`<p style="margin:4px 0 0">Lieblingsjahrzehnt: <b>${lab(decs[0])}</b>${decs.length>1?` · schwächstes: ${lab(decs[decs.length-1])}`:''}</p>`:''}
 <h2>Nach Jahrzehnt</h2><div class="card">${stBars(o.dec,E.map(String))}</div>
@@ -1355,7 +1400,7 @@ else if(BZ.st=='second')m.innerHTML=`<div class="bzl">Falsch! Jetzt darf ${N(1-B
 else if(BZ.st=='rev')m.innerHTML=`<div class="bzl">${esc(cur[1])}</div><p style="margin:2px 0 8px">${esc(cur[0])} · ${cur[2]}</p>${BZ.msg?`<p class="mut" style="margin:0 0 8px">${BZ.msg}</p>`:''}${fsBtn(cur)}<div class="row" style="gap:8px"><button class="go" style="margin:0" onclick="bzNext()">${i+1<q.length?'Nächster Song':'Ergebnis'}</button><button class="ghost" style="margin:0;width:auto" onclick="playCur(1)">▶</button></div>`;
 else if(BZ.st=='foul')m.innerHTML=`<div class="bzl">⚠️ ${N(BZ.who)} zu früh! −1 Punkt</div><button class="go" style="margin:8px 0 0" onclick="bzCount()">Nochmal starten</button>`}
 function bzCount(){BZ.st='count';BZ.who=-1;bzMid();let n=3;const f=()=>{const c=document.getElementById('bzc');if(BZ.st!='count'||!document.querySelector('.bzw'))return;if(--n>0){if(c)c.textContent=n;BZ.ct=setTimeout(f,700)}else{BZ.st='live';bzMid();playCur(1)}};BZ.ct=setTimeout(f,700)}
-function bzSnd(hi){try{const A=bzSnd.a=bzSnd.a||new (window.AudioContext||window.webkitAudioContext)();A.resume();const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=hi?880:220;g.gain.setValueAtTime(.12,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.35);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+.35)}catch(e){}}
+function bzSnd(hi){if(cfg.sfx===false)return;try{const A=bzSnd.a=bzSnd.a||new (window.AudioContext||window.webkitAudioContext)();A.resume();const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=hi?880:220;g.gain.setValueAtTime(.12,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+.35);o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+.35)}catch(e){}}
 function bzHit(k,e){if(e&&e.preventDefault)e.preventDefault();
 if(BZ.st=='count'){clearTimeout(BZ.ct);BZ.sc[k]=Math.max(0,BZ.sc[k]-1);BZ.who=k;BZ.st='foul';bzSnd(0);try{navigator.vibrate&&navigator.vibrate(200)}catch(x){}bzMid();return}
 if(BZ.st!='live')return;pz(true);BZ.who=k;BZ.tried=[k];BZ.st='buzz';bzSnd(1);try{navigator.vibrate&&navigator.vibrate(80)}catch(x){}bzMid()}
@@ -1477,20 +1522,11 @@ sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div
 <button class="hm-cta" style="background:${x.c}" onclick="hmPlay()">${id=='bingo'?'▶ Bingo öffnen':mp?'▶ Allein spielen':'▶ Spielen'}</button>
 ${mp?`<button class="hm-cta hm-cta2" onclick="hmMP()">👥 Mit mehreren Handys</button>`:''}<button class="hm-x" onclick="hmClose()">Schließen</button></div>`;
 if(keep)sh.scrollTop=st;else sh.scrollTop=0;bgd.classList.add('op');sh.classList.add('op')}
-function hmSet(k,v){cfg[k]=v;hmOpen(HCUR,1)}
+function hmSet(k,v){cfg[k]=v;cfgSave();hmOpen(HCUR,1)}
 function hmClose(){const a=document.getElementById('hmsh'),b=document.getElementById('hmsbg');if(a)a.classList.remove('op');if(b)b.classList.remove('op');HCUR=null}
 function hmPlay(){cfg.mode=HCUR||cfg.mode;start()}
 function hmMP(){cfg.mode=HCUR||cfg.mode;mpHome()}
 function rr(){VIEW=='set'?setView():menu()}
-function setView(){newQ();VIEW='set';
-app.innerHTML=`<div class="hdr">${bi()}<h1>Einstellungen</h1></div><div id="sps">${spStatus()}</div>
-<h2>Songs</h2><div class="chips"><button class="chip ${cfg.favOnly?'':'on'}" onclick="cfg.favOnly=false;setView()">Alle Songs</button><button class="chip ${cfg.favOnly?'on':''}" onclick="cfg.favOnly=true;setView()">❤️ Nur Lieblingssongs (${fsGet().length})</button></div>
-<h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
-<h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
-<h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
-<p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs${cfg.favOnly?' (bei Lieblingssongs gelten die Jahrzehnte nicht)':''}. Schwierigkeit, Länge und Zeitlimit stellst du direkt beim Spiel ein.</p>
-<button class="go" onclick="menu()">Fertig</button>
-<h2>Mehr</h2><button class="ghost" onclick="fsView()">❤️ Lieblingssongs (${fsGet().length})</button><button class="ghost" onclick="stView()">📊 Statistik &amp; Abzeichen · ${esc(stName())}</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">📖 Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><button class="ghost" onclick="hardReload()">🔄 App neu laden</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p>`}
 
 /* ---------- Lieblingssongs (pro Spieler auf diesem Handy) ---------- */
 const sk=s=>s[0]+'|'+s[1];
@@ -1510,7 +1546,7 @@ ${SP.on?`<button class="ghost" id="fsb" onclick="fsSpotify()">💚 Als Spotify-P
 <button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
 function fsPlay(j){const s=SK[fsGet()[j]];if(!s)return;PL=s;playCur(1)}
 function fsDel(k){ls.s(fsKey(),JSON.stringify(fsGet().filter(x=>x!==k)));fsView()}
-function fsOnly(v){cfg.favOnly=!!v;if(v&&fsGet().length<5)toast('<span class="tbi">ℹ️</span><span><b>Weniger als 5 Lieblingssongs</b><small>Fehlende Songs werden aufgefüllt</small></span>');if(v){menu();toast('<span class="tbi">❤️</span><span><b>Nur Lieblingssongs aktiv</b><small>Gilt für alle Spiele, bis du es wieder ausschaltest</small></span>')}else fsView()}
+function fsOnly(v){cfg.favOnly=!!v;cfgSave();if(v&&fsGet().length<5)toast('<span class="tbi">ℹ️</span><span><b>Weniger als 5 Lieblingssongs</b><small>Fehlende Songs werden aufgefüllt</small></span>');if(v){menu();toast('<span class="tbi">❤️</span><span><b>Nur Lieblingssongs aktiv</b><small>Gilt für alle Spiele, bis du es wieder ausschaltest</small></span>')}else fsView()}
 async function fsSpotify(){const m=document.getElementById('fsm'),b=document.getElementById('fsb');const a=fsGet().map(k=>SK[k]).filter(Boolean);if(!a.length)return;
 b.disabled=true;m.className='mut';m.textContent='Songs werden auf Spotify gesucht …';
 try{const ids=[];for(const s of a){const id=await tid(s);if(id)ids.push('spotify:track:'+id)}
@@ -1600,7 +1636,7 @@ let HXT=null,HXI=0,HXP=0;
 function hxInit(){HXI=0;const t=document.getElementById('hxt');if(!t||!t.addEventListener)return;
 t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(k!==HXI){HXI=k;hxMark()}},{passive:true});
 const hold=()=>{HXP=Date.now()+7000};['touchstart','pointerdown','wheel'].forEach(e=>t.addEventListener(e,hold,{passive:true}));
-HXT=setInterval(()=>{const tt=document.getElementById('hxt');if(!tt){clearInterval(HXT);return}if(Date.now()<HXP||document.hidden||HCUR||matchMedia('(prefers-reduced-motion: reduce)').matches)return;hxGo((HXI+1)%HXS.length)},5000)}
+HXT=setInterval(()=>{const tt=document.getElementById('hxt');if(!tt){clearInterval(HXT);return}if(Date.now()<HXP||document.hidden||HCUR||bgRed())return;hxGo((HXI+1)%HXS.length)},5000)}
 function hxMark(){document.querySelectorAll('.hx-s').forEach((s,k)=>s.classList.toggle('act',k==HXI));document.querySelectorAll('#hxd button').forEach((d,k)=>d.classList.toggle('on',k==HXI))}
 function hxGo(k){HXI=k;const t=document.getElementById('hxt');if(t)t.scrollTo({left:k*t.clientWidth,behavior:'smooth'});hxMark()}
 function hmRoll(){const b=document.getElementById('hxr');if(b)b.classList.add('roll');const pool=HG.filter(g=>g.id!='mix');const g=pool[Math.floor(Math.random()*pool.length)];
@@ -1620,6 +1656,75 @@ q=pr.map(x=>x[1]);MIX.ms=pr.map(x=>x[0]);MIX.on=true;i=0;pts=0;tl=[];LIV=LIVMAX=
 function mixAsk(){const m=MIX.ms[i];cfg.mode=m;newQ();const my=QID;
 app.innerHTML=`${bk()}<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class="mixs"><div class="mixd">🎲</div><div class="mut">Nächstes Spiel</div><div class="mixn">${MXN[m]}</div></div>`;
 setTimeout(()=>{if(QID!==my)return;m=='quiz'?qask():m=='intro'?iask():ask()},1200)}
+
+/* ---------- Einstellungen (neu) ---------- */
+const SETK=['eras','genres','lang','diff','len','timer','favOnly','mid','sfx','vib','theme','fs','rm'];
+Object.assign(cfg,{favOnly:false,mid:false,sfx:true,vib:false,theme:'auto',fs:1,rm:false});
+function cfgLoad(){try{const o=JSON.parse(ls.g('hd_set')||'null');if(!o)return;SETK.forEach(k=>{if(o[k]===undefined)return;if(k=='eras'){const s=new Set(o.eras.filter(e=>E.includes(e)));if(s.size)cfg.eras=s}else if(k=='genres')cfg.genres=new Set(o.genres.filter(g=>G.includes(g)));else cfg[k]=o[k]})}catch(e){}}
+function cfgSave(){const o={};SETK.forEach(k=>o[k]=cfg[k] instanceof Set?[...cfg[k]]:cfg[k]);ls.s('hd_set',JSON.stringify(o))}
+function look(){const r=document.documentElement;if(!r||!r.style||!r.classList)return;if(cfg.theme=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',cfg.theme);r.style.fontSize=[14,16,18,20][cfg.fs]+'px';r.classList.toggle('rm',!!cfg.rm)}
+cfgLoad();look();
+let AFX=null;
+function fb(ok){if(cfg.vib){try{navigator.vibrate&&navigator.vibrate(ok?40:[70,50,70])}catch(e){}}
+if(cfg.sfx===false)return;try{AFX=AFX||new (window.AudioContext||window.webkitAudioContext)();AFX.resume();const t=AFX.currentTime;
+(ok?[[660,0],[990,.09]]:[[220,0],[160,.12]]).forEach(([f,d])=>{const o=AFX.createOscillator(),g=AFX.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(ok?.12:.06,t+d+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+.22);o.connect(g).connect(AFX.destination);o.start(t+d);o.stop(t+d+.25)})}catch(e){}}
+const GI={'Pop':'🎤','Rock':'🎸','R&B/Soul':'🎷','Hip-Hop':'🎧','Dance':'💃','Latin':'🌴','Disco/Funk':'🪩','Country':'🤠','Schlager':'🎺','Metal':'🤘'};
+const PRE=[['all','🌍 Alles','Alle Songs',{}],['mama','💖 Mamas Mix','80er & 90er, Pop & Schlager',{eras:[1980,1990],genres:['Pop','Schlager']}],['papa','🤘 Papas Mix','80er & 90er, Rock & Metal',{eras:[1980,1990],genres:['Rock','Metal']}],['old','📻 Oldies','60er bis 80er',{eras:[1960,1970,1980]}],['party','🎉 Party','Dance, Disco & Pop',{genres:['Dance','Disco/Funk','Pop']}],['new','🔥 Aktuell','2010er & 2020er',{eras:[2010,2020]}],['de','🇩🇪 Deutsch','Nur deutsche Songs',{lang:'Deutsch'}]];
+const sameSet=(a,b)=>a.size==b.length&&b.every(x=>a.has(x));
+function preOn(p){const o=p[3];return sameSet(cfg.eras,o.eras||E)&&sameSet(cfg.genres,o.genres||[])&&cfg.lang==(o.lang||'Alle')}
+const fitL=(s,eras,gen,lang)=>eras.has(dec(s))&&(!gen.size||gen.has(s[3]))&&(lang=="Alle"||(lang=="Deutsch")==isDE(s));
+let S2N=null;
+function setView(keep){newQ();VIEW='set';cfgSave();const y=keep?scrollY:0;
+const o=stGet(),me=stName(),nb=BADGES.filter(b=>o.badges[b[0]]).length,since=new Date(o.since||Date.now()).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+const n=S.filter(s=>fitL(s,cfg.eras,cfg.genres,cfg.lang)).length;
+const all=E.map(e=>S.filter(s=>dec(s)==e).length),mx=Math.max(...all);
+const sel=e=>S.filter(s=>dec(s)==e&&(!cfg.genres.size||cfg.genres.has(s[3]))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
+const gn=g=>S.filter(s=>s[3]==g&&cfg.eras.has(dec(s))&&(cfg.lang=="Alle"||(cfg.lang=="Deutsch")==isDE(s))).length;
+const seg=(k,opts)=>`<div class="s2-seg">${opts.map(([v,l])=>`<button class="${cfg[k]===v?'act':''}" onclick="s2Set('${k}',${typeof v=='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
+const sw=(k,ic,bg,t,d,inv)=>`<div class="s2-row"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><button class="s2-sw" role="switch" aria-checked="${!!cfg[k]}" aria-label="${t}" onclick="s2Set('${k}',${!cfg[k]})"></button></div>`;
+const row=(ic,bg,t,d,on,cls)=>`<button class="s2-row ${cls||''}" onclick="${on}"><div class="s2-ri" style="background:${bg}">${ic}</div><div class="s2-rt"><b>${t}</b><small>${d}</small></div><span class="s2-chev">›</span></button>`;
+app.innerHTML=`<div class="hdr">${bi()}<h1>Einstellungen</h1></div>
+<div class="s2-prof"><div class="s2-prow"><div class="s2-av">${esc((me[0]||'?').toUpperCase())}</div><div class="s2-pn">${esc(me)}<small>Dabei seit ${since} · ${o.games} ${o.games==1?'Runde':'Runden'}</small></div></div>
+<div class="s2-pst" role="button" tabindex="0" onclick="stView()"><div><b>${o.n}</b><small>Songs</small></div><div><b>${o.n?Math.round(o.ok/o.n*100):0} %</b><small>richtig</small></div><div><b>🏅 ${nb}</b><small>Abzeichen</small></div></div>
+<div id="s2nm"><button class="s2-pedit" onclick="s2Name()">✏️ Name ändern</button></div></div>
+<div class="s2-gt">🎵 Musik</div><div class="s2-grp">
+<div class="s2-spc"><div class="s2-spl"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.3-.6 11.4 1.3.4.2.5.7.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a.9.9 0 1 1-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a.9.9 0 0 1-1 1.7z"/></svg></div>
+<div class="s2-rt"><b><span class="dot ${SP.on?'ok':''}"></span>${SP.on?'Spotify verbunden':'Hörproben-Modus'}</b><small>${SP.on?(SP.dev?'Ganze Songs, direkt in diesem Browser':'Ganze Songs über dein geöffnetes Spotify'):'30-Sekunden-Hörproben. Mit Spotify Premium ganze Songs.'}</small></div>
+<button class="s2-spb ${SP.on?'off':''}" onclick="${SP.on?'logout();setView(1)':'login()'}">${SP.on?'Trennen':'Verbinden'}</button></div>${SP.err?`<p class="err" style="margin:0 16px 12px">${esc(SP.err)}</p>`:''}
+${sw('mid','🎚️','#7b2ff7','Song mittendrin starten','Springt Richtung Refrain statt zum Intro (nur mit Spotify)')}
+${sw('sfx','🔔','#f4a300','Soundeffekte','Kurze Töne bei richtig, falsch und Buzzer')}
+${sw('vib','📳','#2a9d8f','Vibration','Kurzes Vibrieren bei Antworten (geht nur auf Android)')}</div>
+<div class="s2-gt">🎛️ Songauswahl</div><div class="s2-grp">
+<div class="s2-cnt"><div class="s2-num" id="s2n">${n.toLocaleString('de-DE')}</div><div class="s2-lab">Songs passen zu deiner Auswahl</div><div class="s2-warn">${n<20?'⚠️ Sehr wenige Songs, Runden wiederholen sich schnell':''}</div></div>
+<div class="s2-pre" id="s2pre">${PRE.map((p,k)=>`<button class="${preOn(p)?'act':''}" onclick="s2Pre(${k})"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div>
+<div class="s2-sub"><h3>Jahrzehnte <small>Tippe auf die Säulen</small></h3><div class="s2-dec">${E.map((e,k)=>`<button class="${cfg.eras.has(e)?'act':''}" aria-pressed="${cfg.eras.has(e)}" onclick="s2Era(${e})"><i style="height:${Math.max(10,all[k]/mx*100)}%"><em>${sel(e)}</em></i><span>${lab(e)}</span></button>`).join('')}</div></div>
+<div class="s2-sub"><h3>Stil <small>${cfg.genres.size?cfg.genres.size+' ausgewählt':'Alle Stile · tippe zum Eingrenzen'}</small></h3><div class="s2-gen">${G.slice(1).map(g=>`<button class="${cfg.genres.has(g)?'act':''}" aria-pressed="${cfg.genres.has(g)}" onclick="s2Gen('${g}')"><span class="e">${GI[g]||'🎵'}</span><span class="t"><b>${esc(g)}</b><small>${gn(g)} Songs</small></span><span class="ck">${cfg.genres.has(g)?'✓':''}</span></button>`).join('')}</div>${cfg.genres.size?`<button class="s2-link" onclick="cfg.genres.clear();setView(1)">Alle Stile wieder auswählen</button>`:''}</div>
+<div class="s2-sub"><h3>Sprache</h3>${seg('lang',[['Alle','Alle'],['Deutsch','Deutsch'],['International','International']])}</div>
+${sw('favOnly','❤️','#e63946','Nur Lieblingssongs','Spielt nur Songs, die du gemerkt hast ('+fsGet().length+')')}</div>
+<div class="s2-gt">🎮 Spielen <span>· Standard für neue Spiele</span></div><div class="s2-grp">
+<div class="s2-sub" style="border-top:0"><h3>Schwierigkeit</h3>${seg('diff',[['leicht','Leicht'],['mittel','Mittel'],['schwer','Schwer']])}<p class="s2-hint">${{leicht:'Mit Auswahl-Antworten, Jahre in der Zeitleiste sichtbar.',mittel:'Jahr eintippen, mehr Antworten zur Auswahl.',schwer:'Ohne Hilfen, dafür mehr Punkte fürs genaue Jahr.'}[cfg.diff]}</p></div>
+<div class="s2-sub"><h3>Rundenlänge</h3>${seg('len',N.map(x=>[x,String(x)]))}</div>
+<div class="s2-sub"><h3>Zeitlimit pro Song</h3>${seg('timer',TL.map(t=>[t,t?t+' s':'Aus']))}</div></div>
+<div class="s2-gt">🎨 Darstellung</div><div class="s2-grp">
+<div class="s2-sub" style="border-top:0"><h3>Design</h3><div class="s2-th">${[['light','l','Hell'],['dark','d','Dunkel'],['auto','a','Automatisch']].map(t=>`<button class="${cfg.theme==t[0]?'act':''}" onclick="s2Set('theme','${t[0]}')"><div class="pv ${t[1]}"><i></i><i></i><i></i></div>${t[2]}</button>`).join('')}</div></div>
+<div class="s2-sub"><h3>Textgröße</h3><div class="s2-fsz"><span style="font-size:.8rem">A</span><input type="range" min="0" max="3" step="1" value="${cfg.fs}" aria-label="Textgröße" oninput="cfg.fs=+this.value;look()" onchange="cfgSave()"><span style="font-size:1.4rem;font-weight:700">A</span></div><div class="s2-prev"><b>Wer singt „Dancing Queen“?</b><span>So groß ist die Schrift in der App.</span></div></div>
+${sw('rm','✨','#3d5af1','Weniger Animationen','Kein Konfetti, keine wackelnden Bilder, Leiste läuft nicht von selbst')}</div>
+<div class="s2-gt">📚 Mehr</div><div class="s2-grp">
+${row('📖','#2747c9','Anleitung','Alle Spiele erklärt','tut()')}${row('🏆','#f4a300','Bestenliste','Online-Rekorde aller Spieler','board()')}${row('📨','#2a9d8f','App teilen','Link an Familie und Freunde schicken','hmShare()')}${row('🔄','#6c6a86','App neu laden','Holt die neueste Version','hardReload()')}
+<button class="s2-row s2-danger" id="rs" onclick="s2Reset(this)"><div class="s2-ri" style="background:#d92d20">🗑️</div><div class="s2-rt"><b>Verlauf zurücksetzen</b><small>Schon gespielte Songs kommen wieder dran</small></div><span class="s2-chev">›</span></button></div>
+<p class="mut" style="text-align:center;font-size:.8rem;margin:18px 0 0">Hit-Duell · Version ${APPV} · Mit ❤️ für Mama gebaut</p>`;
+if(keep)scrollTo(0,y);if(S2N!==null&&S2N!==n)s2Anim(S2N,n);S2N=n}
+function s2Anim(a,b){const el=document.getElementById('s2n');if(!el||cfg.rm)return;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/450),v=Math.round(a+(b-a)*(1-Math.pow(1-p,3)));if(el.isConnected){el.textContent=v.toLocaleString('de-DE');if(p<1)requestAnimationFrame(f)}};requestAnimationFrame(f)}
+function s2Set(k,v){cfg[k]=v;if(k=='theme'||k=='rm')look();setView(1)}
+function s2Era(e){if(cfg.eras.has(e)){if(cfg.eras.size==1)return toast('<span class="tbi">ℹ️</span><span><b>Mindestens ein Jahrzehnt muss bleiben</b></span>');cfg.eras.delete(e)}else cfg.eras.add(e);setView(1)}
+function s2Gen(g){cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g);setView(1)}
+function s2Pre(k){const p=PRE[k],o=p[3];cfg.eras=new Set(o.eras||E);cfg.genres=new Set(o.genres||[]);cfg.lang=o.lang||'Alle';setView(1);toast(`<span class="tbi">${p[1].split(' ')[0]}</span><span><small>Auswahl geladen</small><b>${p[1].split(' ').slice(1).join(' ')}</b></span>`)}
+function s2Reset(b){if(!b.dataset.c){b.dataset.c=1;b.querySelector('b').textContent='Wirklich zurücksetzen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen'}},3000);return}
+['time','year','artist','quiz','bingo','intro','buzz','reise','mix','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));delete b.dataset.c;b.querySelector('b').textContent='Verlauf zurücksetzen';toast('<span class="tbi">✓</span><span><b>Verlauf zurückgesetzt</b></span>')}
+function s2Name(){const w=document.getElementById('s2nm');w.innerHTML=`<div class="s2-nmf"><input id="s2ni" maxlength="20" value="${escA(stName())}" aria-label="Dein Name" autocomplete="nickname"><button onclick="s2NameOk()">Speichern</button></div>`;const i=document.getElementById('s2ni');i.focus();i.select();i.onkeydown=e=>{if(e.key=='Enter')s2NameOk()}}
+function s2NameOk(){const v=(document.getElementById('s2ni').value||'').trim().slice(0,20);if(!v)return;const old=stName();
+if(v.toLowerCase()!==old.toLowerCase()){const oS=ls.g(stKey(old)),oF=ls.g('hd_fs_'+old.toLowerCase());ls.s('hd_name',v);if(oS&&!ls.g(stKey(v)))ls.s(stKey(v),oS);if(oF&&!ls.g('hd_fs_'+v.toLowerCase()))ls.s('hd_fs_'+v.toLowerCase(),oF)}else ls.s('hd_name',v);
+setView(1);toast('<span class="tbi">✏️</span><span><b>Name gespeichert</b><small>Gilt auch für Bestenliste und Multiplayer</small></span>')}
 
 boot();
 </script></body></html>
