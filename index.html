@@ -166,6 +166,30 @@ body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 .tvbg{max-width:700px}.tvbg .bgstage{transform:scale(1.25);transform-origin:top center;margin-bottom:12vh}
 @media (max-width:760px){.tvsplit{grid-template-columns:1fr}.tvops{grid-template-columns:1fr}}
 .hdr{display:flex;align-items:center;gap:12px;margin:0 0 8px}.hdr h1{margin:0;min-width:0}.bki{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--fg)}.bki svg{width:22px;height:22px}
+
+.hx{position:relative;height:min(64vh,600px);min-height:430px;margin:calc(-18px - env(safe-area-inset-top,0px)) -16px 14px;background:#0d0c1a;color:#fff;overflow:hidden;border-radius:0 0 28px 28px}
+.hx-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.hx-track::-webkit-scrollbar{display:none}
+.hx-s{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:center;overflow:hidden}
+.hx-art{position:absolute;inset:-2% -4% 20% -4%;transform:scale(1.08);transition:transform 6s ease-out}.hx-s.act .hx-art{transform:scale(1)}.hx-art svg{width:100%;height:100%;display:block}
+.hx-s::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,26,.6) 0%,rgba(13,12,26,0) 24%,rgba(13,12,26,0) 36%,rgba(13,12,26,.9) 66%,#0d0c1a 100%)}
+.hx-cap{position:absolute;left:0;right:0;bottom:52px;z-index:2;text-align:center;padding:0 20px}
+.hx-big{font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.02em;font-size:clamp(44px,13.5vw,74px);text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);-webkit-text-stroke:2px #0d0c1a;paint-order:stroke fill;opacity:0;transform:translateY(14px);transition:opacity .5s .1s,transform .5s .1s}
+.hx-s.act .hx-big{opacity:1;transform:none}.hx-big span{display:block}
+.hx-lead{margin:12px auto 16px;font-size:1.05rem;max-width:360px;opacity:.95}
+.hx-play{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(78%,320px);height:56px;margin:0;border:0;border-radius:30px;background:#fff;color:#17162b;font-size:1.15rem;font-weight:700;box-shadow:0 0 30px rgba(255,255,255,.35)}.hx-play svg{width:19px;height:19px}
+.hx-dots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:7px;z-index:3}
+.hx-dots button{width:9px;height:9px;margin:0;border-radius:5px;border:0;padding:0;background:rgba(255,255,255,.4);transition:width .3s,background .3s}.hx-dots button.on{width:28px;background:#fff}
+.hx-top{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0 18px}
+.hx-logo{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;text-shadow:0 2px 12px rgba(0,0,0,.6)}.hx-logo i{font-style:normal;color:#ff4d8d}
+.hx-grp{display:flex;gap:2px;background:rgba(20,18,40,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:30px;padding:3px}
+.hx-grp button{width:42px;height:42px;margin:0;border:0;background:none;color:#fff;border-radius:50%;display:grid;place-items:center;padding:0}.hx-grp svg{width:21px;height:21px}
+.hx-rnd{display:flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:14px 16px;margin:4px 0 6px;background:linear-gradient(110deg,#7b2ff7,#f107a3);color:#fff;text-align:left;box-shadow:0 8px 20px rgba(155,31,232,.3)}
+.hx-rnd .dice{font-size:2.1rem;flex:none;transition:transform .6s}.hx-rnd.roll .dice{transform:rotate(720deg) scale(1.2)}.hx-rnd b{display:block;font-size:1.1rem}.hx-rnd small{opacity:.92;color:inherit}
+.hx-sect{font-size:1.4rem;font-weight:800;margin:20px 0 12px}
+.mixs{text-align:center;padding:12vh 0 6vh}.mixd{font-size:5rem;animation:mixroll 1s ease-out}.mixn{font-size:2.2rem;font-weight:900;margin-top:6px;animation:mixin .5s .45s both}
+@keyframes mixroll{from{transform:rotate(-540deg) scale(.4)}to{transform:none}}@keyframes mixin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (min-width:560px){.hx{border-radius:0 0 28px 28px}}
+@media (prefers-reduced-motion:reduce){.hx-art,.hx-big{transition:none}.mixd,.mixn{animation:none}}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -231,7 +255,7 @@ if(fresh.length<n){items.forEach(x=>s.delete(key(x)));const rest=sh(items.filter
 const out=[],used=new Set();
 for(const x of fresh){if(out.length>=n)break;const g=grp?grp(x):key(x);if(used.has(g))continue;used.add(g);out.push(x)}
 out.forEach(x=>s.add(key(x)));seenPut(m,s);return out}
-function resetSeen(){['time','year','artist','quiz','bingo','intro','buzz','reise','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));const b=document.getElementById('rs');if(b)b.textContent='Verlauf zurückgesetzt'}
+function resetSeen(){['time','year','artist','quiz','bingo','intro','buzz','reise','mix','mp_quiz','mp_year','mp_artist','mp_time'].forEach(m=>ls.s('hd_seen_'+m,null));const b=document.getElementById('rs');if(b)b.textContent='Verlauf zurückgesetzt'}
 const IDS={'Michael Jackson|Billie Jean':'7J1uxwnxfQLu4APicE5Rnj','a-ha|Take On Me':'2WfaOiMkCvy7F5fcp2zZ8L','Queen|I Want to Break Free':'5lmMeytpSOBTzFYRS32fwA','Nena|99 Luftballons':'6jdhEJvstaoKKpxCHgIbUo','Whitney Houston|I Wanna Dance with Somebody':'2tUBqZG2AbRi7Q0BIrVrEj','Survivor|Eye of the Tiger':'2HHtWyy5CgaQbC7XSoOb0e','Falco|Rock Me Amadeus':'0DfG1ltJnZyq4Tx3ZLL7ZU'};
 const QZ2=[
 ['Survivor','Eye of the Tiger','Welches Raubtier steckt im Titel dieses Songs?','Tiger',['Löwe','Panther','Wolf']],
@@ -663,7 +687,7 @@ menu()}
 /* ---------- Online-Bestenliste (Supabase) ---------- */
 const SB_URL='https://btfxtxdjwnhfwaljaluq.supabase.co';
 const SB_KEY='sb_publishable_ITnXK2aiX1-HaoB8OLhgfA_EgUCEFrJ';
-const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise'};
+const MN={time:'Zeitleiste',year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten',reise:'Jahrzehnt-Reise',mix:'Zufalls-Mix'};
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 const escA=s=>esc(s).replace(/"/g,'&quot;');
 function sbH(){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(!SB_KEY.startsWith('sb_'))h.Authorization='Bearer '+SB_KEY;return h}
@@ -702,7 +726,7 @@ app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.15.1';
+const APPV='4.16';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -808,7 +832,10 @@ ${MP.vers&&Object.values(MP.vers).some(v=>v!==APPV)?`<p class="err">Mindestens e
 ${MP.host?`<p class="mut">${MP.mode=='bingo'?`Bingo · ${MP.blvl=='A'?'Einsteiger':'Profi'} · ${MP.banim=='slot'?'Jukebox-Walze':'Drehrad'} · 25 Sek. pro Song`:`${MN[MP.mode]} · ${cfg.len} Fragen · ${MP.dur} Sek. pro Frage`}</p><button class="go" style="margin-top:0" onclick="mpStart()">Spiel starten</button>`:''}
 ${MP.host?`<div class="card" style="padding:12px 16px"><b>📺 Große Anzeige:</b> Öffne auf Fernseher oder Laptop <b>lukasdrsl.github.io/LuxisMusicQuiz/?tv=${esc(MP.code)}</b>. Dort sehen alle Fragen, Countdown und Punktestand groß.</div>`:''}<button class="ghost" onclick="mpInvite()">📨 Freunde einladen</button><p id="inv" class="mut" aria-live="polite" style="text-align:center;margin:0 0 8px"></p>
 <button class="ghost" onclick="mpLeave()">${MP.host?'Raum schließen':'Raum verlassen'}</button>`}
-function mpBuild(){const n=cfg.len,m=MP.mode;
+function mpBuild(){const n=cfg.len,m=MP.mode;if(m!='mix')return mpBuild1(m,n);
+const subs=['quiz','year','artist'],P={};subs.forEach(x=>P[x]=mpBuild1(x,n));let seq=[];while(seq.length<n)seq=seq.concat(sh(subs.slice()));
+const used=new Set();return seq.slice(0,n).map(x=>{let it;while((it=P[x].shift())&&used.has(sk(it.song))){}if(!it)return null;used.add(sk(it.song));it.head='🎲 '+MXN[x]+' · '+it.head;return it}).filter(Boolean)}
+function mpBuild1(m,n){
 if(m=='quiz'){const ok=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});
 let qs=ok(fit);if(qs.length<5)qs=ok(s=>cfg.eras.has(dec(s)));if(qs.length<5)qs=QZ2.filter(z=>SK[z[0]+'|'+z[1]]);
 return pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],n,'mp_quiz',z=>z[0]+'|'+z[1]).map(z=>({song:SK[z[0]+'|'+z[1]],head:'Quizfrage',prompt:z[2],opts:sh([z[3]].concat(z[4])),correct:z[3]}))}
@@ -1135,6 +1162,7 @@ function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <li><b>Zufall:</b> Songs und Fragen kommen zufällig. Was schon gespielt wurde, kommt erst wieder, wenn alles Passende einmal dran war. Mit „Verlauf zurücksetzen“ fängst du von vorn an.</li>
 <li><b>Zeitlimit:</b> Mit 15, 30 oder 45 Sekunden startet der Song automatisch mitten im Song, meist beim Refrain, und die Uhr läuft. Ist die Zeit um, stoppt die Musik und die Antwort zählt als falsch.</li>
 <li><b>Sekunden-Raten:</b> Der Song läuft erst nur 1 Sekunde. Erkannt? Dann wähle ihn aus und hol dir 4 Punkte. Sonst tippe auf „Mehr hören“: 2 Sekunden geben 3 Punkte, 4 Sekunden 2 Punkte, 8 Sekunden 1 Punkt. Die Schwierigkeit bestimmt, wie viele Songs zur Auswahl stehen (3, 4 oder 6).</li>
+<li><b>Zufalls-Mix:</b> Jede Runde kommt aus einem anderen Spiel: Jahr raten, Künstler raten, Quiz oder Sekunden-Raten (im Multiplayer ohne Sekunden-Raten). Der Würfel zeigt vorher an, was als Nächstes kommt. Auf der Startseite sucht „Überrasch mich!“ außerdem ein zufälliges Spiel für dich aus.</li>
 <li><b>Jahrzehnt-Reise:</b> Eine Zugfahrt von den 60ern bis heute. Pro Station läuft ein Song aus diesem Jahrzehnt und du wählst, welcher es ist. Richtig: ein Jahrzehnt weiter. Falsch: ein Jahrzehnt zurück und ein Herz weg. Mit 3 Herzen ins Ziel, übrige Herzen geben Bonuspunkte.</li>
 <li><b>Lieblingssongs:</b> Nach jedem Song kannst du auf „♡ Song merken“ tippen. Über das Herz oben auf der Startseite siehst du alle, spielst sie ab, speicherst sie als Spotify-Playlist oder spielst nur mit deinen Lieblingssongs.</li>
 <li><b>Fernseh-Modus:</b> Im Multiplayer kann ein Fernseher, Laptop oder Tablet die große Anzeige sein. Dort „Raum beitreten“ öffnen, Code eingeben und auf „📺 Als Fernseher zuschauen“ tippen, oder den Link aus der Lobby öffnen. Alle sehen Frage, Countdown, Auflösung und Punktestand groß, geantwortet wird auf den Handys.</li>
@@ -1147,6 +1175,8 @@ function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <li>Eine Runde hat 10, 20 oder 30 Songs. Mehrere Spieler wechseln sich nach jedem Song ab und vergleichen am Ende ihre Punkte.</li></ol>
 <button class="go" onclick="menu()">Zurück zum Menü</button>`}
 function start(){
+MIX.on=false;
+if(cfg.mode=='mix')return mixStart();
 if(cfg.mode=='bingo')return bgStart();
 if(cfg.mode=='buzz')return bzSetup();
 if(cfg.mode=='reise')return rzStart();
@@ -1191,8 +1221,8 @@ function rev(p,t,okf){pts+=p;const good=okf===undefined?p>0:okf;
 app.innerHTML=`${bk()}<div class="top"><span>Runde ${i+1} von ${q.length}</span>${hearts()}<span>${pts} Punkte</span></div>
 <div class="card ${good?"ok":"no"}"><h2>${good?"Richtig! +"+p+(p==1?" Punkt":" Punkte"):p?"Knapp! +"+p+" Punkt":"Leider nicht"}</h2><p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${cur[3]}</p>${t?`<p class="mut">${esc(t)}</p>`:""}${fsBtn(cur)}${link(cur,'Nochmal abspielen',1)}</div>
 <button class="go" style="margin-top:0" onclick="nxt()">${i+1<q.length?"Nächster Song":"Ergebnis ansehen"}</button>`}
-function nxt(){i++;i<q.length?ask():end()}
-function end(){newQ();
+function nxt(){i++;if(i>=q.length)return end();MIX.on?mixAsk():ask()}
+function end(){newQ();if(MIX.on)cfg.mode='mix';
 stOnce('g'+QID+'|'+cfg.mode+'|'+pts+'|'+q.length+'|'+(q[0]&&q[0][1]),()=>stGame(cfg.mode,pts,q.length>=10&&OKC>=q.length));
 const can=sbOn()&&q.length==cfg.len;LAST={mode:cfg.mode,diff:cfg.diff,len:cfg.len,points:pts,sent:false};
 app.innerHTML=`<h1>Geschafft!</h1><div class="card"><div class="mut">Deine Punkte</div><h2 style="font-size:3rem;margin:0">${pts}</h2><p class="mut" style="margin:0">aus ${q.length} ${cfg.mode=='quiz'?'Fragen':'Songs'} · ${MN[cfg.mode]} · ${cfg.diff[0].toUpperCase()+cfg.diff.slice(1)}</p></div>
@@ -1205,7 +1235,8 @@ const o=f?[z[3]].concat(z[4]):[z[1]].concat(sh(S.map(s=>s[1]).filter(t=>t!=z[1])
 app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>${note&&i==0?`<p class='mut'>${note}</p>`:''}<div class='card'><div class='mut'>${f?'Quizfrage':'Welcher Song ist gemeint?'}</div><h2>${esc(z[2])}</h2>${link(z)}</div>`+sh(o).map(a=>`<button data-a='${esc(a)}' onclick='qa(this.dataset.a)'>${esc(a)}</button>`).join('');if(cfg.timer)playCur(0)}
 function qa(a){endQ();const z=cur,r=z[4]?z[3]:z[1],ok=a==r,s=S.find(x=>x[0]==z[0]&&x[1]==z[1])||[z[0],z[1],'?',''];pts+=ok?1:0;stSong(SK[z[0]+'|'+z[1]]||[z[0],z[1]],ok);
 app.innerHTML=`${bk()}<div class='top'><span>Frage ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class='card ${ok?'ok':'no'}'><h2>${ok?'Richtig! +1 Punkt':'Leider nicht'}</h2>${TO?"<p class='mut'>⏱ Zeit abgelaufen</p>":''}<p><b>${esc(r)}</b></p><p class='mut'>${esc(z[0])} – ${esc(z[1])} · ${s[2]}</p>${fsBtn(s)}${link(s,'Nochmal abspielen',1)}</div><button class='go' style='margin-top:0' onclick='qn()'>${i+1<q.length?'Nächste Frage':'Ergebnis ansehen'}</button>`}
-function qn(){i++;i<q.length?qask():end()}
+function qn(){i++;if(i>=q.length)return end();MIX.on?mixAsk():qask()}
+function inx(){i++;if(i>=q.length)return end();MIX.on?mixAsk():iask()}
 /* ---------- Statistik & Abzeichen (pro Gerät, getrennt nach Spielername) ---------- */
 function stName(){return (ls.g('hd_name')||'').trim().slice(0,20)||'Ich'}
 function stKey(n){return 'hd_st_'+(n||stName()).toLowerCase()}
@@ -1297,7 +1328,7 @@ catch(e){if(my===SNQ)setMsg(e.status==404?'Spotify-Gerät nicht erreichbar. Öff
 function ipick(k){stopSnip();endQ();pz(true);const s=IOPT[k],ok=s===cur,p=ok?4-IST:0;pts+=p;stSong(cur,ok,{fast1:ok&&IST==0});
 app.innerHTML=`${bk()}<div class="top"><span>Song ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div>
 <div class="card ${ok?'ok':'no'}"><h2>${ok?`Richtig! +${p} ${p==1?'Punkt':'Punkte'}`:'Leider nicht'}</h2>${ok?`<p class="mut" style="margin-top:0">Erkannt nach ${IS[IST]} ${IS[IST]==1?'Sekunde ⚡':'Sekunden'}</p>`:`<p class="mut" style="margin-top:0">Dein Tipp: ${esc(s[1])}</p>`}<p><b>${esc(cur[0])} – ${esc(cur[1])}</b><br>Erschienen ${cur[2]} · ${esc(cur[3])}</p>${fsBtn(cur)}${link(cur,'Ganzen Song abspielen',1)}</div>
-<button class="go" style="margin-top:0" onclick="i++;i<q.length?iask():end()">${i+1<q.length?'Nächster Song':'Ergebnis ansehen'}</button>`}
+<button class="go" style="margin-top:0" onclick="inx()">${i+1<q.length?'Nächster Song':'Ergebnis ansehen'}</button>`}
 
 /* ---------- Team-Buzzer ---------- */
 const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
@@ -1342,7 +1373,12 @@ const hm_bg=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2=
 const hm_dots=(c,o)=>Array.from({length:18},(_,k)=>`<circle cx="${(k*67)%300}" cy="${(k*113)%260}" r="${2+(k%3)}" fill="${c}" opacity="${o}"/>`).join('');
 const hm_vinyl=(x,y,r,lab)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#141320"/><circle cx="${x}" cy="${y}" r="${r*.82}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.64}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.36}" fill="${lab}"/><circle cx="${x}" cy="${y}" r="${r*.07}" fill="#141320"/><path d="M${x-r*.7} ${y-r*.45}a${r*.85} ${r*.85} 0 0 1 ${r*.5}-${r*.35}" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
 const hm_note=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse cx="0" cy="22" rx="9" ry="7" transform="rotate(-20 0 22)"/><rect x="6" y="-14" width="4" height="36"/><path d="M10-14c8 2 14 7 14 16-4-5-8-7-14-7z"/></g>`;
-const HART={reise:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#4cc9f0','#0f6e8c',id)}${hm_dots('#fff',.2)}
+const HART={mix:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#7b2ff7','#f107a3',id)}${hm_dots('#fff',.22)}
+<g class="hm-bob"><g transform="translate(70 80) rotate(-14 70 70)"><rect width="140" height="140" rx="28" fill="#fff"/>${[[35,35],[105,35],[70,70],[35,105],[105,105]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#7b2ff7"/>`).join('')}</g></g>
+<g class="hm-bob" style="animation-delay:.6s"><g transform="translate(170 205) rotate(16 50 50)"><rect width="96" height="96" rx="20" fill="#ffe66d"/>${[[26,26],[70,70],[48,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#17162b"/>`).join('')}</g></g>
+${hm_note(40,250,1.3,'#fff')}${hm_note(250,40,1,'#ffe66d')}
+<g fill="#fff" opacity=".9"><path d="M40 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M255 160l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>`,
+reise:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#4cc9f0','#0f6e8c',id)}${hm_dots('#fff',.2)}
 <path d="M-10 250 Q60 170 140 230 T310 210 V400 H-10Z" fill="#0b5a73" opacity=".55"/><path d="M-10 270 Q90 220 180 260 T310 250 V400 H-10Z" fill="#08465a" opacity=".7"/>
 ${[[45,'60er','#ffd23f'],[150,'80er','#ff5d73'],[255,'00er','#a463f2']].map(([x,t,c])=>`<g><rect x="${x-2}" y="120" width="4" height="150" fill="#fff" opacity=".8"/><rect x="${x-30}" y="104" width="60" height="30" rx="8" fill="${c}"/><text x="${x}" y="125" text-anchor="middle" font-weight="900" font-size="17" fill="#17162b" font-family="system-ui">${t}</text></g>`).join('')}
 <rect x="-10" y="282" width="320" height="6" fill="#d9d5ea"/>${Array.from({length:14},(_,k)=>`<rect x="${k*24-6}" y="288" width="12" height="8" rx="2" fill="#5c3d2e"/>`).join('')}
@@ -1398,6 +1434,7 @@ const HG=[
 {id:'buzz',l1:'Team',l2:'Buzzer',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['team'],c:'#2747c9',txt:'Zwei Teams, ein Handy in der Mitte. Wer den Song zuerst erkennt, haut auf seinen Buzzer. Zu früh gedrückt? Minuspunkt!',t:'10 Min.'},
 {id:'bingo',l1:'Musik',l2:'Bingo',hl:'#e63946',badge:['🔥','#ffe1d6','BELIEBT'],pl:['mp','team'],c:'#f77f00',txt:'Das Rad zeigt eine Kategorie, z. B. Jahrzehnt oder Künstler. Wer richtig liegt, kreuzt ein Feld an. Wer zuerst eine Reihe voll hat, ruft BINGO! Spielbar mit mehreren Handys, an einem Handy oder auf Papier.',t:'15–20 Min.'},
 {id:'reise',l1:'Jahrzehnt',l2:'Reise',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#0f8b8d',txt:'Eine Zugfahrt durch die Musikgeschichte: Du startest in den 60ern. Erkennst du den Song, geht es ein Jahrzehnt weiter. Falsch? Dann ein Jahrzehnt zurück und ein Herz weg. Schaffst du es mit 3 Herzen bis ins Ziel?',t:'5–10 Min.'},
+{id:'mix',l1:'Zufalls',l2:'Mix',hl:'#ffe66d',dark:1,badge:['🎲','#efe3ff','ZUFALL'],pl:['1','mp'],c:'#9b1fe8',txt:'Der Würfel entscheidet: Jede Runde kommt aus einem anderen Spiel, mal Jahr raten, mal Künstler raten, mal Quiz oder Sekunden-Raten. So wird es nie langweilig. Geht allein und mit mehreren Handys.',t:'5–10 Min.'},
 {id:'quiz',l1:'Absurdes',l2:'Quiz',hl:'#ff4d8d',pl:['1','mp'],c:'#3d5af1',txt:'Absurde Fragen und überraschende Fakten rund um die Songs. Vier Antworten, eine stimmt.',t:'5 Min.'},
 {id:'year',l1:'Welches',l2:'Jahr?',hl:'#ff5d73',pl:['1','mp'],c:'#0b7a75',txt:'Song hören, Erscheinungsjahr raten. Leicht mit Auswahl, mittel und schwer zum Eintippen, mit Extrapunkten für das exakte Jahr.',t:'5 Min.'},
 {id:'artist',l1:'Wer',l2:'singt?',hl:'#a463f2',pl:['1','mp'],c:'#3a1c71',txt:'Du siehst den Songtitel und wählst, wer ihn singt. Je schwerer, desto mehr Namen zur Auswahl.',t:'5 Min.'}];
@@ -1405,15 +1442,17 @@ let HF='all',HCUR=null,VIEW='home',HFAV=[];try{HFAV=JSON.parse(ls.g('hd_fav')||'
 const HFL=[['all','Alle',''],['1','Allein','<svg viewBox="0 0 24 24" fill="none" stroke="#3d5af1" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-3.7 3.5-5.6 7-5.6s6.3 1.9 7 5.6"/></svg>'],['mp','Mehrere Handys','<svg viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="8" height="15" rx="2"/><rect x="13" y="6" width="8" height="15" rx="2"/></svg>'],['team','An einem Handy','<svg viewBox="0 0 24 24" fill="none" stroke="#f77f00" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-3.3 2.8-5 6-5s5.5 1.7 6 5M10 20c.5-3.3 2.8-5 6-5s5.5 1.7 6 5"/></svg>'],['fav','Favoriten','<svg viewBox="0 0 24 24" fill="#e63946"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 6.9 4.5c2 0 3.6 1.1 5.1 2.9 1.5-1.8 3.1-2.9 5.1-2.9 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>']];
 const hmHeart=on=>`<svg viewBox="0 0 24 24" fill="${on?'#e63946':'none'}" stroke="#e63946" stroke-width="2.2"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.8 4.8 7.1 4.8c1.9 0 3.4 1 4.9 2.7 1.5-1.7 3-2.7 4.9-2.7 3.3 0 5.4 3.4 4 6.6C19 15.7 12 20 12 20z"/></svg>`;
 function menu(){newQ();VIEW='home';HCUR=null;
-app.innerHTML=`<div class="hm"><div class="hm-tb"><button class="hm-ib" onclick="fsView()" aria-label="Lieblingssongs"><svg viewBox="0 0 24 24" fill="${cfg.favOnly?'#e63946':'none'}" stroke="${cfg.favOnly?'#e63946':'currentColor'}" stroke-width="2.1"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.8 4.8 7.1 4.8c1.9 0 3.4 1 4.9 2.7 1.5-1.7 3-2.7 4.9-2.7 3.3 0 5.4 3.4 4 6.6C19 15.7 12 20 12 20z"/></svg></button><button class="hm-ib" onclick="stView()" aria-label="Statistik und Abzeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><button class="hm-ib" onclick="setView()" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-<div class="hm-h"><span class="disc"></span>Hit-Duell<i>.</i></div>
+clearInterval(HXT);app.innerHTML=`<div class="hm"><div class="hx"><div class="hx-top"><div class="hx-logo">Hit-Duell<i>.</i></div><div class="hx-grp"><button aria-label="Spiel suchen" onclick="const q=document.getElementById('hmq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus(),350)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg></button><button aria-label="Lieblingssongs" onclick="fsView()"><svg viewBox="0 0 24 24" fill="${cfg.favOnly?'#ff4d6d':'none'}" stroke="${cfg.favOnly?'#ff4d6d':'currentColor'}" stroke-width="2.2"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.8 4.8 7.1 4.8c1.9 0 3.4 1 4.9 2.7 1.5-1.7 3-2.7 4.9-2.7 3.3 0 5.4 3.4 4 6.6C19 15.7 12 20 12 20z"/></svg></button><button aria-label="Statistik und Abzeichen" onclick="stView()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><button aria-label="Einstellungen" onclick="setView()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
+<div class="hx-track" id="hxt">${HXS.map(([id,ti,le],k)=>`<div class="hx-s${k?'':' act'}"><div class="hx-art">${HART[id]('x'+id)}</div><div class="hx-cap"><div class="hx-big">${ti.split(/[- ]/).map(w=>`<span>${w}</span>`).join('')}</div><div class="hx-lead">${le}</div><button class="hx-play" onclick="hmOpen('${id}')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>Spielen</button></div></div>`).join('')}</div>
+<div class="hx-dots" id="hxd">${HXS.map((s,k)=>`<button aria-label="${s[1]}" class="${k?'':'on'}" onclick="hxGo(${k})"></button>`).join('')}</div></div>
 <div class="hm-sp" role="button" tabindex="0" onclick="${SP.on?'setView()':'login()'}"><span class="dot ${SP.on?'ok':''}"></span>${SP.on?'Spotify verbunden':'Hörproben-Modus · <u>Mit Spotify verbinden</u>'}</div>
-<label class="hm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="hmq" type="search" placeholder="Spiel suchen" oninput="hmGrid()" autocomplete="off"></label>
+<button class="hx-rnd" id="hxr" onclick="hmRoll()"><span class="dice">🎲</span><span><b>Überrasch mich!</b><small>Der Würfel sucht ein Spiel für dich aus</small></span></button>
+<div class="hx-sect">🎮 Alle Spiele</div><label class="hm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="hmq" type="search" placeholder="Spiel suchen" oninput="hmGrid()" autocomplete="off"></label>
 <div class="hm-f" id="hmf"></div><div class="hm-g" id="hmg"></div>
 <div class="hm-links"><button onclick="board()">🏆 Bestenliste</button><button onclick="tut()">📖 Anleitung</button></div>
 <p class="mut" style="text-align:center;font-size:.8rem;margin:16px 0 0">Version ${APPV}</p><div style="height:120px"></div></div>
 <div class="hm-dock"><button class="hm-pill" onclick="mpHome(1)"><svg viewBox="0 0 24 24" fill="none" stroke="#c91f63" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.2c2.3.3 3.8 2 4.2 4.8"/></svg>Raum beitreten</button><button class="hm-pill hm-r" aria-label="App teilen" onclick="hmShare()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button></div>
-<div class="hm-sbg" id="hmsbg" onclick="hmClose()"></div><div class="hm-sheet" id="hmsh" role="dialog" aria-modal="true"></div>`;hmGrid()}
+<div class="hm-sbg" id="hmsbg" onclick="hmClose()"></div><div class="hm-sheet" id="hmsh" role="dialog" aria-modal="true"></div>`;hmGrid();hxInit()}
 function hmGrid(){const f=document.getElementById('hmf'),g=document.getElementById('hmg');if(!f||!g)return;
 f.innerHTML=HFL.map(x=>`<button class="hm-fc ${HF==x[0]?'on':''}" onclick="HF='${x[0]}';hmGrid()">${x[2]}${x[1]}</button>`).join('');
 const s=((document.getElementById('hmq')||{}).value||'').toLowerCase().trim();
@@ -1431,7 +1470,7 @@ let set='';if(id!='bingo'){
 if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
 if(id!='reise')set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
 if(id!='intro'&&id!='buzz'&&id!='reise')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
-const mp=['time','quiz','year','artist'].includes(id);
+const mp=['time','quiz','year','artist','mix'].includes(id);
 sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${x.l1} ${x.l2}</h2>
 <div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
 <div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="setView()"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>
@@ -1553,6 +1592,34 @@ if(p.bingo){const b=p.bingo,names=(b.won||[]).map(k=>(b.names||{})[k]||'?');app.
 const st=p.st||[];app.innerHTML=`<div class="tvw">${tvHead('Siegerehrung')}<div class="tvc"><div class="tvbig">Siegerehrung</div><div class="tvpod">${st.slice(0,3).map((x,k)=>`<div style="font-size:${k?2.2:3.6}rem">${['🥇','🥈','🥉'][k]} ${esc(x.name)} <small>${x.pts}</small></div>`).join('')}</div>${st.length>3?`<ol class="tvlb" start="4" style="max-width:520px;margin:20px auto 0">${st.slice(3).map(x=>`<li><span>${esc(x.name)}</span><b>${x.pts}</b></li>`).join('')}</ol>`:''}</div></div>`;tvConf()}
 function tvConf(){try{bgConf()}catch(e){}}
 function tvBs(p){TV.view='bs';clearInterval(TV.cd);bmLvl(p);BG.busy=false;app.innerHTML=`<div class="tvw">${tvHead('Bingo · Runde '+p.round)}<div class="tvc tvbg">${bgStage()}<p class="tvs" id="bga">${cfg.banim=='slot'?'🎰 Die Walze startet gleich …':'🎡 Das Rad wird gleich gedreht …'}</p></div></div>`;if(cfg.banim=='slot')bgPlace(BG.reel%5)}
+
+
+/* ---------- Leiste mit beliebten Spielen + Zufall ---------- */
+const HXS=[['time','Zeitleiste','Ordne die Songs in die richtige Reihenfolge.'],['bingo','Musik-Bingo','Rad drehen, raten, Reihe vollmachen. Wer ruft zuerst BINGO?'],['intro','Sekunden-Raten','Erkennst du den Song nach nur einer Sekunde?'],['reise','Jahrzehnt-Reise','Mit dem Zug von den 60ern bis heute.'],['mix','Zufalls-Mix','Jede Runde ein anderes Spiel. Der Würfel entscheidet.']];
+let HXT=null,HXI=0,HXP=0;
+function hxInit(){HXI=0;const t=document.getElementById('hxt');if(!t||!t.addEventListener)return;
+t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(k!==HXI){HXI=k;hxMark()}},{passive:true});
+const hold=()=>{HXP=Date.now()+7000};['touchstart','pointerdown','wheel'].forEach(e=>t.addEventListener(e,hold,{passive:true}));
+HXT=setInterval(()=>{const tt=document.getElementById('hxt');if(!tt){clearInterval(HXT);return}if(Date.now()<HXP||document.hidden||HCUR||matchMedia('(prefers-reduced-motion: reduce)').matches)return;hxGo((HXI+1)%HXS.length)},5000)}
+function hxMark(){document.querySelectorAll('.hx-s').forEach((s,k)=>s.classList.toggle('act',k==HXI));document.querySelectorAll('#hxd button').forEach((d,k)=>d.classList.toggle('on',k==HXI))}
+function hxGo(k){HXI=k;const t=document.getElementById('hxt');if(t)t.scrollTo({left:k*t.clientWidth,behavior:'smooth'});hxMark()}
+function hmRoll(){const b=document.getElementById('hxr');if(b)b.classList.add('roll');const pool=HG.filter(g=>g.id!='mix');const g=pool[Math.floor(Math.random()*pool.length)];
+setTimeout(()=>{if(b)b.classList.remove('roll');toast('<span class="tbi">🎲</span><span><small>Der Würfel sagt</small><b>'+g.l1+' '+g.l2+'</b></span>');hmOpen(g.id)},650)}
+
+/* ---------- Zufalls-Mix (Solo) ---------- */
+const MXN={year:'Jahr raten',artist:'Künstler raten',quiz:'Quiz',intro:'Sekunden-Raten'};
+const MIX={on:false,ms:[]};
+function mixStart(){const n=cfg.len;note='';OKC=0;const subs=['year','artist','quiz','intro'];let seq=[];while(seq.length<n)seq=seq.concat(sh(subs.slice()));seq=seq.slice(0,n);
+const nq=seq.filter(x=>x=='quiz').length,ns=n-nq;
+const okq=f=>QZ2.filter(z=>{const s=SK[z[0]+'|'+z[1]];return s&&f(s)});let qs=okq(fit);if(qs.length<nq)qs=okq(s=>cfg.eras.has(dec(s)));if(qs.length<nq)qs=QZ2.filter(z=>SK[z[0]+'|'+z[1]]);
+const QQ=pick(qs,z=>z[0]+'|'+z[1]+'|'+z[2],nq,'quiz',z=>z[0]+'|'+z[1]);
+let g=S.filter(fit);if(g.length<ns+1){g=S.filter(s=>cfg.eras.has(dec(s)));note='Für diese Auswahl gibt es zu wenige Songs, deshalb sind alle Stile und Sprachen gemischt.'}
+const SS=pick(g,s=>s[0]+'|'+s[1],ns,'mix');
+const pr=seq.map(m=>[m,m=='quiz'?QQ.shift():SS.shift()]).filter(x=>x[1]);
+q=pr.map(x=>x[1]);MIX.ms=pr.map(x=>x[0]);MIX.on=true;i=0;pts=0;tl=[];LIV=LIVMAX=0;mixAsk()}
+function mixAsk(){const m=MIX.ms[i];cfg.mode=m;newQ();const my=QID;
+app.innerHTML=`${bk()}<div class="top"><span>Runde ${i+1} von ${q.length}</span><span>${pts} Punkte</span></div><div class="mixs"><div class="mixd">🎲</div><div class="mut">Nächstes Spiel</div><div class="mixn">${MXN[m]}</div></div>`;
+setTimeout(()=>{if(QID!==my)return;m=='quiz'?qask():m=='intro'?iask():ask()},1200)}
 
 boot();
 </script></body></html>
