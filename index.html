@@ -100,6 +100,42 @@ button:disabled{opacity:.55;cursor:default}button.sel{border-color:var(--ac);opa
 .bzm{padding:12px 16px;text-align:center;background:var(--card);border-top:2px solid var(--bd);border-bottom:2px solid var(--bd)}.bzm .row{justify-content:center}.bzm .row>button{flex:1}.bzm .row>button[style*='width:auto']{flex:none}
 .bzf{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mut);font-size:.85rem}.bzf .bk{margin:0}
 .bzc{font-size:3.2rem;font-weight:900;color:var(--ac)}.bzl{font-size:1.25rem;font-weight:800}
+.hm-tb{display:flex;justify-content:flex-end;gap:4px;margin:-6px -6px 0}
+.hm-ib{width:46px;height:46px;margin:0;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--fg)}.hm-ib svg{width:26px;height:26px}
+.hm-h{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:2px 0 6px;display:flex;align-items:center;gap:12px}.hm-h i{font-style:normal;color:var(--ac);margin-left:-12px}
+.hm-sp{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--mut);margin:0 0 14px;cursor:pointer}.hm-sp u{color:var(--ac);text-decoration:none;font-weight:700}
+.hm-search{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--bd);border-radius:30px;padding:0 18px;height:54px}.hm-search svg{width:22px;flex:none}
+.hm-search input{border:0;background:none;font:inherit;font-size:17px;width:100%;outline:none;color:var(--fg);margin:0;padding:0;box-shadow:none}
+.hm-f{display:flex;gap:10px;margin:14px -16px 16px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none}.hm-f::-webkit-scrollbar{display:none}
+.hm-fc{flex:none;width:auto;margin:0;display:flex;align-items:center;gap:8px;border:0;background:var(--card);border-radius:24px;padding:10px 16px;font-size:15px;box-shadow:0 2px 10px rgba(23,22,43,.12);white-space:nowrap}
+.hm-fc.on{background:var(--fg);color:#fff}.hm-fc svg{width:20px;height:20px}
+.hm-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hm-c{position:relative;aspect-ratio:.74;border-radius:28px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--bd),0 8px 18px rgba(23,22,43,.14);transition:transform .15s;color:#fff;-webkit-user-select:none;user-select:none}
+.hm-c:active{transform:scale(.97)}.hm-art{position:absolute;inset:0}.hm-art svg,.hm-hero svg{width:100%;height:100%;display:block}
+.hm-shade{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.hm-b{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:6px;background:#fff;color:#17162b;border-radius:20px;padding:4px 11px 4px 4px;font-size:11px;font-weight:800;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.hm-b i{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px}
+.hm-fav{position:absolute;top:11px;right:11px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer}.hm-fav svg{width:19px;height:19px}
+.hm-t{position:absolute;left:8px;right:8px;bottom:15px;text-align:center;font-weight:900;text-transform:uppercase;line-height:.95;text-shadow:0 2px 0 rgba(0,0,0,.25);letter-spacing:-.3px}
+.hm-t .l1{display:block;font-size:18px}.hm-t .l2{display:block;font-size:29px;margin-top:3px}.hm-t .l2 span{display:inline-block;padding:1px 7px 2px;border-radius:6px;transform:rotate(-2deg)}
+.hm-links{display:flex;gap:10px;margin-top:22px}.hm-links button{margin:0;text-align:center;font-weight:600}
+.hm-dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:5}
+.hm-pill{pointer-events:auto;width:auto;margin:0;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ac);border-radius:32px;height:60px;padding:0 24px;font-size:17px;font-weight:700;box-shadow:0 6px 24px rgba(23,22,43,.2)}
+.hm-pill.hm-r{width:60px;padding:0;justify-content:center;border-color:var(--bd)}.hm-pill svg{width:25px;height:25px}
+.hm-sbg{position:fixed;inset:0;background:rgba(23,22,43,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}.hm-sbg.op{opacity:1;pointer-events:auto}
+.hm-sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:31;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 16px);max-height:90vh;overflow:auto;overscroll-behavior:contain}
+.hm-sheet.op{transform:none}.hm-hero{height:170px;position:relative;overflow:hidden}
+.hm-grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}
+.hm-in{padding:14px 18px 0}.hm-in h2{margin:0 0 4px;font-size:1.6rem;font-weight:900;text-transform:uppercase}.hm-in p{margin:0 0 6px}
+.hm-meta{color:var(--mut);font-size:.9rem;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.hm-sl{font-weight:800;margin:14px 0 8px}
+.hm-selr{display:flex;align-items:center;gap:10px;border:2px solid var(--bd);border-radius:14px;padding:10px 14px;cursor:pointer}.hm-selr span{flex:1;font-size:.95rem}.hm-selr small{display:block;color:var(--mut)}.hm-selr b{color:var(--ac);white-space:nowrap}
+.hm-cta{margin:18px 0 0;border:0;border-radius:18px;height:58px;font-size:1.15rem;font-weight:800;color:#fff;text-align:center}
+.hm-cta2{margin-top:10px;background:var(--card);color:var(--fg);border:2px solid var(--ac)}
+.hm-x{margin:10px 0 0;border:0;background:var(--bg);border-radius:16px;height:50px;font-weight:700;text-align:center}
+@keyframes hmspin{to{transform:rotate(360deg)}}@keyframes hmbob{50%{transform:translateY(-6px)}}@keyframes hmpulse{50%{transform:scale(1.06)}}
+.hm-spin{animation:hmspin 6s linear infinite;transform-origin:center;transform-box:fill-box}.hm-bob{animation:hmbob 2.4s ease-in-out infinite}.hm-pulse{animation:hmpulse 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){.hm-spin,.hm-bob,.hm-pulse{animation:none}}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -633,7 +669,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.13';
+const APPV='4.14';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -643,14 +679,14 @@ s.onerror=()=>rej(new Error('Multiplayer konnte nicht geladen werden. Prüfe die
 function mpErr(m,info){const el=document.getElementById('mpm');if(el){el.textContent=m||'';el.className=info?'mut':'err'}}
 function mpName(){const el=document.getElementById('mpn');const n=((el&&el.value)||'').trim().slice(0,20);if(!n){mpErr('Bitte gib zuerst deinen Namen ein.');return ''}ls.s('hd_name',n);return n}
 function mpMus(v){const n=document.getElementById('mpn');if(n&&n.value.trim())ls.s('hd_name',n.value.trim().slice(0,20));cfg.mpmus=v;mpHome()}
-function mpHome(){newQ();clearInterval(BG.cd);
+function mpHome(jo){newQ();clearInterval(BG.cd);
 if(!sbOn()){app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Dafür muss die Online-Verbindung (Supabase) eingerichtet sein.</p><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;return}
 const m=cfg.mode;
-app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.</p>
+app.innerHTML=`<h1>${jo?'Raum beitreten':'Multiplayer'}</h1><p class="mut">${jo?'Gib den 4-stelligen Code ein, den dir der Gastgeber zeigt, oder öffne seinen Einladungslink.':'Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.'}</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
-${m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
+${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button></div>
-<p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
+<p id="mpm" class="err" aria-live="polite"></p>${m=='bingo'&&!jo?'<button class="ghost" onclick="bgStart()">← Zurück zum Bingo-Menü</button>':'<button class="ghost" onclick="menu()">Zurück zum Menü</button>'}`}
 async function mpConnect(code,host,name){
 await loadSBJS();if(!SBC)SBC=window.supabase.createClient(SB_URL,SB_KEY);
 Object.assign(MP,{music:host?MP.music:'host',on:true,host,code,name,players:{},names:{},hostHere:false,pid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())});
@@ -1051,23 +1087,9 @@ addEventListener('touchend',()=>{if(y0===null)return;if(d>110)hardReload();else 
 const link=(c,lbl,rv)=>{PL=c;
 const tm=(!rv&&cfg.timer)?`<div id="tm" class="tm" aria-live="off"><div class="tmb"><i style="width:100%"></i></div><span>${cfg.timer} Sek.</span></div>`:'';
 return `<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">▶ ${lbl||(SP.on?'Song abspielen':'Hörprobe abspielen')}</button><button class="ghost" onclick="pz()">⏸ Pause</button></div><div id="pm" class="mut" aria-live="polite"></div>`+tm};
-function menu(){newQ();
-const M=[["time","Zeitleiste","Ordne jeden Song an der richtigen Stelle ein"],["year","Jahr raten","In welchem Jahr erschien der Song?"],["artist","Künstler raten","Wer singt den Song?"],["quiz","Quiz","Absurde Fragen und Fakten rund um die Songs"],["intro","Sekunden-Raten","Erkennst du den Song nach 1 Sekunde?"],["buzz","Team-Buzzer","Zwei Teams an einem Handy, wer zuerst drückt"],["bingo","Bingo","Rad drehen, Kategorie raten, Reihe vollmachen"]];
-app.innerHTML=`<h1><span class="disc"></span>Hit-Duell</h1><p class="mut">Das Musikquiz für Zuhause. Songs hörst du über Spotify.</p><div id="sps">${spStatus()}</div>
-<h2>Spielmodus</h2>${M.map(m=>`<button class="${cfg.mode==m[0]?"on":""}" onclick="setc('mode','${m[0]}')"><b>${m[1]}</b><br><small>${m[2]}</small></button>`).join("")}
-<h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
-<h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
-<h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
-${cfg.mode=='bingo'?'<p class="mut" style="margin:14px 0 0">Stufe, Animation und ob ihr mit Papier, an einem Handy oder im Multiplayer spielt, wählst du nach dem Start.</p>':`${cfg.mode=='buzz'?'':`<h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${cfg.diff==d?"on":""}" onclick="setc('diff','${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>`}
-<h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${cfg.len==n?"on":""}" onclick="setc('len',${n})">${n} ${cfg.mode=="quiz"?"Fragen":"Songs"}</button>`).join("")}</div>
-${cfg.mode=='intro'||cfg.mode=='buzz'?'':`<h2>Zeitlimit</h2><div class="chips">${TL.map(t=>`<button class="chip ${cfg.timer==t?"on":""}" onclick="setc('timer',${t})">${t?t+" Sek.":"Aus"}</button>`).join("")}</div>`}
-${cfg.timer&&cfg.mode!='intro'&&cfg.mode!='buzz'?`<p class="mut" style="margin:8px 0 0">Songs starten mitten im Song statt am Anfang und stoppen, wenn die Zeit abläuft.</p>`:""}
-`}
-<p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs</p>
-<button class="ghost" style="margin-top:12px" onclick="stView()">📊 Statistik &amp; Abzeichen · ${esc(stName())}</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><button class="ghost" onclick="hardReload()">🔄 App neu laden</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p><div style="height:150px"></div><button class="fab fab2" onclick="mpHome()" aria-label="Multiplayer" title="Multiplayer">👥</button><button class="fab" onclick="start()" aria-label="Spiel starten" title="Spiel starten"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></svg></button>`}
-function setc(k,v){cfg[k]=v;menu()}
-function togG(j){if(!j)cfg.genres.clear();else{const g=G[j];cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g)}menu()}
-function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);menu()}
+function setc(k,v){cfg[k]=v;rr()}
+function togG(j){if(!j)cfg.genres.clear();else{const g=G[j];cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g)}rr()}
+function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);rr()}
 function tut(){app.innerHTML=`<h1>Anleitung</h1>
 <ol><li><b>Spotify verbinden:</b> Tippe im Menü einmal auf „Mit Spotify verbinden“ und melde dich an. Danach startet „Song abspielen“ den Song direkt. Am Laptop oder Tablet läuft er im Browser, am Handy auf deinem geöffneten Spotify. Ohne Verbindung spielt die App eine 30-Sekunden-Hörprobe direkt im Spiel, ganz ohne Anmeldung.</li>
 <li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
@@ -1277,6 +1299,111 @@ function bzEnd(){newQ();const [a,b]=BZ.sc,w=a==b?-1:a>b?0:1;
 app.innerHTML=`<h1>Ergebnis</h1><div class="card" style="text-align:center">${w<0?'<div style="font-size:2rem;font-weight:800">🤝 Unentschieden!</div>':`<div style="font-size:2rem;font-weight:800">🏆 ${esc(BZ.names[w])} gewinnt!</div>`}
 <p style="font-size:1.4rem;margin:12px 0 0">🔴 ${esc(BZ.names[0])} <b>${a}</b> : <b>${b}</b> ${esc(BZ.names[1])} 🔵</p></div>
 <button class="go" style="margin-top:0" onclick="bzGo()">Revanche</button><button class="ghost" onclick="bzSetup()">Teams ändern</button><button class="ghost" onclick="menu()">Zurück zum Menü</button>`}
+
+const hm_bg=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="300" height="400" fill="url(#${id})"/>`;
+const hm_dots=(c,o)=>Array.from({length:18},(_,k)=>`<circle cx="${(k*67)%300}" cy="${(k*113)%260}" r="${2+(k%3)}" fill="${c}" opacity="${o}"/>`).join('');
+const hm_vinyl=(x,y,r,lab)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#141320"/><circle cx="${x}" cy="${y}" r="${r*.82}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.64}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.36}" fill="${lab}"/><circle cx="${x}" cy="${y}" r="${r*.07}" fill="#141320"/><path d="M${x-r*.7} ${y-r*.45}a${r*.85} ${r*.85} 0 0 1 ${r*.5}-${r*.35}" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+const hm_note=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse cx="0" cy="22" rx="9" ry="7" transform="rotate(-20 0 22)"/><rect x="6" y="-14" width="4" height="36"/><path d="M10-14c8 2 14 7 14 16-4-5-8-7-14-7z"/></g>`;
+const HART={
+time:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#ff9a3c','#e8432e',id)}${hm_dots('#fff',.18)}
+<path d="M-10 230 C80 200 220 260 310 220" stroke="#fff" stroke-width="7" fill="none" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>
+${[[45,210,'#ffd23f','1975'],[150,222,'#3ec1d3','1989'],[255,215,'#a463f2','2004']].map(([x,y,c,t],k)=>`<g class="hm-bob" style="animation-delay:${k*.4}s"><rect x="${x-42}" y="${y-110}" width="84" height="96" rx="12" fill="#fff" transform="rotate(${[-6,3,-3][k]} ${x} ${y-60})"/>${hm_vinyl(x,y-72,30,c)}<text x="${x}" y="${y-20}" text-anchor="middle" font-weight="900" font-size="16" fill="#17162b" font-family="system-ui">${t}</text></g>`).join('')}
+<circle cx="150" cy="232" r="9" fill="#fff"/></svg>`,
+year:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#2ec4b6','#0b7a75',id)}${hm_dots('#fff',.15)}
+<g class="hm-bob"><rect x="60" y="55" width="180" height="190" rx="22" fill="#fff"/><rect x="60" y="55" width="180" height="52" rx="22" fill="#ff5d73"/><rect x="60" y="85" width="180" height="22" fill="#ff5d73"/>
+<rect x="95" y="40" width="12" height="34" rx="6" fill="#17162b"/><rect x="193" y="40" width="12" height="34" rx="6" fill="#17162b"/>
+<text x="150" y="196" text-anchor="middle" font-weight="900" font-size="64" fill="#17162b" font-family="system-ui">19<tspan fill="#ff5d73">??</tspan></text></g>
+${hm_note(40,270,1.4,'#fff')}${hm_note(240,40,1,'#ffe66d')}</svg>`,
+artist:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#3a1c71','#1b0f3b',id)}
+<path d="M150 -10 L40 300 L260 300Z" fill="#ffe66d" opacity=".18"/><path d="M60 -10 L10 300 L120 300Z" fill="#ff5d9e" opacity=".14"/><path d="M240 -10 L180 300 L290 300Z" fill="#5de0ff" opacity=".14"/>
+<ellipse cx="150" cy="300" rx="120" ry="20" fill="#000" opacity=".35"/>
+<g class="hm-bob"><circle cx="150" cy="120" r="38" fill="#17162b"/><path d="M92 300c4-70 28-110 58-110s54 40 58 110z" fill="#17162b"/>
+<text x="150" y="137" text-anchor="middle" font-weight="900" font-size="48" fill="#ffe66d" font-family="system-ui">?</text></g>
+<g transform="rotate(-25 220 210)"><rect x="212" y="200" width="16" height="70" rx="6" fill="#c7c9d9"/><circle cx="220" cy="190" r="22" fill="#9aa0b8"/><circle cx="220" cy="190" r="22" fill="url(#m${id})"/></g>
+<defs><pattern id="m${id}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#5c6178"/></pattern></defs>
+${[[40,60],[260,90],[70,200],[250,250]].map(([x,y])=>`<path d="M${x} ${y-8}l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z" fill="#fff" opacity=".8"/>`).join('')}</svg>`,
+quiz:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#6c8cff','#3d5af1',id)}${hm_dots('#fff',.2)}
+<g class="hm-bob"><path d="M70 50h160a28 28 0 0 1 28 28v110a28 28 0 0 1-28 28h-80l-40 36 6-36h-46a28 28 0 0 1-28-28V78a28 28 0 0 1 28-28z" fill="#fff"/>
+<text x="150" y="185" text-anchor="middle" font-weight="900" font-size="120" fill="#3d5af1" font-family="system-ui">?</text></g>
+${hm_note(225,250,1.3,'#ffe66d')}${hm_note(40,30,1,'#fff')}
+<g transform="translate(30 250) rotate(-12)"><rect width="70" height="34" rx="10" fill="#ffe66d"/><text x="35" y="23" text-anchor="middle" font-weight="900" font-size="16" fill="#17162b" font-family="system-ui">A B C</text></g></svg>`,
+intro:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#ff4d8d','#b5179e',id)}${hm_dots('#fff',.18)}
+<g class="hm-pulse"><circle cx="150" cy="150" r="88" fill="#fff"/><circle cx="150" cy="150" r="74" fill="#ffe6f0"/>
+<rect x="138" y="44" width="24" height="18" rx="5" fill="#fff"/><rect x="132" y="34" width="36" height="14" rx="6" fill="#17162b"/>
+<path d="M150 150 L150 92" stroke="#17162b" stroke-width="7" stroke-linecap="round"/><path d="M150 92 A58 58 0 0 1 200 121 L150 150Z" fill="#ff4d8d"/>
+<circle cx="150" cy="150" r="9" fill="#17162b"/><text x="150" y="200" text-anchor="middle" font-weight="900" font-size="26" fill="#17162b" font-family="system-ui">1 s</text></g>
+<g transform="translate(40 262)">${Array.from({length:22},(_,k)=>`<rect x="${k*10}" y="${20-[6,12,20,9,26,14,30,18,8,24,12,28,16,6,22,10,26,14,8,18,12,6][k]}" width="6" height="${[6,12,20,9,26,14,30,18,8,24,12,28,16,6,22,10,26,14,8,18,12,6][k]*2}" rx="3" fill="#fff" opacity="${k<3?1:.45}"/>`).join('')}</g></svg>`,
+buzz:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" fill="#e63946"/><rect y="200" width="300" height="200" fill="#2747c9"/>
+<path d="M0 200 L300 200" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
+<g class="hm-pulse"><ellipse cx="150" cy="235" rx="92" ry="26" fill="#000" opacity=".25"/><rect x="62" y="186" width="176" height="46" rx="16" fill="#17162b"/>
+<ellipse cx="150" cy="186" rx="88" ry="24" fill="#2b2a3f"/><path d="M82 182 a68 60 0 0 1 136 0 z" fill="#ff3b3b"/><ellipse cx="150" cy="182" rx="68" ry="16" fill="#ff6b6b"/><ellipse cx="128" cy="150" rx="20" ry="9" fill="#fff" opacity=".5" transform="rotate(-20 128 150)"/></g>
+<g stroke="#ffe66d" stroke-width="6" stroke-linecap="round"><path d="M50 120l-24-14"/><path d="M42 160h-28"/><path d="M250 120l24-14"/><path d="M258 160h28"/></g>
+<text x="60" y="60" font-size="34" font-family="system-ui" fill="#fff" font-weight="900" opacity=".9">VS</text></svg>`,
+bingo:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${hm_bg('#ffd23f','#ff9f1c',id)}${hm_dots('#fff',.3)}
+<g transform="translate(150 132) scale(.78)"><g class="hm-spin">${['#e63946','#2a9d8f','#3d5af1','#b5179e','#f77f00'].map((c,k)=>{const a=k*72*Math.PI/180,b=(k+1)*72*Math.PI/180;return `<path d="M0 0 L${(90*Math.sin(a)).toFixed(1)} ${(-90*Math.cos(a)).toFixed(1)} A90 90 0 0 1 ${(90*Math.sin(b)).toFixed(1)} ${(-90*Math.cos(b)).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="4"/>`}).join('')}</g><circle r="16" fill="#fff"/><path d="M-10 -100 L10 -100 L0 -80Z" fill="#17162b"/></g>
+<g transform="translate(104 200) rotate(-4) scale(.64)"><rect width="144" height="144" rx="14" fill="#fff"/>${Array.from({length:16},(_,k)=>{const x=10+(k%4)*32,y=10+Math.floor(k/4)*32,c=['#e63946','#2a9d8f','#3d5af1','#b5179e','#f77f00'][(k*3)%5],hit=[0,5,10,15,3,6].includes(k);return `<rect x="${x}" y="${y}" width="28" height="28" rx="6" fill="${c}" opacity=".85"/>${hit?`<path d="M${x+6} ${y+6}l16 16M${x+22} ${y+6}l-16 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`:''}`}).join('')}</g></svg>`,
+};
+
+
+/* ---------- Startseite im Kachel-Layout ---------- */
+const HG=[
+{id:'time',l1:'Zeitleiste',l2:'Ordnen',hl:'#17162b',badge:['🔥','#ffe1d6','BELIEBT'],pl:['1','mp'],c:'#e8432e',txt:'Ordne jeden Song an der richtigen Stelle in deiner Zeitleiste ein. Wer zusätzlich das genaue Jahr kennt, holt Bonuspunkte.',t:'5–10 Min.'},
+{id:'intro',l1:'Sekunden',l2:'Raten',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['1'],c:'#b5179e',txt:'Der Song läuft nur 1 Sekunde. Erkannt? 4 Punkte! Sonst mehr hören: 2, 4 oder 8 Sekunden, mit jeweils weniger Punkten.',t:'3–5 Min.'},
+{id:'buzz',l1:'Team',l2:'Buzzer',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['team'],c:'#2747c9',txt:'Zwei Teams, ein Handy in der Mitte. Wer den Song zuerst erkennt, haut auf seinen Buzzer. Zu früh gedrückt? Minuspunkt!',t:'10 Min.'},
+{id:'bingo',l1:'Musik',l2:'Bingo',hl:'#e63946',badge:['🔥','#ffe1d6','BELIEBT'],pl:['mp','team'],c:'#f77f00',txt:'Das Rad zeigt eine Kategorie, z. B. Jahrzehnt oder Künstler. Wer richtig liegt, kreuzt ein Feld an. Wer zuerst eine Reihe voll hat, ruft BINGO! Spielbar mit mehreren Handys, an einem Handy oder auf Papier.',t:'15–20 Min.'},
+{id:'quiz',l1:'Absurdes',l2:'Quiz',hl:'#ff4d8d',pl:['1','mp'],c:'#3d5af1',txt:'Absurde Fragen und überraschende Fakten rund um die Songs. Vier Antworten, eine stimmt.',t:'5 Min.'},
+{id:'year',l1:'Welches',l2:'Jahr?',hl:'#ff5d73',pl:['1','mp'],c:'#0b7a75',txt:'Song hören, Erscheinungsjahr raten. Leicht mit Auswahl, mittel und schwer zum Eintippen, mit Extrapunkten für das exakte Jahr.',t:'5 Min.'},
+{id:'artist',l1:'Wer',l2:'singt?',hl:'#a463f2',pl:['1','mp'],c:'#3a1c71',txt:'Du siehst den Songtitel und wählst, wer ihn singt. Je schwerer, desto mehr Namen zur Auswahl.',t:'5 Min.'}];
+let HF='all',HCUR=null,VIEW='home',HFAV=[];try{HFAV=JSON.parse(ls.g('hd_fav')||'[]')}catch(e){}
+const HFL=[['all','Alle',''],['1','Allein','<svg viewBox="0 0 24 24" fill="none" stroke="#3d5af1" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-3.7 3.5-5.6 7-5.6s6.3 1.9 7 5.6"/></svg>'],['mp','Mehrere Handys','<svg viewBox="0 0 24 24" fill="none" stroke="#2a9d8f" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="8" height="15" rx="2"/><rect x="13" y="6" width="8" height="15" rx="2"/></svg>'],['team','An einem Handy','<svg viewBox="0 0 24 24" fill="none" stroke="#f77f00" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-3.3 2.8-5 6-5s5.5 1.7 6 5M10 20c.5-3.3 2.8-5 6-5s5.5 1.7 6 5"/></svg>'],['fav','Favoriten','<svg viewBox="0 0 24 24" fill="#e63946"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 6.9 4.5c2 0 3.6 1.1 5.1 2.9 1.5-1.8 3.1-2.9 5.1-2.9 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>']];
+const hmHeart=on=>`<svg viewBox="0 0 24 24" fill="${on?'#e63946':'none'}" stroke="#e63946" stroke-width="2.2"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.8 4.8 7.1 4.8c1.9 0 3.4 1 4.9 2.7 1.5-1.7 3-2.7 4.9-2.7 3.3 0 5.4 3.4 4 6.6C19 15.7 12 20 12 20z"/></svg>`;
+function menu(){newQ();VIEW='home';HCUR=null;
+app.innerHTML=`<div class="hm"><div class="hm-tb"><button class="hm-ib" onclick="stView()" aria-label="Statistik und Abzeichen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><button class="hm-ib" onclick="setView()" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="hm-h"><span class="disc"></span>Hit-Duell<i>.</i></div>
+<div class="hm-sp" role="button" tabindex="0" onclick="${SP.on?'setView()':'login()'}"><span class="dot ${SP.on?'ok':''}"></span>${SP.on?'Spotify verbunden':'Hörproben-Modus · <u>Mit Spotify verbinden</u>'}</div>
+<label class="hm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="hmq" type="search" placeholder="Spiel suchen" oninput="hmGrid()" autocomplete="off"></label>
+<div class="hm-f" id="hmf"></div><div class="hm-g" id="hmg"></div>
+<div class="hm-links"><button onclick="board()">🏆 Bestenliste</button><button onclick="tut()">📖 Anleitung</button></div>
+<p class="mut" style="text-align:center;font-size:.8rem;margin:16px 0 0">Version ${APPV}</p><div style="height:120px"></div></div>
+<div class="hm-dock"><button class="hm-pill" onclick="mpHome(1)"><svg viewBox="0 0 24 24" fill="none" stroke="#c91f63" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.2c2.3.3 3.8 2 4.2 4.8"/></svg>Raum beitreten</button><button class="hm-pill hm-r" aria-label="App teilen" onclick="hmShare()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button></div>
+<div class="hm-sbg" id="hmsbg" onclick="hmClose()"></div><div class="hm-sheet" id="hmsh" role="dialog" aria-modal="true"></div>`;hmGrid()}
+function hmGrid(){const f=document.getElementById('hmf'),g=document.getElementById('hmg');if(!f||!g)return;
+f.innerHTML=HFL.map(x=>`<button class="hm-fc ${HF==x[0]?'on':''}" onclick="HF='${x[0]}';hmGrid()">${x[2]}${x[1]}</button>`).join('');
+const s=((document.getElementById('hmq')||{}).value||'').toLowerCase().trim();
+const L=HG.filter(x=>(!s||(x.l1+' '+x.l2+' '+x.txt).toLowerCase().includes(s))&&(HF=='all'||(HF=='fav'?HFAV.includes(x.id):x.pl.includes(HF))));
+g.innerHTML=L.map(x=>`<div class="hm-c" role="button" tabindex="0" onclick="hmOpen('${x.id}')" onkeydown="if(event.key=='Enter')hmOpen('${x.id}')" aria-label="${x.l1} ${x.l2}"><div class="hm-art">${HART[x.id]('c'+x.id)}</div><div class="hm-shade"></div>
+${x.badge?`<div class="hm-b"><i style="background:${x.badge[1]}">${x.badge[0]}</i>${x.badge[2]}</div>`:''}<span class="hm-fav" role="button" tabindex="0" aria-label="Favorit" onclick="event.stopPropagation();hmFav('${x.id}')">${hmHeart(HFAV.includes(x.id))}</span>
+<div class="hm-t"><span class="l1">${x.l1}</span><span class="l2"><span style="background:${x.hl};color:${x.dark?'#17162b':'#fff'}">${x.l2}</span></span></div></div>`).join('')||`<p class="mut" style="grid-column:1/-1;text-align:center;padding:30px 0">${HF=='fav'?'Noch keine Favoriten. Tippe auf ♡ bei einem Spiel.':'Kein Spiel gefunden.'}</p>`}
+function hmFav(id){HFAV=HFAV.includes(id)?HFAV.filter(x=>x!=id):HFAV.concat(id);ls.s('hd_fav',JSON.stringify(HFAV));hmGrid()}
+function hmShare(){const u=RURI,t='Spiel mit mir Hit-Duell, das Musikquiz!';if(navigator.share)navigator.share({title:'Hit-Duell',text:t,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast('<span class="tbi">🔗</span><span><b>Link kopiert</b></span>')}catch(e){}}}
+function hmSel(){const er=cfg.eras.size==E.length?'Alle Jahrzehnte':[...cfg.eras].sort((a,b)=>a-b).map(lab).join(', ');return `${er} · ${cfg.genres.size?[...cfg.genres].map(esc).join(', '):'Alle Stile'} · ${cfg.lang=='Alle'?'Alle Sprachen':esc(cfg.lang)}`}
+function hmOpen(id,keep){const x=HG.find(g=>g.id==id);if(!x)return;HCUR=id;cfg.mode=id;const sh=document.getElementById('hmsh'),bgd=document.getElementById('hmsbg');if(!sh)return;const st=sh.scrollTop;
+const pl=x.pl.map(p=>p=='1'?'Allein':p=='mp'?'Mehrere Handys':'An einem Handy').join(' · ');
+const ch=(k,arr,f)=>`<div class="chips">${arr.map(v=>`<button class="chip ${cfg[k]==v?'on':''}" onclick="hmSet('${k}',${typeof v=='string'?`'${v}'`:v})">${f(v)}</button>`).join('')}</div>`;
+let set='';if(id!='bingo'){
+if(id!='buzz')set+=`<div class="hm-sl">Schwierigkeit</div>${ch('diff',D,d=>d[0].toUpperCase()+d.slice(1))}`;
+set+=`<div class="hm-sl">Länge</div>${ch('len',N,n=>n+(id=='quiz'?' Fragen':' Songs'))}`;
+if(id!='intro'&&id!='buzz')set+=`<div class="hm-sl">Zeitlimit</div>${ch('timer',TL,t=>t?t+' Sek.':'Aus')}`}
+const mp=['time','quiz','year','artist'].includes(id);
+sh.innerHTML=`<div class="hm-hero">${HART[id]('s'+id)}<div class="hm-grab"></div></div><div class="hm-in"><h2>${x.l1} ${x.l2}</h2>
+<div class="hm-meta"><span>👥 ${pl}</span><span>⏱ ${x.t}</span></div><p>${x.txt}</p>${set}
+<div class="hm-sl">Songauswahl</div><div class="hm-selr" role="button" tabindex="0" onclick="setView()"><span>${hmSel()}<small>${S.filter(fit).length} passende Songs</small></span><b>Ändern ›</b></div>
+<button class="hm-cta" style="background:${x.c}" onclick="hmPlay()">${id=='bingo'?'▶ Bingo öffnen':mp?'▶ Allein spielen':'▶ Spielen'}</button>
+${mp?`<button class="hm-cta hm-cta2" onclick="hmMP()">👥 Mit mehreren Handys</button>`:''}<button class="hm-x" onclick="hmClose()">Schließen</button></div>`;
+if(keep)sh.scrollTop=st;else sh.scrollTop=0;bgd.classList.add('op');sh.classList.add('op')}
+function hmSet(k,v){cfg[k]=v;hmOpen(HCUR,1)}
+function hmClose(){const a=document.getElementById('hmsh'),b=document.getElementById('hmsbg');if(a)a.classList.remove('op');if(b)b.classList.remove('op');HCUR=null}
+function hmPlay(){cfg.mode=HCUR||cfg.mode;start()}
+function hmMP(){cfg.mode=HCUR||cfg.mode;mpHome()}
+function rr(){VIEW=='set'?setView():menu()}
+function setView(){newQ();VIEW='set';
+app.innerHTML=`${bk('menu','← Zurück',1)}<h1>Einstellungen</h1><div id="sps">${spStatus()}</div>
+<h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
+<h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
+<h2>Sprache</h2><div class="chips">${L.map(l=>`<button class="chip ${cfg.lang==l?"on":""}" onclick="setc('lang','${l}')">${l}</button>`).join("")}</div>
+<p class="mut" style="margin:14px 0 0">${S.filter(fit).length} passende Songs. Schwierigkeit, Länge und Zeitlimit stellst du direkt beim Spiel ein.</p>
+<button class="go" onclick="menu()">Fertig</button>
+<h2>Mehr</h2><button class="ghost" onclick="stView()">📊 Statistik &amp; Abzeichen · ${esc(stName())}</button><button class="ghost" onclick="board()">🏆 Bestenliste</button><button class="ghost" onclick="tut()">📖 Anleitung</button><button class="ghost" id="rs" onclick="resetSeen()">Verlauf zurücksetzen</button><button class="ghost" onclick="hardReload()">🔄 App neu laden</button><p class="mut" style="text-align:center;font-size:.8rem;margin:14px 0 0">Version ${APPV}</p>`}
 
 boot();
 </script></body></html>
