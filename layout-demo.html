@@ -68,16 +68,38 @@ h1 span{color:var(--ac)}
 .bob{animation:bob 2.4s ease-in-out infinite}
 .pulse{animation:pulse 1.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 @media (prefers-reduced-motion:reduce){.spin,.bob,.pulse{animation:none}}
+
+.topx{position:relative;height:min(68vh,620px);min-height:440px;background:#0d0c1a;color:#fff;overflow:hidden}
+.topx .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.topx .track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:center;overflow:hidden}
+.slide .bgart{position:absolute;inset:-2% -4% 20% -4%;transform:scale(1.08);transition:transform 6s ease-out}.slide.act .bgart{transform:scale(1)}.slide .bgart svg{width:100%;height:100%;display:block}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,12,26,.55) 0%,rgba(13,12,26,0) 22%,rgba(13,12,26,0) 36%,rgba(13,12,26,.9) 66%,#0d0c1a 100%)}
+.slide .cap{position:absolute;left:0;right:0;bottom:56px;z-index:2;text-align:center;padding:0 22px}
+.slide .big{font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.5px;font-size:clamp(46px,14vw,80px);text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);-webkit-text-stroke:2px #0d0c1a;paint-order:stroke fill;opacity:0;transform:translateY(14px);transition:all .5s .1s}
+.slide.act .big{opacity:1;transform:none}
+.slide .big span{display:block}
+.slide .lead{margin:14px auto 18px;font-size:17px;max-width:360px;opacity:.95}
+.playb{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(78%,320px);height:58px;border:0;border-radius:30px;background:#fff;color:#17162b;font:inherit;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 0 30px rgba(255,255,255,.35)}
+.playb svg{width:20px;height:20px}
+.dots{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:7px;z-index:3}
+.dots button{width:9px;height:9px;border-radius:5px;border:0;padding:0;background:rgba(255,255,255,.4);cursor:pointer;transition:width .3s,background .3s}.dots button.on{width:28px;background:#fff}
+.htop{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 18px 0}
+.htop .logo{font-size:30px;font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.5)}.htop .logo i{font-style:normal;color:#ff4d8d}
+.htop .grp{display:flex;gap:4px;background:rgba(20,18,40,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:4px}
+.htop .grp button{width:44px;height:44px;border:0;background:none;color:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}.htop .grp svg{width:22px;height:22px}
+.sect{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;margin:22px 0 12px}
+.rnd{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:14px 16px;margin:0 0 6px;background:linear-gradient(110deg,#7b2ff7,#f107a3);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 20px rgba(155,31,232,.3)}
+.rnd .dice{font-size:34px;flex:none;transition:transform .6s}.rnd.roll .dice{transform:rotate(720deg) scale(1.2)}.rnd b{display:block;font-size:18px}.rnd small{opacity:.9}
+@media (prefers-reduced-motion:reduce){.slide .bgart,.slide .big{transition:none}}
 </style>
 </head>
 <body>
-<div class="w">
-<div class="note">Layout-Demo: So könnte das Startmenü aussehen. Tippe auf eine Kachel. Die Spiele selbst laufen noch in der normalen App.</div>
-<div class="tb">
-<button class="ib" aria-label="Statistik" onclick="toast('📊 Hier ginge es zur Statistik')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
-<button class="ib" aria-label="Einstellungen" onclick="toast('⚙️ Hier: Spotify, Jahrzehnte, Stil, Sprache')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-</div>
-<h1>Hit-Duell<span>.</span></h1>
+<div class="topx" id="hero"><div class="htop"><div class="logo">Hit-Duell<i>.</i></div><div class="grp"><button aria-label="Suchen" onclick="document.getElementById('q').focus();document.getElementById('q').scrollIntoView({behavior:'smooth',block:'center'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg></button><button aria-label="Lieblingssongs" onclick="toast('❤️ Hier: deine Lieblingssongs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.8 4.8 7.1 4.8c1.9 0 3.4 1 4.9 2.7 1.5-1.7 3-2.7 4.9-2.7 3.3 0 5.4 3.4 4 6.6C19 15.7 12 20 12 20z"/></svg></button><button aria-label="Statistik" onclick="toast('📊 Hier: Statistik & Abzeichen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button><button aria-label="Einstellungen" onclick="toast('⚙️ Hier: Spotify, Jahrzehnte, Stil, Sprache')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div></div>
+<div class="track" id="track"></div><div class="dots" id="dots"></div></div>
+<div class="w" style="padding-top:18px">
+<div class="note">Demo: Oben läuft die Leiste mit den beliebtesten Spielen (wischen oder warten). Darunter der Zufalls-Mix und alle Spiele.</div>
+<button class="rnd" id="rnd" onclick="rollRandom()"><span class="dice">🎲</span><span><b>Überrasch mich!</b><small>Der Würfel sucht ein Spiel für dich aus</small></span></button>
+<div class="sect">🎮 Alle Spiele</div>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="q" type="search" placeholder="Spiel suchen" oninput="render()" autocomplete="off"></label>
 <div class="filters" id="filters"></div>
 <div class="grid" id="grid"></div>
@@ -97,7 +119,20 @@ const bg=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"
 const dots=(c,o)=>Array.from({length:18},(_,k)=>`<circle cx="${(k*67)%300}" cy="${(k*113)%260}" r="${2+(k%3)}" fill="${c}" opacity="${o}"/>`).join('');
 const vinyl=(x,y,r,lab)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#141320"/><circle cx="${x}" cy="${y}" r="${r*.82}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.64}" fill="none" stroke="#2c2a40" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.36}" fill="${lab}"/><circle cx="${x}" cy="${y}" r="${r*.07}" fill="#141320"/><path d="M${x-r*.7} ${y-r*.45}a${r*.85} ${r*.85} 0 0 1 ${r*.5}-${r*.35}" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
 const note=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><ellipse cx="0" cy="22" rx="9" ry="7" transform="rotate(-20 0 22)"/><rect x="6" y="-14" width="4" height="36"/><path d="M10-14c8 2 14 7 14 16-4-5-8-7-14-7z"/></g>`;
-const ART={
+const ART={reise:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${bg('#4cc9f0','#0f6e8c',id)}${dots('#fff',.2)}
+<path d="M-10 250 Q60 170 140 230 T310 210 V400 H-10Z" fill="#0b5a73" opacity=".55"/><path d="M-10 270 Q90 220 180 260 T310 250 V400 H-10Z" fill="#08465a" opacity=".7"/>
+${[[45,'60er','#ffd23f'],[150,'80er','#ff5d73'],[255,'00er','#a463f2']].map(([x,t,c])=>`<g><rect x="${x-2}" y="120" width="4" height="150" fill="#fff" opacity=".8"/><rect x="${x-30}" y="104" width="60" height="30" rx="8" fill="${c}"/><text x="${x}" y="125" text-anchor="middle" font-weight="900" font-size="17" fill="#17162b" font-family="system-ui">${t}</text></g>`).join('')}
+<rect x="-10" y="282" width="320" height="6" fill="#d9d5ea"/>${Array.from({length:14},(_,k)=>`<rect x="${k*24-6}" y="288" width="12" height="8" rx="2" fill="#5c3d2e"/>`).join('')}
+<g class="bob"><g transform="translate(40 0)"><rect x="0" y="232" width="62" height="42" rx="8" fill="#ff4d8d"/><rect x="66" y="222" width="80" height="52" rx="10" fill="#ffd23f"/><rect x="128" y="200" width="16" height="26" rx="4" fill="#17162b"/><rect x="78" y="232" width="26" height="20" rx="4" fill="#bde0fe"/><rect x="10" y="240" width="18" height="16" rx="4" fill="#fff" opacity=".85"/><rect x="34" y="240" width="18" height="16" rx="4" fill="#fff" opacity=".85"/>
+<path d="M146 274 L170 274 L146 246Z" fill="#e63946"/>${[16,46,86,126].map(x=>vinyl(x,276,11,'#ffd23f')).join('')}
+<circle cx="136" cy="186" r="9" fill="#fff" opacity=".8"/><circle cx="150" cy="168" r="12" fill="#fff" opacity=".6"/><circle cx="170" cy="148" r="15" fill="#fff" opacity=".4"/></g></g>
+${note(240,40,1.1,'#fff')}</svg>`,
+rand:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${bg('#7b2ff7','#f107a3',id)}${dots('#fff',.22)}
+<g class="bob"><g transform="translate(70 80) rotate(-14 70 70)"><rect width="140" height="140" rx="28" fill="#fff"/>${[[35,35],[105,35],[70,70],[35,105],[105,105]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#7b2ff7"/>`).join('')}</g></g>
+<g class="bob" style="animation-delay:.6s"><g transform="translate(170 205) rotate(16 50 50)"><rect width="96" height="96" rx="20" fill="#ffe66d"/>${[[26,26],[70,70],[48,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#17162b"/>`).join('')}</g></g>
+${note(40,250,1.3,'#fff')}${note(250,40,1,'#ffe66d')}
+<g fill="#fff" opacity=".9"><path d="M40 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M255 160l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>`,
+
 time:id=>`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">${bg('#ff9a3c','#e8432e',id)}${dots('#fff',.18)}
 <path d="M-10 230 C80 200 220 260 310 220" stroke="#fff" stroke-width="7" fill="none" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>
 ${[[45,210,'#ffd23f','1975'],[150,222,'#3ec1d3','1989'],[255,215,'#a463f2','2004']].map(([x,y,c,t],k)=>`<g class="bob" style="animation-delay:${k*.4}s"><rect x="${x-42}" y="${y-110}" width="84" height="96" rx="12" fill="#fff" transform="rotate(${[-6,3,-3][k]} ${x} ${y-60})"/>${vinyl(x,y-72,30,c)}<text x="${x}" y="${y-20}" text-anchor="middle" font-weight="900" font-size="16" fill="#17162b" font-family="system-ui">${t}</text></g>`).join('')}
@@ -146,6 +181,8 @@ const GAMES=[
 {id:'intro',l1:'Sekunden',l2:'Raten',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:[1],c:'#b5179e',sub:'Erkennst du ihn nach 1 Sekunde?',txt:'Der Song läuft nur 1 Sekunde. Erkannt? 4 Punkte! Sonst mehr hören: 2, 4 oder 8 Sekunden, mit jeweils weniger Punkten.',steps:['1 Sekunde hören','Raten oder „Mehr hören“','Je schneller, desto mehr Punkte'],t:'3–5 Min.'},
 {id:'buzz',l1:'Team',l2:'Buzzer',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:['team'],c:'#2747c9',sub:'Rot gegen Blau an einem Handy',txt:'Das Handy liegt in der Mitte. Wer den Song zuerst erkennt, haut auf seinen Buzzer. Zu früh gedrückt? Minuspunkt!',steps:['Teams benennen','Countdown, dann läuft die Musik','Buzzern und laut antworten'],t:'10 Min.'},
 {id:'bingo',l1:'Musik',l2:'Bingo',hl:'#e63946',badge:['🔥','#ffe1d6','BELIEBT'],pl:[2,'team'],c:'#f77f00',sub:'Rad drehen, Reihe vollmachen',txt:'Das Rad zeigt eine Kategorie, z. B. Jahrzehnt oder Künstler. Wer richtig liegt, darf ein Feld ankreuzen. Wer zuerst eine Reihe voll hat, ruft BINGO!',steps:['Rad drehen','Song hören und Kategorie raten','Feld ankreuzen, Reihe vollmachen'],t:'15–20 Min.'},
+{id:'reise',l1:'Jahrzehnt',l2:'Reise',hl:'#ffe66d',dark:1,badge:['⭐','#fff3c4','NEU'],pl:[1],c:'#0f8b8d',sub:'Mit dem Zug durch die Musikgeschichte',txt:'Von den 60ern bis heute: Erkennst du den Song, geht es ein Jahrzehnt weiter. Falsch? Ein Jahrzehnt zurück und ein Herz weg.',steps:['Song hören','Richtigen Titel wählen','Mit 3 Herzen ins Ziel'],t:'5–10 Min.'},
+{id:'rand',l1:'Zufalls',l2:'Mix',hl:'#ffe66d',dark:1,badge:['🎲','#efe3ff','ÜBERRASCHUNG'],pl:[1,2],c:'#9b1fe8',sub:'Jede Runde ein anderes Spiel',txt:'Lass den Würfel entscheiden: Jede Frage kommt aus einem anderen Spiel, mal Zeitleiste, mal Quiz, mal Sekunden-Raten oder Jahr raten. Perfekt für lange Abende, weil es nie langweilig wird.',steps:['Würfel rollt','Das Spiel wird angesagt','Spielen, Punkte sammeln, nächster Wurf'],t:'10 Min.'},
 {id:'quiz',l1:'Absurdes',l2:'Quiz',hl:'#ff4d8d',badge:null,pl:[1,2],c:'#3d5af1',sub:'Schräge Fragen zu den Songs',txt:'Absurde Fragen und überraschende Fakten rund um die Songs. Vier Antworten, eine stimmt.',steps:['Frage lesen, Song anhören','Eine von vier Antworten wählen'],t:'5 Min.'},
 {id:'year',l1:'Welches',l2:'Jahr?',hl:'#ff5d73',badge:null,pl:[1,2],c:'#0b7a75',sub:'Wann erschien der Song?',txt:'Song hören, Jahr tippen. Leicht mit Auswahl, schwer ganz ohne Hilfe, dafür mit mehr Punkten für das exakte Jahr.',steps:['Song anhören','Jahr auswählen oder eintippen'],t:'5 Min.'},
 {id:'artist',l1:'Wer',l2:'singt?',hl:'#a463f2',badge:null,pl:[1,2],c:'#3a1c71',sub:'Titel sehen, Künstler finden',txt:'Du siehst den Songtitel und wählst, wer ihn singt. Je schwerer, desto mehr Namen zur Auswahl.',steps:['Titel lesen, Song hören','Den richtigen Künstler antippen'],t:'5 Min.'},
@@ -173,6 +210,18 @@ $('sbg').classList.add('on');$('sheet').classList.add('on')}
 function closeS(){$('sbg').classList.remove('on');$('sheet').classList.remove('on')}
 addEventListener('keydown',e=>{if(e.key=='Escape')closeS()});
 render();
+/* ---------- Leiste mit den beliebtesten Spielen ---------- */
+const HERO=[['time','Zeitleiste','Ordne die Songs in die richtige Reihenfolge.'],['bingo','Musik-Bingo','Rad drehen, raten, Reihe vollmachen. Wer ruft zuerst BINGO?'],['intro','Sekunden-Raten','Erkennst du den Song nach nur einer Sekunde?'],['reise','Jahrzehnt-Reise','Mit dem Zug von den 60ern bis heute.'],['rand','Zufalls-Mix','Jede Runde ein anderes Spiel. Der Würfel entscheidet.']];
+let HI=0,HT=null,HP=false;
+function heroBuild(){const t=$('track');t.innerHTML=HERO.map(([id,ti,le],k)=>{const w=ti.split(/[- ]/);return `<div class="slide${k?'':' act'}" data-k="${k}"><div class="bgart">${ART[id]('h'+id)}</div><div class="cap"><div class="big">${w.map(x=>`<span>${x}</span>`).join('')}</div><div class="lead">${le}</div><button class="playb" onclick="openS('${id}')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg>Spielen</button></div></div>`}).join('');
+$('dots').innerHTML=HERO.map((_,k)=>`<button aria-label="Spiel ${k+1}" class="${k?'':'on'}" onclick="heroGo(${k})"></button>`).join('');
+t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/t.clientWidth);if(k!==HI){HI=k;heroMark()}},{passive:true});
+['touchstart','pointerdown'].forEach(e=>t.addEventListener(e,()=>{HP=true;clearTimeout(t._r);t._r=setTimeout(()=>HP=false,6000)},{passive:true}));
+HT=setInterval(()=>{if(!HP&&!document.hidden&&!$('sheet').classList.contains('on'))heroGo((HI+1)%HERO.length)},5000)}
+function heroMark(){document.querySelectorAll('.slide').forEach((s,k)=>s.classList.toggle('act',k==HI));document.querySelectorAll('#dots button').forEach((d,k)=>d.classList.toggle('on',k==HI))}
+function heroGo(k){HI=k;const t=$('track');t.scrollTo({left:k*t.clientWidth,behavior:'smooth'});heroMark()}
+function rollRandom(){const b=$('rnd');b.classList.add('roll');const pool=GAMES.filter(g=>g.id!='rand');const g=pool[Math.floor(Math.random()*pool.length)];setTimeout(()=>{b.classList.remove('roll');toast('🎲 Der Würfel sagt: '+g.l1+' '+g.l2+'!');openS(g.id)},650)}
+heroBuild();
 </script>
 </body>
 </html>

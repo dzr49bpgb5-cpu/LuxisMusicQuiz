@@ -165,6 +165,7 @@ body.tvm .w{max-width:none;padding:0}body.tvm #ptr{display:none}
 .tvbingo{font-size:2.4em;font-weight:900;margin-top:2vh;animation:hmpulse 1s infinite}
 .tvbg{max-width:700px}.tvbg .bgstage{transform:scale(1.25);transform-origin:top center;margin-bottom:12vh}
 @media (max-width:760px){.tvsplit{grid-template-columns:1fr}.tvops{grid-template-columns:1fr}}
+.hdr{display:flex;align-items:center;gap:12px;margin:0 0 8px}.hdr h1{margin:0;min-width:0}.bki{width:44px;height:44px;flex:none;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--fg)}.bki svg{width:22px;height:22px}
 </style></head><body><div class="w" id="app"></div>
 <script>
 const S=[
@@ -497,6 +498,7 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const sp=s=>{const k=s[0]+'|'+s[1];return IDS[k]?'https://open.spotify.com/track/'+IDS[k]:'https://open.spotify.com/search/'+encodeURIComponent(s[0]+' '+s[1])};
 const lab=e=>e<2000?(e-1900)+"er":e+"er";
 let q=[],i=0,pts=0,cur=null,tl=[],note="",LIV=0,LIVMAX=0;
+const bi=fn=>`<button class="bki" aria-label="Zurück" onclick="${fn||'menu'}()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
 const bk=(fn,l,nc)=>{l=l||'← Zurück zum Menü';return `<button class="bk" data-fn="${fn||'menu'}" data-l="${escA(l)}"${nc?' data-nc="1"':''} onclick="quit(this)">${esc(l)}</button>`};
 function quit(b){if(!b.dataset.nc&&!b.dataset.c){b.dataset.c=1;b.classList.add('c');b.textContent='Wirklich beenden? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.classList.remove('c');b.textContent=b.dataset.l}},3000);return}
 endQ();clearInterval(BG.cd);clearTimeout(BG.pto);pz(true);const go=window[b.dataset.fn]||menu;if(MP.on)return mpLeave(go);go()}
@@ -692,7 +694,7 @@ catch(e){LAST.sent=false;sm.textContent=e.message;sm.className='err'}}
 const LB={mode:'quiz',diff:'leicht',len:10};
 function board(){LB.mode=MN[cfg.mode]?cfg.mode:'quiz';LB.diff=cfg.diff;LB.len=cfg.len;boardR()}
 function boardR(){
-app.innerHTML=`<h1>Bestenliste</h1>
+app.innerHTML=`<div class="hdr">${bi()}<h1>Bestenliste</h1></div>
 <h2>Spielmodus</h2><div class="chips">${Object.keys(MN).map(m=>`<button class="chip ${LB.mode==m?'on':''}" onclick="LB.mode='${m}';boardR()">${MN[m]}</button>`).join('')}</div>
 <h2>Schwierigkeit</h2><div class="chips">${D.map(d=>`<button class="chip ${LB.diff==d?'on':''}" onclick="LB.diff='${d}';boardR()">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div>
 <h2>Rundenlänge</h2><div class="chips">${N.map(n=>`<button class="chip ${LB.len==n?'on':''}" onclick="LB.len=${n};boardR()">${n}</button>`).join('')}</div>
@@ -700,7 +702,7 @@ app.innerHTML=`<h1>Bestenliste</h1>
 lbShow(document.getElementById('lb'),LB.mode,LB.diff,LB.len)}
 /* ---------- Ende Bestenliste ---------- */
 /* ---------- Multiplayer (Supabase Realtime) ---------- */
-const APPV='4.15';
+const APPV='4.15.1';
 let SBC=null;
 const MP={on:false,host:false,code:'',ch:null,pid:'',name:'',players:{},names:{},hostHere:false,view:'',QQ:[],Q:null,qi:-1,ans:{},scores:{},gain:{},open:false,qStart:0,myAns:null,dur:20,TL:[],lives:{},bonus:{},LM:3,myLives:0,lastQ:null,lastR:null,lastEnd:null,paused:false,mode:'quiz',cd:null,to:null,savedTimer:null};
 const mpSend=(ev,p)=>{if(MP.ch)MP.ch.send({type:'broadcast',event:ev,payload:p})};
@@ -711,9 +713,9 @@ function mpErr(m,info){const el=document.getElementById('mpm');if(el){el.textCon
 function mpName(){const el=document.getElementById('mpn');const n=((el&&el.value)||'').trim().slice(0,20);if(!n){mpErr('Bitte gib zuerst deinen Namen ein.');return ''}ls.s('hd_name',n);return n}
 function mpMus(v){const n=document.getElementById('mpn');if(n&&n.value.trim())ls.s('hd_name',n.value.trim().slice(0,20));cfg.mpmus=v;mpHome()}
 function mpHome(jo){newQ();clearInterval(BG.cd);
-if(!sbOn()){app.innerHTML=`<h1>Multiplayer</h1><p class="mut">Dafür muss die Online-Verbindung (Supabase) eingerichtet sein.</p><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;return}
+if(!sbOn()){app.innerHTML=`<div class="hdr">${bi()}<h1>Multiplayer</h1></div><p class="mut">Dafür muss die Online-Verbindung (Supabase) eingerichtet sein.</p><button class="ghost" onclick="menu()">Zurück zum Menü</button>`;return}
 const m=cfg.mode;
-app.innerHTML=`<h1>${jo?'Raum beitreten':'Multiplayer'}</h1><p class="mut">${jo?'Gib den 4-stelligen Code ein, den dir der Gastgeber zeigt, oder öffne seinen Einladungslink.':'Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.'}</p>
+app.innerHTML=`<div class="hdr">${bi(m=='bingo'&&!jo?'bgStart':'')}<h1>${jo?'Raum beitreten':'Multiplayer'}</h1></div><p class="mut">${jo?'Gib den 4-stelligen Code ein, den dir der Gastgeber zeigt, oder öffne seinen Einladungslink.':'Spielt gleichzeitig auf mehreren Handys gegeneinander, zusammen in einem Raum oder online von überall.'}</p>
 <h2>Dein Name</h2><input id="mpn" maxlength="20" autocomplete="nickname" placeholder="Dein Name" value="${escA(ls.g('hd_name')||SP.name||'')}">
 ${jo?'':m=='intro'||m=='buzz'?`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 0">${MN[m]||'Team-Buzzer'} spielt ihr an einem Handy. Für Multiplayer wähle im Menü Zeitleiste, Jahr raten, Künstler raten, Quiz oder Bingo.</p></div>`:`<div class="card"><b>Raum erstellen</b><p class="mut" style="margin:6px 0 10px">${m=='bingo'?`Bingo (${cfg.blvl=='A'?'Einsteiger':'Profi'}, ${cfg.banim=='slot'?'Jukebox-Walze':'Drehrad'}): Jeder bekommt seine eigene Karte. Wer zuerst eine Reihe voll hat, gewinnt.`:`Mit deinen Einstellungen aus dem Menü: ${MN[m]}, ${cfg.len} Fragen, ${cfg.timer||20} Sek. pro Frage.${cfg.mode=='time'?' Jeder kann zusätzlich das genaue Jahr tippen, mit eigenen Bonus-Leben.':''}`}</p><div style="font-weight:700;margin:4px 0 6px">Wo läuft die Musik?</div><div class="chips" style="margin-bottom:6px">${[['host','📢 Beim Gastgeber'],['all','🌍 Online, jeder selbst']].map(([v,l])=>`<button class="chip ${cfg.mpmus==v?'on':''}" onclick="mpMus('${v}')">${l}</button>`).join('')}</div><p class="mut" style="margin:0 0 10px;font-size:.9rem">${cfg.mpmus=='all'?'Jeder hört die Songs auf seinem eigenen Handy, ideal wenn ihr nicht zusammen seid. Wer Spotify verbunden hat, hört den ganzen Song, alle anderen eine 30-Sekunden-Hörprobe.':'Ihr sitzt zusammen, die Musik läuft beim Gastgeber, am besten über eine Box oder den Fernseher.'}</p><button class="go" style="margin:0" onclick="mpCreate()">Raum erstellen</button></div>`}
 <div class="card"><b>Raum beitreten</b><input id="mpc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Code, z. B. K7MX" style="margin-top:10px;text-transform:uppercase;letter-spacing:.15em"><button class="go" style="margin:0" onclick="mpJoinBtn()">Beitreten</button><button class="ghost" style="margin:8px 0 0" onclick="tvJoin()">📺 Als Fernseher zuschauen</button></div>
@@ -995,7 +997,7 @@ function bgOpts_unused(){return `<h2>Bingo-Stufe</h2><div class="chips">${[['A',
 function bgTop(){return `${bk('bgStart','← Zurück zum Bingo-Menü')}<div class="top"><span>Bingo · Runde ${BG.round}</span><span>${BG.paper?'Papier-Karten':esc(BG.players[BG.turn%BG.players.length])+' ist dran'}</span></div>`}
 function bgSet(k,v){cfg[k]=v;bgStart()}
 function bgStart(){newQ();
-app.innerHTML=`${bk('menu','← Zurück zum Menü',1)}<h1>Bingo</h1>
+app.innerHTML=`<div class="hdr">${bi()}<h1>Bingo</h1></div>
 <h2>Stufe</h2><div class="chips">${[['A','Einsteiger'],['B','Profi']].map(([v,n])=>`<button class="chip ${cfg.blvl==v?'on':''}" onclick="bgSet('blvl','${v}')">${n}</button>`).join('')}</div>${bgLegend()}
 <h2>Animation</h2><div class="chips">${[['wheel','🎡 Drehrad'],['slot','🎰 Jukebox-Walze']].map(([v,n])=>`<button class="chip ${cfg.banim==v?'on':''}" onclick="bgSet('banim','${v}')">${n}</button>`).join('')}</div>
 <h2>Wie spielt ihr?</h2>
@@ -1005,7 +1007,7 @@ app.innerHTML=`${bk('menu','← Zurück zum Menü',1)}<h1>Bingo</h1>
 <button class="ghost" style="margin-top:14px" onclick="bgPrint()">🖨️ Bingo-Karten zum Ausdrucken</button>`}
 function bgPlayers(){if(!BG.players.length){let p=null;try{p=JSON.parse(ls.g('hd_bgp')||'null')}catch(e){}BG.players=Array.isArray(p)&&p.length?p:[ls.g('hd_name')||'Spieler 1']}bgPR()}
 function bgPR(){
-app.innerHTML=`${bk('bgStart','← Zurück',1)}<h1>Spieler</h1><p class="mut">Jeder Spieler bekommt seine eigene Bingo-Karte. Ihr könnt auch in Teams spielen.</p>
+app.innerHTML=`<div class="hdr">${bi('bgStart')}<h1>Spieler</h1></div><p class="mut">Jeder Spieler bekommt seine eigene Bingo-Karte. Ihr könnt auch in Teams spielen.</p>
 <div class="card">${BG.players.map((p,j)=>`<div class="pl" style="align-items:center"><span>${esc(p)}</span><button class="bk" style="margin:0" onclick="bgDel(${j})" aria-label="${escA(p)} entfernen">✕</button></div>`).join('')||'<p class="mut" style="margin:0">Noch keine Spieler.</p>'}</div>
 ${BG.players.length<8?`<input id="bgn" maxlength="20" autocomplete="off" placeholder="Name hinzufügen"><button class="ghost" onclick="bgAdd()">＋ Hinzufügen</button>`:''}
 <button class="go" ${BG.players.length?'':'disabled'} onclick="bgGo()">Bingo starten</button>`;
@@ -1098,7 +1100,7 @@ function bgConf(){if(bgRed())return;const cs=['#e5484d','#f5a524','#2fbf71','#3e
 for(let k=0;k<60;k++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[k%6];d.style.animationDuration=(2+Math.random()*2.5)+'s';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),5500)}}
 function bgPrint(){newQ();const cards=Array.from({length:6},bgCard);
 const lg=l=>BC[l].map(k=>`<span class="bglg"><i style="background:${k[2]}"></i>${esc(k[0])}</span>`).join('');
-app.innerHTML=`<div class="np">${bk('bgStart','← Zurück',1)}<h1>Bingo-Karten</h1><p class="mut">6 Karten pro Seite, jeder Spieler bekommt eine. Bei jedem richtigen Tipp ein freies Feld in der Farbe der Kategorie ankreuzen. Wer zuerst eine volle Reihe hat (waagerecht, senkrecht oder diagonal), ruft BINGO!</p>
+app.innerHTML=`<div class="np"><div class="hdr">${bi('bgStart')}<h1>Bingo-Karten</h1></div><p class="mut">6 Karten pro Seite, jeder Spieler bekommt eine. Bei jedem richtigen Tipp ein freies Feld in der Farbe der Kategorie ankreuzen. Wer zuerst eine volle Reihe hat (waagerecht, senkrecht oder diagonal), ruft BINGO!</p>
 <button class="go" style="margin-top:0" onclick="window.print()">🖨️ Drucken</button><button class="ghost" onclick="bgPrint()">Neue Karten mischen</button></div>
 <div class="bgprint"><p style="margin:14px 0 4px"><b>Einsteiger:</b> ${lg('A')}</p><p style="margin:0 0 12px"><b>Profi:</b> ${lg('B')}</p>
 <div class="bgpgrid">${cards.map(cd=>`<div class="bgpc"><div class="bgph"><span>Hit-Duell Bingo</span><span>Name: ____________</span></div><div class="bgg">${cd.map(f=>`<div class="bgf bgfp" style="--c:${BC.A[f.c][2]}"></div>`).join('')}</div></div>`).join('')}</div></div>`}
@@ -1121,7 +1123,7 @@ return `<div class="row"><button class="btn play" onclick="playCur(${rv?1:0})">�
 function setc(k,v){cfg[k]=v;rr()}
 function togG(j){if(!j)cfg.genres.clear();else{const g=G[j];cfg.genres.has(g)?cfg.genres.delete(g):cfg.genres.add(g)}rr()}
 function tog(e){cfg.eras.has(e)?cfg.eras.size>1&&cfg.eras.delete(e):cfg.eras.add(e);rr()}
-function tut(){app.innerHTML=`<h1>Anleitung</h1>
+function tut(){app.innerHTML=`<div class="hdr">${bi()}<h1>Anleitung</h1></div>
 <ol><li><b>Spotify verbinden:</b> Tippe im Menü einmal auf „Mit Spotify verbinden“ und melde dich an. Danach startet „Song abspielen“ den Song direkt. Am Laptop oder Tablet läuft er im Browser, am Handy auf deinem geöffneten Spotify. Ohne Verbindung spielt die App eine 30-Sekunden-Hörprobe direkt im Spiel, ganz ohne Anmeldung.</li>
 <li><b>Zeitleiste:</b> Du siehst eine Reihe von Songs. Tippe auf „hier einordnen“ an der Stelle, wo der neue Song zeitlich hingehört. Richtig = 1 Punkt.</li>
 <li><b>Jahr raten:</b> Leicht: 4 Jahre zur Auswahl, 1 Punkt. Mittel: Jahr eintippen, exakt 2 Punkte, ±2 Jahre 1 Punkt. Schwer: exakt 3 Punkte, ±1 Jahr 1 Punkt.</li>
@@ -1251,7 +1253,7 @@ function stView(){newQ();const o=stGet(),me=stName(),ps=stProfiles();
 const gk=Object.keys(o.gen).sort((a,b)=>o.gen[b][0]-o.gen[a][0]).slice(0,8);
 const decs=E.filter(e=>o.dec[e]&&o.dec[e][0]>=5).sort((a,b)=>pc(o.dec[b])-pc(o.dec[a]));
 const has=BADGES.filter(b=>o.badges[b[0]]).length;
-app.innerHTML=`${bk()}<h1>📊 Statistik</h1>
+app.innerHTML=`<div class="hdr">${bi()}<h1>📊 Statistik</h1></div>
 <div class="card"><b>Spieler auf diesem Handy</b><div class="chips" style="margin-top:8px">${ps.map(p=>`<button class="chip ${p==me?'on':''}" data-n="${escA(p)}" onclick="stSwitch(this.dataset.n)">${esc(p)}</button>`).join('')}</div>
 <div class="row" style="margin-top:10px;gap:8px"><input id="stn" maxlength="20" placeholder="Neuer Spieler" style="margin:0;flex:1"><button class="chip" style="flex:none" onclick="stSwitch(document.getElementById('stn').value)">＋ Anlegen</button></div>
 <p class="mut" style="margin:8px 0 0;font-size:.85rem">Die Statistik wird nur auf diesem Handy gespeichert, für jeden Namen getrennt. Alles, was du spielst, zählt für den markierten Spieler, auch im Multiplayer.</p></div>
@@ -1300,7 +1302,7 @@ app.innerHTML=`${bk()}<div class="top"><span>Song ${i+1} von ${q.length}</span><
 /* ---------- Team-Buzzer ---------- */
 const BZ={names:['Team Rot','Team Blau'],sc:[0,0],st:'idle',who:-1,ct:null,tried:[]};
 function bzSetup(){newQ();try{const n=JSON.parse(ls.g('hd_bzn')||'null');if(n&&n.length==2)BZ.names=n}catch(e){}
-app.innerHTML=`${bk()}<h1>🔔 Team-Buzzer</h1><p class="mut">Zwei Teams, ein Handy. Legt das Handy in die Mitte: Team Rot sitzt oben, Team Blau unten.</p>
+app.innerHTML=`<div class="hdr">${bi()}<h1>🔔 Team-Buzzer</h1></div><p class="mut">Zwei Teams, ein Handy. Legt das Handy in die Mitte: Team Rot sitzt oben, Team Blau unten.</p>
 <div class="card"><b>🔴 Team oben</b><input id="bz0" maxlength="16" value="${escA(BZ.names[0])}"><b>🔵 Team unten</b><input id="bz1" maxlength="16" value="${escA(BZ.names[1])}"></div>
 <div class="card"><b>So geht's</b><ol style="margin:6px 0 0;padding-left:20px"><li>Tippt auf „Song starten“. Nach 3‑2‑1 läuft die Musik.</li><li>Wer den Song erkennt, haut auf seinen Buzzer. Die Musik stoppt.</li><li>Das Team sagt Titel <i>oder</i> Künstler laut. Stimmt's, gibt es 1 Punkt.</li><li>Falsch? Dann darf das andere Team raten.</li><li>Wer beim Countdown zu früh drückt, verliert 1 Punkt.</li></ol></div>
 <p class="mut">${cfg.len} Songs · Auswahl aus dem Menü (Jahrzehnte, Stil, Sprache)</p>
@@ -1442,7 +1444,7 @@ function hmPlay(){cfg.mode=HCUR||cfg.mode;start()}
 function hmMP(){cfg.mode=HCUR||cfg.mode;mpHome()}
 function rr(){VIEW=='set'?setView():menu()}
 function setView(){newQ();VIEW='set';
-app.innerHTML=`${bk('menu','← Zurück',1)}<h1>Einstellungen</h1><div id="sps">${spStatus()}</div>
+app.innerHTML=`<div class="hdr">${bi()}<h1>Einstellungen</h1></div><div id="sps">${spStatus()}</div>
 <h2>Songs</h2><div class="chips"><button class="chip ${cfg.favOnly?'':'on'}" onclick="cfg.favOnly=false;setView()">Alle Songs</button><button class="chip ${cfg.favOnly?'on':''}" onclick="cfg.favOnly=true;setView()">❤️ Nur Lieblingssongs (${fsGet().length})</button></div>
 <h2>Jahrzehnte</h2><div class="chips">${E.map(e=>`<button class="chip ${cfg.eras.has(e)?"on":""}" onclick="tog(${e})">${lab(e)}</button>`).join("")}</div>
 <h2>Stil</h2><div class="chips">${G.map((g,j)=>`<button class="chip ${(j?cfg.genres.has(g):!cfg.genres.size)?"on":""}" onclick="togG(${j})">${esc(g)}</button>`).join("")}</div>
@@ -1461,7 +1463,7 @@ function fsT(b){const k=b.dataset.k;let a=fsGet();const on=a.includes(k);a=on?a.
 document.querySelectorAll('.sfav').forEach(x=>{if(x.dataset.k===k){x.classList.toggle('got',!on);x.textContent=!on?'❤️ Gemerkt':'♡ Song merken';x.setAttribute('aria-pressed',String(!on))}});
 if(!on)toast('<span class="tbi">❤️</span><span><b>Zu deinen Lieblingssongs</b><small>Alle findest du oben über das Herz</small></span>')}
 function fsView(){newQ();VIEW='fav';const a=fsGet().map(k=>SK[k]).filter(Boolean);
-app.innerHTML=`${bk('menu','← Zurück',1)}<h1>❤️ Lieblingssongs</h1><p class="mut">Songs von ${esc(stName())}, die du beim Auflösen mit ♡ gemerkt hast.</p>
+app.innerHTML=`<div class="hdr">${bi()}<h1>❤️ Lieblingssongs</h1></div><p class="mut">Songs von ${esc(stName())}, die du beim Auflösen mit ♡ gemerkt hast.</p>
 ${a.length?`<div class="card" style="padding:12px 16px">${a.map((s,j)=>`<div class="fsr"><button class="fsp" onclick="fsPlay(${j})" aria-label="Abspielen">▶</button><span><b>${esc(s[1])}</b><small>${esc(s[0])} · ${s[2]}</small></span><button class="fsx" data-k="${escA(sk(s))}" onclick="fsDel(this.dataset.k)" aria-label="Entfernen">✕</button></div>`).join('')}<div id="pm" class="mut" aria-live="polite"></div></div>
 <button class="go" style="margin-top:0" onclick="fsOnly(1)">${cfg.favOnly?'✓ Spiele nur mit Lieblingssongs':'▶ Nur mit Lieblingssongs spielen'}</button>${cfg.favOnly?'<button class="ghost" onclick="fsOnly(0)">Wieder alle Songs nehmen</button>':''}
 ${SP.on?`<button class="ghost" id="fsb" onclick="fsSpotify()">💚 Als Spotify-Playlist speichern</button><p id="fsm" class="mut" aria-live="polite"></p>`:'<p class="mut">Mit Spotify verbunden kannst du die Liste auch als Playlist speichern.</p>'}`
